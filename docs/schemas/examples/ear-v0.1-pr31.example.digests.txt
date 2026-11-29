@@ -1,0 +1,30 @@
+EXAMPLE ONLY — DESIGN-006 §5. Not attested, not XP, not an EAS event, never to be submitted on chain.
+
+file: docs/schemas/examples/ear-v0.1-pr31.example.json
+schema: docs/schemas/engineering-activity-receipt-v0.1.schema.json (JSON Schema 2020-12)
+canonical form: canonical() from tests-redteam5b/pilot/evidence-checker.cjs (sorted keys, safe integers only), UTF-8
+
+fileSha256      a7f14677f045c8bdb146850571fb7ca34bfd2d0c8d6d2ce2de66a0008530da7c   sha256 over the file bytes
+canonicalBytes  6949
+receiptSha256   0xc38053116e20a977637e091ac9600dd6ca2e43cd3a6c0feeb9f90cc439cd46b9   sha256(canonical(statement))
+evidenceDigest  0xc21c3f7779b7dd24dba7ef7a2d673cc181b6b11a6d4a919384dd9155e6a4d82f   keccak256(canonical(statement)) — the value an EAS attestation would carry
+inputHash       0xb150aedad43f745e2c22c4bb61e1e9a0924239ef105dc530ee1ead3f723886af   sha256(canonical(predicate.input))
+eventId         0x4facee2fa188adf5768dd0e5822681f316217f0b13e3b48499b8be962b671885   keccak256(canonical({namespace, taskId, inputHash, rule}))
+ruleId          0x39a3d62789e944200de28431eb7cca7c027fae1b17bba30dbddb99574a6feed2   keccak256(utf8("gflo.eng.merged-pr-ci.v1")) — rule PROPOSED, not registered
+
+Recompute (from the repository root; ethers from tests-v02 after `npm ci --ignore-scripts`):
+
+node -e '
+const { canonical } = require("./tests-redteam5b/pilot/evidence-checker.cjs");
+const { keccak256, toUtf8Bytes, id } = require("./tests-v02/node_modules/ethers");
+const sha = s => "0x" + require("node:crypto").createHash("sha256").update(s).digest("hex");
+const r = require("./docs/schemas/examples/ear-v0.1-pr31.example.json");
+const c = canonical(r), p = r.predicate.pie.eventIdPreimage, inputHash = sha(canonical(r.predicate.input));
+console.log({ receiptSha256: sha(c), evidenceDigest: keccak256(toUtf8Bytes(c)), inputHash,
+  eventId: keccak256(toUtf8Bytes(canonical({ namespace: p.namespace, taskId: p.taskId, inputHash, rule: p.rule }))),
+  ruleId: id(r.predicate.pie.rule) });'
+
+Validation run 2026-11-29 (ajv 8.17.1 + ajv-formats 3.0.1, strict mode, outside the repository):
+  example valid; 8/8 negative cases rejected (missing input.baseCommit; CHECKED without independent
+  verification; example with attestation; coding agent as independent verifier; e-mail in a ref;
+  generic VERIFIED status; unknown predicate field; empty limitations).
