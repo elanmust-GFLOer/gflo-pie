@@ -1,6 +1,6 @@
 # DESIGN-006 — GFLO EngineeringAgent: positioning, invariants and Engineering Activity Receipt v0.1
 
-Date: 2026-11-29 · Status: **DESIGN DRAFT v0.3.1.** This refines the Notion pre-concept v0.2 of 2026-11-28 ("🧬 GFLO EngineeringAgent — Proof of Engineering Activity"). Revision v0.3.1 (same day) aligns it with the project state after EA-BOOT and EA-CASE-001 and with a re-read of all five repositories; see §15.
+Date: 2026-11-29 · Status: **DESIGN DRAFT v0.3.2.** This refines the Notion pre-concept v0.2 of 2026-11-28 ("🧬 GFLO EngineeringAgent — Proof of Engineering Activity"). Revision v0.3.1 (same day) aligns it with the project state after EA-BOOT and EA-CASE-001 and with a re-read of all five repositories; see §15.
 - It is **not an accepted protocol architecture**.
 - There is **no agent code and no contract change**, and **nothing is deployed**.
 - Every work package is NOT STARTED.
@@ -370,9 +370,9 @@ GFLO work produces many *reported* checkpoints in Notion: Codex reports, screens
 | K8 | a release gate accepted a stale HTML report (fixed in D0-FIX-02) | freshness | MISMATCH (timestamp or digest) |
 | K9 | "metadata-only PASS" reported as if the file had been downloaded | evidence kind | REPORTED_ONLY |
 | K10 | user-editable OctoPush Builder status offered as work proof | authority without proof | rejected as evidence |
-| K11 | docs on `main` disagree about Etherscan verification: the 2026-11-01 checkpoints (`SEPOLIA-LEGACY-SOURCE-BYTECODE-CHECKPOINT-2026-11-01.md`, `PIE-V02-POVA-RELEASE-AND-ETHERSCAN-BASELINE-2026-11-01.md`) say only bytecode provenance / only PIECore verified; `README.md` and the DECISION-001 amendment say all four are verified; issue #18 is open. A first-hand Etherscan read on 2026-11-29 shows **verified source for all four legacy Sepolia contracts** (PIECore, GFLOIgnition, GasFeeLoop: solc 0.8.34; MockGFLOToken: 0.8.33). | conflicting docs | MISMATCH for the stale checkpoint claims, VERIFIED for the README claim; the doc fix is a human decision |
+| K11 | docs on `main` disagree about Etherscan verification: the 2026-11-01 checkpoints (`SEPOLIA-LEGACY-SOURCE-BYTECODE-CHECKPOINT-2026-11-01.md`, `PIE-V02-POVA-RELEASE-AND-ETHERSCAN-BASELINE-2026-11-01.md`) say only bytecode provenance / only PIECore verified; `README.md` and the DECISION-001 amendment say all four are verified; issue #18 is open. A first-hand Etherscan read on 2026-11-29 shows **verified source for all four legacy Sepolia contracts** (PIECore, GFLOIgnition, GasFeeLoop: solc 0.8.34; MockGFLOToken: 0.8.33). **Root cause:** a reconciling note already existed from 2026-11-03 (commit `42250d0`), but only on the unmerged branch `ccr-65b4825e-99kyl3`. The fix existed; it never reached `main`. **Resolution (v0.3.2):** append-only status addenda at the end of both checkpoint docs, approved by the owner; the original text is unchanged. | conflicting docs / unmerged fix | MISMATCH for the stale checkpoint claims, VERIFIED for the README claim. The Observer must also scan unmerged branches for an existing fix before reporting. |
 | K12 | EA-CASE-001: the canonical digest was blocked by 8 missing lock-pinned npm tarballs, and a scratch workspace was lost; both recovered from pinned SRI hashes and durable assets | environment / lost state | NOT_RUN until recovery, then VERIFIED only with the pinned evidence; never a PASS from memory |
-| K13 | the legacy Sepolia GFLOIgnition calls `isEligibleForUpgrade`, `upgradeTier` and a 4-value `getIdentity`, which the deployed legacy PIECore lacks, and `burnFrom`, which MockGFLOToken lacks (Etherscan sources). DECISION-001 records only the token incompatibility. Retired code. | interface mismatch | MISMATCH (candidate, low priority) |
+| K13 | **positive control.** `README.md`'s legacy table says GFLOIgnition "calls functions PIECore v3 does not have; always reverts". The Etherscan sources confirm it: GFLOIgnition calls `isEligibleForUpgrade`, `upgradeTier` and a 4-value `getIdentity`, which the deployed PIECore lacks, and `burnFrom`, which MockGFLOToken lacks. (v0.3.1 wrongly called this undocumented; corrected in v0.3.2.) | documented claim | VERIFIED. The Observer must not raise a known, documented fact as a new finding. |
 
 **Target metrics** (taken from the Notion card; targets, not results):
 - 10/10 checkpoints reproduced.
@@ -525,7 +525,7 @@ Criteria: licence, model independence, isolation, state and checkpoints, telemet
 - CODEOWNERS for `contracts/`, `.github/` and `docs/schemas/`;
 - CI path filters for `bridge/**` and `keeper/**` (K7);
 - **branch protection on `main`**: none of the five repositories has it today, and L3 needs it (§4);
-- a doc fix for K11, so that the 2026-11-01 checkpoints and the README agree with Etherscan.
+- the K11 doc fix: **done in v0.3.2 on this branch** as append-only addenda. It reaches `main` only when the owner merges it, and issue #18 can be re-assessed then.
 
 ## 12. Work packages
 
@@ -580,5 +580,6 @@ The cumulative estimate is 12–25 weeks. The bootstrap priority does not change
 |---|---|---|
 | v0.3 | 2026-11-29 | First draft with the receipt schema and the PR #31 example (commit `fa9c720`). |
 | v0.3.1 | 2026-11-29 | Aligned with the project state: three planes and the EA-BOOT verdict (§3.4); relation to the OctoPush agents (§3.5); L3 BLOCKED without branch protection (§4); cross-environment reproduction and G01 PASS, reported (§5.6); known errors K11–K13 (§6.4); Dependency Recovery v0.1 (§7.1); gate-series map (§8.1); hygiene and risk additions. The schema, example and digests file are unchanged. |
+| v0.3.2 | 2026-11-29 | Append-only status addenda in the two 2026-11-01 checkpoint docs (K11 resolved on this branch). K11 root cause recorded: the 2026-11-03 fix existed only on an unmerged branch. K13 corrected: it is documented in the README, so it is a positive control (VERIFIED), not a new error. The schema, example and digests file are unchanged. |
 
 *Be Original. Stay Sovereign. Keep Evolving. · Nothing Is Lost.*
