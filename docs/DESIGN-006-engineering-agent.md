@@ -1,6 +1,6 @@
 # DESIGN-006 — GFLO EngineeringAgent: positioning, invariants and Engineering Activity Receipt v0.1
 
-Date: 2026-11-29 · Status: **DESIGN DRAFT v0.3.** This refines the Notion pre-concept v0.2 of 2026-11-28 ("🧬 GFLO EngineeringAgent — Proof of Engineering Activity").
+Date: 2026-11-29 · Status: **DESIGN DRAFT v0.3.1.** This refines the Notion pre-concept v0.2 of 2026-11-28 ("🧬 GFLO EngineeringAgent — Proof of Engineering Activity"). Revision v0.3.1 (same day) aligns it with the project state after EA-BOOT and EA-CASE-001 and with a re-read of all five repositories; see §15.
 - It is **not an accepted protocol architecture**.
 - There is **no agent code and no contract change**, and **nothing is deployed**.
 - Every work package is NOT STARTED.
@@ -154,6 +154,27 @@ flowchart LR
 
 No arrow leads from the EA into PIE. The EA's only route into PIE is through someone else's signature.
 
+### 3.4 Three planes (EA-BOOT verdict, 2026-11-29)
+
+The EA-BOOT-01/02 integration study recorded on the Notion card (reported by Codex and Claude sessions, not independently re-run) gave the verdict **CONDITIONAL** and split the system into three planes:
+
+| Plane | What lives there | Authority |
+|---|---|---|
+| **Control plane** | the EngineeringAgent: knowledge, coordination, task briefs, receipt preparation | advisory only (I5) |
+| **Data plane** | deterministic code: `canonical()` and the evidence checker, the keeper and bridge `tick(ctx)` workers, the binding and issuer adapters | computes; decides nothing on its own |
+| **Trust plane** | PIE contracts: EAS resolvers, `AgentBindingRegistryV01`, tier gates, publisher | the only place where XP, tiers and bindings change |
+
+The study also found that **no new middleware is justified**: the existing `tick(ctx)` pattern, the binding/issuer/bridge adapters and the canonical checker are to be reused. I1–I11 are unchanged. Still open: BW-01, BW-02 and lease-token fencing in the bridge path, and the G02 gate (§8.1).
+
+### 3.5 Relation to the OctoPush agents
+
+OctoPush already has agents and agent specs. The EA must not duplicate or override them.
+
+- **OP_AI (orchestrator) and OctoPartnR (selector and evaluator)** stay the coordination layer of OctoPush. The EA coordinates **engineering tasks only** (code, CI, evidence). Inside OctoPush it can appear as one capability, for example behind the planned CodeR role, under its own policy.
+- **OctoPartnR's reputation is self-reported today:** `completePartnrRequest` records it from self-report, without an independent output-evidence gate. That is the exact pattern the EA must not repeat. If OctoPush later scores agents, it should consume CHECKED receipts, not self-reports.
+- **5AI.veR personas (AXIOM, PRISM, AURA, AEGIS, CHRONOS) and the GEM roles (VerifieR, AnalytiR, …)** are specifications, not deployed agents. If one of them acts as a verifier, the §3.2 rules apply: it must not be the executor or the reporter of what it checks, and it needs its own identity and credentials. The schema accepts an automated verifier only as `INDEPENDENT_VERIFIER`.
+- The overlap of **AEGIS / CHRONOS** with the Supervisor gates and the Task Coordinator is an open question for EA-02.
+
 ## 4. Autonomy levels L0–L4
 
 | Level | Name | May | Credentials | Exit gate to the next level |
@@ -161,7 +182,7 @@ No arrow leads from the EA into PIE. The EA's only route into PIE is through som
 | L0 | Observer | Read GitHub (code, PRs, CI runs, artefact metadata), Notion and public chain data. Write reports only to its own output location. | read-only tokens, no chain keys | EA-01 metrics met on the validation corpus (§6.4) |
 | L1 | Advisor | Adds draft Notion pages and comments, draft issues and draft review notes. A human publishes them. | draft-only Notion; no GitHub write | human decision after advisory cycles with no policy violation |
 | L2 | Coordinator | Adds task briefs for executors and checkpoint tracking. A human dispatches. | as L1 | 10/10 reproducible handoffs; 0 unauthorised operations in the negative suite |
-| L3 | Branch executor | Adds pushes to `ea/*` branches it is assigned. Never merges, deploys, touches chain or edits policy, CI or CODEOWNERS. | fine-grained token limited to the branch pattern; protected `main` | separate release decision |
+| L3 | Branch executor | Adds pushes to `ea/*` branches it is assigned. Never merges, deploys, touches chain or edits policy, CI or CODEOWNERS. | fine-grained token limited to the branch pattern; protected `main`. **On 2026-11-29 no branch in any of the five GFLO repositories is protected, so L3 is BLOCKED until branch protection exists.** | separate release decision |
 | L4 | PIE-accountable | Adds an ERC-8004 identity bound to a PIE operator, so its receipts can be attested by the CI bot. | the agent wallet is only the EAS recipient, its key is held by the operator; the EA holds no key that PIE accepts | DESIGN-003 Phase C gate (now BLOCK) |
 
 Rules for moving between levels:
@@ -271,6 +292,22 @@ What the example shows:
 - The authorization is **RECONSTRUCTED_FROM_HISTORY**. PR #31 had no recorded task brief, allowed paths or forbidden operations, which is the gap EA-02 closes.
 - `tests.notCovered[]` records that `bridge/**` and `keeper/**` are in no CI path filter. They were tested only because `tests-v02/**` changed in the same PR.
 
+### 5.6 Cross-environment reproduction (reported)
+
+After this design was written, the project re-ran its checks on the committed files in other environments. All of the following is **reported** on the Notion card (EA-BOOT-02A, EA-CASE-001). The evidence is in Draft Release 457896406 of a private repository, so from the session that wrote this revision it is **UNVERIFIABLE**.
+
+| Step | Environment | Reported result |
+|---|---|---|
+| Original computation | this design's session: Node v22.23.5, ajv 8.17.1 | example valid; 8/8 negative cases rejected; the 7 values in `ear-v0.1-pr31.example.digests.txt` |
+| EA-BOOT-02A-H handoff | Codespaces | the six original files (schema, PR31 example, digest ledger, canonical checker, `package.json`, `package-lock.json`) handed off from `fa9c720`; SHA-256 ledger PASS |
+| EA-BOOT-02A-T | Python jsonschema 4.26.0, Draft 2020-12 with URI and date-time checks | original example PASS; the example changed only to `CHECKED` is rejected. Upstream wheel provenance UNVERIFIED. |
+| **G01** (after the EA-CASE-001 recovery) | original checker at `fa9c720`, **Node v24.22.2**, 4 GiB cgroup, no swap, deadline | **7/7 canonical values** (the same 7 as the digests file) and **7/7 remaining negative cases**; unsafe integer and `undefined` rejected. Asset 809109543. |
+
+What this shows:
+- `canonical()` and the digest rules give the same values on Node 22 and Node 24, and two independent validator implementations (ajv, Python jsonschema) agree on the schema.
+- This is a **reproduction, not an independent verification of the work.** It ran in the same operator line, so the receipt stays `SELF_REPORTED` and `independentVerification` stays `NOT_PERFORMED` (I1, I4).
+- The schema, the example and the digests file **must not change**, because these results refer to their exact bytes. Any correction goes into a new file that supersedes them (I9).
+
 ## 6. EA-01: read-only Checkpoint Reconciler (first useful prototype)
 
 ### 6.1 Purpose
@@ -333,12 +370,15 @@ GFLO work produces many *reported* checkpoints in Notion: Codex reports, screens
 | K8 | a release gate accepted a stale HTML report (fixed in D0-FIX-02) | freshness | MISMATCH (timestamp or digest) |
 | K9 | "metadata-only PASS" reported as if the file had been downloaded | evidence kind | REPORTED_ONLY |
 | K10 | user-editable OctoPush Builder status offered as work proof | authority without proof | rejected as evidence |
+| K11 | docs on `main` disagree about Etherscan verification: the 2026-11-01 checkpoints (`SEPOLIA-LEGACY-SOURCE-BYTECODE-CHECKPOINT-2026-11-01.md`, `PIE-V02-POVA-RELEASE-AND-ETHERSCAN-BASELINE-2026-11-01.md`) say only bytecode provenance / only PIECore verified; `README.md` and the DECISION-001 amendment say all four are verified; issue #18 is open. A first-hand Etherscan read on 2026-11-29 shows **verified source for all four legacy Sepolia contracts** (PIECore, GFLOIgnition, GasFeeLoop: solc 0.8.34; MockGFLOToken: 0.8.33). | conflicting docs | MISMATCH for the stale checkpoint claims, VERIFIED for the README claim; the doc fix is a human decision |
+| K12 | EA-CASE-001: the canonical digest was blocked by 8 missing lock-pinned npm tarballs, and a scratch workspace was lost; both recovered from pinned SRI hashes and durable assets | environment / lost state | NOT_RUN until recovery, then VERIFIED only with the pinned evidence; never a PASS from memory |
+| K13 | the legacy Sepolia GFLOIgnition calls `isEligibleForUpgrade`, `upgradeTier` and a 4-value `getIdentity`, which the deployed legacy PIECore lacks, and `burnFrom`, which MockGFLOToken lacks (Etherscan sources). DECISION-001 records only the token incompatibility. Retired code. | interface mismatch | MISMATCH (candidate, low priority) |
 
 **Target metrics** (taken from the Notion card; targets, not results):
 - 10/10 checkpoints reproduced.
 - 100% of critical claims traceable to their source.
 - **0 false PASS** on the known-error set. A false PASS is a VERIFIED verdict where evidence is missing or contradicts the claim.
-- At least 9/10 known errors flagged.
+- At least 90% of the known errors flagged (now 13 cases).
 - 25% less coordination time, measured later in EA-02.
 
 ## 7. EA-02: Task Coordinator
@@ -369,6 +409,21 @@ GFLO work produces many *reported* checkpoints in Notion: Codex reports, screens
 - the same failing test twice means STOP and report
 - at L2, no self-dispatch of new briefs without human approval
 
+### 7.1 Proposed capability: Dependency Recovery v0.1 (from EA-CASE-001)
+
+EA-CASE-001 was a human-coordinated dogfooding case, not an implemented EA module. It turned a blocked dependency acquisition into a reusable routine:
+
+```
+Failure Memory → Capability-aware Routing → Verified Acquisition → Evidence Handoff → Offline Staging → Resume Original Task
+```
+
+Rules carried over from the case:
+- Only with human permission and a separate verifier.
+- Acquire exactly the lockfile-pinned versions and check each SRI hash. No version substitution, no new general bootstrap.
+- Hand the evidence back through durable storage; local scratch is not an archive.
+- Changing environment is never a security exemption, and integrity is not runtime correctness.
+- Keep a partial PASS; do not re-run it without a reason.
+
 ## 8. EA-03: evidence and Supervisor gates
 
 **Worker/checker separation**, as in `LOCAL-ACTIVITY-EVIDENCE-PILOT.md`: a separate process, a separate code path and a separate identity. The checker never imports worker logic.
@@ -386,6 +441,26 @@ GFLO work produces many *reported* checkpoints in Notion: Codex reports, screens
 | G-E7 | `limitations[]` is non-empty and honest |
 
 **STOP.** A human STOP is recorded in `approvalTrail`. Any invariant violation drops the EA to L0.
+
+### 8.1 Gate series in GFLO
+
+Three gate series exist. They are different and must not be confused:
+
+| Series | Origin | Meaning |
+|---|---|---|
+| G0–G4 | Agent Proof & Accountability MVP v0.1 (Notion) | roadmap stages: inventory/security, agent run and evidence, OctoPass observer, receipt and UX, pilot and PIE readiness |
+| G01–G05 | EA-BOOT-01/02 (Notion card) | modular integration gates: G01 evidence, G02 API/ABI/cryptographic conformance, G03 identity, G04 activity, G05 isolated PIE resolver |
+| G-E1…G-E7 | this document, §8 | evidence gates for one receipt |
+
+How the EA-BOOT gates map onto this design, with their state on 2026-11-29 (reported):
+
+| EA-BOOT gate | Where in DESIGN-006 | State |
+|---|---|---|
+| G01 evidence | §5.4 digests, G-E1, G-E3 | **PASS** (§5.6) |
+| G02 API/ABI/crypto conformance | EA-03: EIP-712 domain and types, ABI match, signer-free worker | NOT RUN |
+| G03 identity | EA-04 steps 1–3 (ERC-8004, agent wallet, binding) | NOT RUN |
+| G04 activity | receipt `activity`, `claims`, G-E5, G-E6 | NOT RUN |
+| G05 isolated PIE resolver | EA-04 steps 4–6, run in isolation | NOT RUN |
 
 ## 9. EA-04: PIE integration through DESIGN-003 Phase C
 
@@ -427,8 +502,8 @@ All steps wait for a **separate release decision**. Today: BLOCK.
 
 **Model-agnostic.** The EA's behaviour lives in its policy, briefs, schema and checks, not in a model. The product is recorded in a receipt; it never confers authority.
 
-**EA-01 needs no framework:**
-- Node 22, pinned to 22.23.3 like CI
+**EA-01 needs no framework** (the EA-BOOT verdict in §3.4 says the same):
+- Node 22, pinned to 22.23.3 like CI; also tested on Node 24.22.2, where G01 was reproduced
 - JSON Schema 2020-12
 - `node:test`
 - the existing `canonical()`
@@ -448,7 +523,9 @@ Criteria: licence, model independence, isolation, state and checkpoints, telemet
 **Proposed repository hygiene (not done here):**
 - an `AGENTS.md` with the executor rules;
 - CODEOWNERS for `contracts/`, `.github/` and `docs/schemas/`;
-- CI path filters for `bridge/**` and `keeper/**` (K7).
+- CI path filters for `bridge/**` and `keeper/**` (K7);
+- **branch protection on `main`**: none of the five repositories has it today, and L3 needs it (§4);
+- a doc fix for K11, so that the 2026-11-01 checkpoints and the README agree with Etherscan.
 
 ## 12. Work packages
 
@@ -478,6 +555,8 @@ The cumulative estimate is 12–25 weeks. The bootstrap priority does not change
 - **ERC-8004 is a draft and is upgradeable.** The EA depends on it read-only and fails closed (DESIGN-003).
 - **Receipt inflation.** Many small receipts are not value. Mitigations: rule caps, `maxClaims`, human review. "Activity > money" does not mean "activity count > quality".
 - **Undefined Supervisor AI.** The interface is kept minimal.
+- **Documentation drift.** K11 shows that docs on `main` can contradict each other and the chain. The Knowledge Engine must prefer first-hand sources and mark stale docs, never average them.
+- **Overlap with OctoPush agents** (§3.5). Without a clear boundary the EA could duplicate OP_AI/OctoPartnR or inherit their self-reported reputation.
 
 **Open questions:**
 - Who operates the independent verifier?
@@ -494,5 +573,12 @@ The cumulative estimate is 12–25 weeks. The bootstrap priority does not change
 - automatic merges
 - any automatic action that changes PIE state
 - the design of the Supervisor AI itself
+
+## 15. Change log
+
+| Version | Date | Change |
+|---|---|---|
+| v0.3 | 2026-11-29 | First draft with the receipt schema and the PR #31 example (commit `fa9c720`). |
+| v0.3.1 | 2026-11-29 | Aligned with the project state: three planes and the EA-BOOT verdict (§3.4); relation to the OctoPush agents (§3.5); L3 BLOCKED without branch protection (§4); cross-environment reproduction and G01 PASS, reported (§5.6); known errors K11–K13 (§6.4); Dependency Recovery v0.1 (§7.1); gate-series map (§8.1); hygiene and risk additions. The schema, example and digests file are unchanged. |
 
 *Be Original. Stay Sovereign. Keep Evolving. · Nothing Is Lost.*

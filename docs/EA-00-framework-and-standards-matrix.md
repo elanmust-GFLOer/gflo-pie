@@ -1,6 +1,6 @@
 # EA-00 — Framework and standards matrix for the GFLO EngineeringAgent
 
-Date: 2026-11-29 · Status: **RESEARCH v0.1, EA-00 started.**
+Date: 2026-11-29 · Status: **RESEARCH v0.1.1, EA-00 started.** v0.1.1 (same day) adds the project's own findings: the EA-BOOT verdict, the second runtime, and the neighbours the project already names (§3.1).
 - This is a recommendation, not a decision. A human decision is required (DESIGN-006 §12).
 - No framework was installed, run or benchmarked here (NOT_RUN).
 - Builds on DESIGN-006 §11 and §12.
@@ -58,6 +58,19 @@ Requirements derived from DESIGN-006:
 | **ERC-8004** | Mainnet since late Jan 2026. Empirical study (arXiv 2606.26028 v2): registry reputation "cannot currently serve as a trust signal"; 73.5% / 59.2% / 90.6% of reviewers show coordinated Sybil behaviour (Ethereum / BSC / Base); only 3% / 4% / 15% of registrations are live | Identity facts only | **Confirms DESIGN-003:** use identity, never import raw feedback; GFLO acts as a trusted client |
 | **Agent action receipt drafts** | **Crowded and unadopted.** IETF individual drafts AER-1, Agent Action Receipts, AI Attestation Receipts, Acta signed receipts; the Agent Receipts open protocol; AgentLair via SCITT | Signed records, usually per **tool call** | **Don't compete on format.** Keep the in-toto envelope, publish a mapping once one draft gains adoption, and differentiate on claims reconciliation, role separation and operator-capped reputation. |
 
+### 3.1 Neighbours the project already names (not frameworks)
+
+The GFLO Notion pages (GFLO Sovereign summary, Agent Proof MVP, partner pages) already list comparable products and partners. They are comparison points or possible integration partners, **never dependencies of the EA core**:
+
+| Group | Named in the project | Relation to the EA |
+|---|---|---|
+| Tracing and observability | LangSmith, OpenTelemetry GenAI conventions | they record what happened; the EA reconciles claims against evidence. Telemetry is never evidence (I4). |
+| Agent identity and runtime control | Microsoft Entra Agent ID, AWS AgentCore interceptors, Okta for AI Agents | they answer who the agent is and what it may call; the EA records what it verifiably did |
+| Personhood and reputation | Human Passport, Talent Protocol, Neptuv (0–100 trust score for ERC-8004 agents) | complementary. The project's shared rule with Neptuv: a score is not a PIE activity proof, and a PIE proof is not a general agent reputation. |
+| Receipts and evidence | Verid (Merkle-committed evidence, CLI-checked receipts), AIPOU (signed receipts) | closest on format; the EA does not compete on format (§3) |
+| Claim vs evidence | **Aimparency** (intent → plan → action → commit graph, "agent-declared done vs host-observed evidence") | the closest conceptual neighbour of EA-01 |
+| External evaluator | VESPERA (local agent runtime with a permission matrix) | named in the project as the preferred external evaluator; a candidate independent verifier (DESIGN-006 §3.2) |
+
 ## 4. Fit against the requirements
 
 A desk assessment, not a benchmark. ● good · ◐ partial or unclear · ○ poor.
@@ -81,6 +94,8 @@ No framework gives **R2** (deny-by-default authority) for free. It has to come f
    - Node 22.23.3, `node:test`, the existing `canonical()`, and plain HTTP reads from the GitHub and Notion APIs.
    - The `tick(ctx)` shape with `dryRun`, in a **separate repository**.
    - Rationale: the reconciler needs no LLM to decide verdicts, and the smallest supply chain makes the verdicts easiest to audit.
+   - **Confirmed by the project:** the EA-BOOT-01/02 study (Notion card, 2026-11-29, reported) concluded that "no new middleware is justified" and that `tick(ctx)`, the binding/issuer/bridge adapters and the canonical checker are to be reused (DESIGN-006 §3.4).
+   - **Two runtimes:** CI pins Node 22.23.3, and the G01 reproduction ran on Node 24.22.2 with identical canonical values (reported, DESIGN-006 §5.6). EA-01 tests run on both.
 2. **EA-02 Coordinator: a one-week spike between two candidates.**
    - **Microsoft Agent Framework (Python)**: stable 1.0, checkpointed workflows, HITL, connectors to the Claude and Copilot SDKs.
    - **LangGraph JS (TypeScript)**: language fit, durable checkpointers.
