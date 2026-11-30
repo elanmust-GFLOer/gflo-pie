@@ -1,0 +1,2149 @@
+{
+  "description": "EA-FL-001-A conformance corpus v0.1. Synthetic records; each case changes one field of a valid base record. `valid` is the verdict both the JSON Schema and src/scorer.cjs must give; `code` is the scorer's error code for an invalid case. test/conformance.test.cjs runs the scorer over it in CI; the schema side was cross-checked locally with a JSON Schema 2020-12 validator.",
+  "schema": "urn:gflo:schema:ea-forecast-record:v0.1",
+  "cases": [
+    {
+      "name": "forecast: base record",
+      "kind": "forecast",
+      "valid": true,
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "resolution: base record",
+      "kind": "resolution",
+      "valid": true,
+      "record": {
+        "kind": "resolution",
+        "forecastId": "conf-forecast",
+        "outcome": "PASS",
+        "evidenceRef": "synthetic://evidence/conf-forecast",
+        "resolver": "synthetic-independent-resolver",
+        "resolvedAt": "2027-07-01T00:00:00Z"
+      }
+    },
+    {
+      "name": "forecast: p = 0",
+      "kind": "forecast",
+      "valid": true,
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "forecast: p = 1",
+      "kind": "forecast",
+      "valid": true,
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 1,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "forecast: p = null (abstention)",
+      "kind": "forecast",
+      "valid": true,
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": null,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "forecast: baselineP = 0",
+      "kind": "forecast",
+      "valid": true,
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "forecast: baselineP = 1",
+      "kind": "forecast",
+      "valid": true,
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 1,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "forecast: sources may be empty",
+      "kind": "forecast",
+      "valid": true,
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "forecast: counterArguments may be empty",
+      "kind": "forecast",
+      "valid": true,
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "resolution: FAIL",
+      "kind": "resolution",
+      "valid": true,
+      "record": {
+        "kind": "resolution",
+        "forecastId": "conf-forecast",
+        "outcome": "FAIL",
+        "evidenceRef": "synthetic://evidence/conf-forecast",
+        "resolver": "synthetic-independent-resolver",
+        "resolvedAt": "2027-07-01T00:00:00Z"
+      }
+    },
+    {
+      "name": "resolution: UNRESOLVED",
+      "kind": "resolution",
+      "valid": true,
+      "record": {
+        "kind": "resolution",
+        "forecastId": "conf-forecast",
+        "outcome": "UNRESOLVED",
+        "evidenceRef": "synthetic://evidence/conf-forecast",
+        "resolver": "synthetic-independent-resolver",
+        "resolvedAt": "2027-07-01T00:00:00Z"
+      }
+    },
+    {
+      "name": "forecast: version 2 names a commitment hash",
+      "kind": "forecast",
+      "valid": true,
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 2,
+        "supersedes": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "forecast: largest safe integer version",
+      "kind": "forecast",
+      "valid": true,
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 9007199254740991,
+        "supersedes": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "forecast: version 2 with supersedes null",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_SUPERSEDES",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 2,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "forecast: version 1 with a commitment hash",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_SUPERSEDES",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "forecast: version 2 with a malformed hash",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_SUPERSEDES",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 2,
+        "supersedes": "0xAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "forecast: version 2^53 is not a safe integer",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_VERSION",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 9007199254740992,
+        "supersedes": "0xdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "forecast: version 0",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_VERSION",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 0,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "forecast: fractional version",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_VERSION",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1.5,
+        "supersedes": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "forecast: version as a string",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_VERSION",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": "1",
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "forecast: event at 500 characters",
+      "kind": "forecast",
+      "valid": true,
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "forecast: event at 500 emoji (1000 UTF-16 units)",
+      "kind": "forecast",
+      "valid": true,
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "forecast: event at 501 characters",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_FIELD",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "forecast: event at 501 emoji",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_FIELD",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "forecast: empty event",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_FIELD",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "forecast: resolutionRule at 1000 characters",
+      "kind": "forecast",
+      "valid": true,
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "forecast: resolutionRule at 1001 characters",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_FIELD",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "forecast: dependencyGroup at 120 characters",
+      "kind": "forecast",
+      "valid": true,
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg"
+      }
+    },
+    {
+      "name": "forecast: dependencyGroup at 121 characters",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_FIELD",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "ggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg"
+      }
+    },
+    {
+      "name": "forecast: model.product at 80 characters",
+      "kind": "forecast",
+      "valid": true,
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "forecast: model.product at 81 characters",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_FIELD",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "forecast: model.promptVersion at 80 characters",
+      "kind": "forecast",
+      "valid": true,
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "forecast: model.promptVersion at 81 characters",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_FIELD",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "resolution: resolver at 200 characters",
+      "kind": "resolution",
+      "valid": true,
+      "record": {
+        "kind": "resolution",
+        "forecastId": "conf-forecast",
+        "outcome": "PASS",
+        "evidenceRef": "synthetic://evidence/conf-forecast",
+        "resolver": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "resolvedAt": "2027-07-01T00:00:00Z"
+      }
+    },
+    {
+      "name": "resolution: resolver at 201 characters",
+      "kind": "resolution",
+      "valid": false,
+      "code": "INVALID_FIELD",
+      "record": {
+        "kind": "resolution",
+        "forecastId": "conf-forecast",
+        "outcome": "PASS",
+        "evidenceRef": "synthetic://evidence/conf-forecast",
+        "resolver": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "resolvedAt": "2027-07-01T00:00:00Z"
+      }
+    },
+    {
+      "name": "forecast: 29 February in a leap year",
+      "kind": "forecast",
+      "valid": true,
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2028-02-29T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "forecast: 29 February 2000 (divisible by 400)",
+      "kind": "forecast",
+      "valid": true,
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2000-02-29T00:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "forecast: nine fraction digits",
+      "kind": "forecast",
+      "valid": true,
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T23:59:59.123456789Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "forecast: 29 February in a common year",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_FIELD",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-02-29T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "forecast: 29 February 1900 (century, not leap)",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_FIELD",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "1900-02-29T00:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "forecast: 30 February",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_FIELD",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2028-02-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "forecast: 31 April",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_FIELD",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-04-31T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "forecast: month 13",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_FIELD",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-13-01T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "forecast: month 00",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_FIELD",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-00-10T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "forecast: day 00",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_FIELD",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-00T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "forecast: hour 24",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_FIELD",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T24:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "forecast: minute 60",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_FIELD",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:60:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "forecast: leap second 23:59:60",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_FIELD",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2016-12-31T23:59:60Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "forecast: ten fraction digits",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_FIELD",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T23:59:59.1234567890Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "forecast: +00:00 offset",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_FIELD",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00+00:00",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "forecast: lowercase z",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_FIELD",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "forecast: space separator",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_FIELD",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30 12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "resolution: 29 February in a leap year",
+      "kind": "resolution",
+      "valid": true,
+      "record": {
+        "kind": "resolution",
+        "forecastId": "conf-forecast",
+        "outcome": "PASS",
+        "evidenceRef": "synthetic://evidence/conf-forecast",
+        "resolver": "synthetic-independent-resolver",
+        "resolvedAt": "2028-02-29T00:00:00Z"
+      }
+    },
+    {
+      "name": "resolution: 30 February",
+      "kind": "resolution",
+      "valid": false,
+      "code": "INVALID_FIELD",
+      "record": {
+        "kind": "resolution",
+        "forecastId": "conf-forecast",
+        "outcome": "PASS",
+        "evidenceRef": "synthetic://evidence/conf-forecast",
+        "resolver": "synthetic-independent-resolver",
+        "resolvedAt": "2028-02-30T00:00:00Z"
+      }
+    },
+    {
+      "name": "resolution: hour 24",
+      "kind": "resolution",
+      "valid": false,
+      "code": "INVALID_FIELD",
+      "record": {
+        "kind": "resolution",
+        "forecastId": "conf-forecast",
+        "outcome": "PASS",
+        "evidenceRef": "synthetic://evidence/conf-forecast",
+        "resolver": "synthetic-independent-resolver",
+        "resolvedAt": "2027-07-01T24:00:00Z"
+      }
+    },
+    {
+      "name": "resolution: leap second 23:59:60",
+      "kind": "resolution",
+      "valid": false,
+      "code": "INVALID_FIELD",
+      "record": {
+        "kind": "resolution",
+        "forecastId": "conf-forecast",
+        "outcome": "PASS",
+        "evidenceRef": "synthetic://evidence/conf-forecast",
+        "resolver": "synthetic-independent-resolver",
+        "resolvedAt": "2016-12-31T23:59:60Z"
+      }
+    },
+    {
+      "name": "forecast: forecastId at 121 characters",
+      "kind": "forecast",
+      "valid": true,
+      "record": {
+        "kind": "forecast",
+        "forecastId": "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "forecast: forecastId at 122 characters",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_ID",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "forecast: forecastId too short",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_ID",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "ab",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "forecast: forecastId with upper case",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_ID",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "Conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "forecast: commit in upper-case hex",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_FIELD",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8D2A9CB68789ECBAE2DBED78668D204869FF97E5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "forecast: scope with an extra key",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_FIELD",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5",
+          "branch": "main"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "forecast: scope.repository as an array",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_FIELD",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": [
+            "elanmust-GFLOer/gflo-pie"
+          ],
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "forecast: scope.commit as an array",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_FIELD",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": [
+            "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+          ]
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "forecast: p above 1",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_P",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 1.0000001,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "forecast: p as a string",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_P",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": "0.7",
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "forecast: baselineP null",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_BASELINE_P",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": null,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "forecast: empty string in sources",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_FIELD",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          ""
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "forecast: model with an extra key",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_FIELD",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1",
+          "temperature": "0"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "forecast: unknown top-level field",
+      "kind": "forecast",
+      "valid": false,
+      "code": "UNKNOWN_FIELD",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "conf-group",
+        "note": "x"
+      }
+    },
+    {
+      "name": "resolution: unknown outcome",
+      "kind": "resolution",
+      "valid": false,
+      "code": "INVALID_OUTCOME",
+      "record": {
+        "kind": "resolution",
+        "forecastId": "conf-forecast",
+        "outcome": "MAYBE",
+        "evidenceRef": "synthetic://evidence/conf-forecast",
+        "resolver": "synthetic-independent-resolver",
+        "resolvedAt": "2027-07-01T00:00:00Z"
+      }
+    },
+    {
+      "name": "resolution: empty evidenceRef",
+      "kind": "resolution",
+      "valid": false,
+      "code": "INVALID_FIELD",
+      "record": {
+        "kind": "resolution",
+        "forecastId": "conf-forecast",
+        "outcome": "PASS",
+        "evidenceRef": "",
+        "resolver": "synthetic-independent-resolver",
+        "resolvedAt": "2027-07-01T00:00:00Z"
+      }
+    },
+    {
+      "name": "resolution: unknown top-level field",
+      "kind": "resolution",
+      "valid": false,
+      "code": "UNKNOWN_FIELD",
+      "record": {
+        "kind": "resolution",
+        "forecastId": "conf-forecast",
+        "outcome": "PASS",
+        "evidenceRef": "synthetic://evidence/conf-forecast",
+        "resolver": "synthetic-independent-resolver",
+        "resolvedAt": "2027-07-01T00:00:00Z",
+        "note": "x"
+      }
+    },
+    {
+      "name": "forecast: missing p",
+      "kind": "forecast",
+      "valid": false,
+      "code": "MISSING_FIELD",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if the synthetic condition holds at the deadline",
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "resolution: missing resolvedAt",
+      "kind": "resolution",
+      "valid": false,
+      "code": "MISSING_FIELD",
+      "record": {
+        "kind": "resolution",
+        "forecastId": "conf-forecast",
+        "outcome": "PASS",
+        "evidenceRef": "synthetic://evidence/conf-forecast",
+        "resolver": "synthetic-independent-resolver"
+      }
+    }
+  ]
+}

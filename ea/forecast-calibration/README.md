@@ -23,6 +23,8 @@ This directory belongs to the GFLO EngineeringAgent (see `docs/DESIGN-006-engine
 | `schema/forecast-record-v0.1.schema.json` | JSON Schema 2020-12 for F01 forecast records and F03 resolution records |
 | `src/scorer.cjs` | validation, `commitmentHash` (F02) and `score` (F04) |
 | `test/scorer.test.cjs` | synthetic tests |
+| `test/conformance.test.cjs` | schema ↔ scorer agreement: runs the scorer over the shared corpus and checks the numbers both sides hard-code |
+| `test/fixtures/conformance-v0.1.json` | the shared corpus: 75 synthetic records with the verdict both the schema and the scorer must give |
 | `test/isolation.test.cjs` | the I11 guard, with a negative control |
 
 ## Records
@@ -40,7 +42,9 @@ This directory belongs to the GFLO EngineeringAgent (see `docs/DESIGN-006-engine
 
 The project's `canonical()` in `tests-redteam5b/pilot/evidence-checker.cjs` is not reused here, because it accepts safe integers only and a probability is a fraction. On integer-only data both produce the same bytes; a test checks this.
 
-**Timestamps.** `deadlineUtc` and `resolvedAt` are UTC with a literal `Z` only, for example `2027-01-01T00:00:00Z`. Offsets such as `+00:00` are rejected by both the schema and the scorer. One instant must have one canonical form, otherwise the same record could get different commitment hashes.
+**Timestamps.** `deadlineUtc` and `resolvedAt` are UTC with a literal `Z` only, for example `2027-01-01T00:00:00Z`. Offsets such as `+00:00` are rejected by both the schema and the scorer. One instant must have one canonical form, otherwise the same record could get different commitment hashes. The date must exist (no 30 February), the hour is 00–23 and the second 00–59: no leap second.
+
+**Limits.** `event` ≤ 500, `resolutionRule` ≤ 1000, `dependencyGroup` ≤ 120, `model.product` and `model.promptVersion` ≤ 80, `resolver` ≤ 200 characters, counted in Unicode code points (an emoji is one). `version` is a safe integer (≤ 2^53 − 1). Version 1 has `supersedes: null`; every later version names a commitment hash.
 
 **Resolution (F03).** It records `forecastId`, `outcome`, `evidenceRef`, `resolver` and `resolvedAt`. The outcome is one of:
 - `PASS` = 1;
@@ -78,6 +82,8 @@ The 30 / 100 / 300 resolved-case checkpoints are informative only, not statistic
 cd ea/forecast-calibration
 node --test
 ```
+
+**Schema ↔ scorer.** The schema and the scorer are two implementations of one rule set, so they are tested against one corpus. CI runs the scorer over `test/fixtures/conformance-v0.1.json`. The schema side needs a validator library, which this package does not install, so it is checked outside CI: on 2026-11-30 all 75 cases matched with Ajv 8.17.1 (draft 2020-12) and ajv-formats 3.0.1. On a schema change, re-run that cross-check and add the case that motivated the change to the corpus.
 
 CI:
 - `.github/workflows/ea-forecast-calibration.yml` runs all tests on Node 22.23.3 and 24.22.3. It triggers only when `ea/**`, that workflow or `tests-redteam5b/pilot/evidence-checker.cjs` changes.

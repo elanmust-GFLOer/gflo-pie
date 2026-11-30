@@ -10,14 +10,22 @@
   "$defs": {
     "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{2,120}$" },
     "dateTime": {
-      "description": "UTC with a literal Z only. One instant must have one canonical form, otherwise the same record could get different commitment hashes. Offsets such as +00:00 are rejected.",
+      "description": "UTC with a literal Z only, hours 00–23, seconds 00–59 (no leap second), and a real calendar date (date-time format). One instant must have one canonical form, otherwise the same record could get different commitment hashes. Offsets such as +00:00 are rejected.",
       "type": "string",
       "format": "date-time",
-      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,9})?Z$"
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?Z$"
     },
     "forecast": {
       "type": "object",
       "additionalProperties": false,
+      "allOf": [
+        {
+          "description": "Version 1 supersedes nothing (null); every later version names the commitmentHash it replaces.",
+          "if": { "properties": { "version": { "const": 1 } } },
+          "then": { "properties": { "supersedes": { "type": "null" } } },
+          "else": { "properties": { "supersedes": { "type": "string", "pattern": "^0x[0-9a-f]{64}$" } } }
+        }
+      ],
       "required": [
         "kind", "forecastId", "version", "supersedes", "event", "scope", "deadlineUtc",
         "p", "baselineP", "sources", "model", "counterArguments", "resolutionRule", "dependencyGroup"
@@ -25,9 +33,9 @@
       "properties": {
         "kind": { "const": "forecast" },
         "forecastId": { "$ref": "#/$defs/id" },
-        "version": { "type": "integer", "minimum": 1 },
+        "version": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
         "supersedes": {
-          "description": "commitmentHash of the version this one replaces, or null for version 1.",
+          "description": "commitmentHash of the version this one replaces, or null for version 1. The allOf rule below ties it to version.",
           "oneOf": [{ "type": "string", "pattern": "^0x[0-9a-f]{64}$" }, { "type": "null" }]
         },
         "event": { "type": "string", "minLength": 1, "maxLength": 500 },
