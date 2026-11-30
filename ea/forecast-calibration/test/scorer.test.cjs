@@ -160,6 +160,15 @@ test("resolutions are validated", () => {
   assert.throws(() => validateResolution({ ...resolution("mmm-1", "PASS"), resolvedAt: "2027-01-01" }), (e) => e.code === "INVALID_FIELD");
 });
 
+test("an outcome given as an array cannot enter scoring or a commitment", () => {
+  for (const outcome of ["PASS", "FAIL", "UNRESOLVED"]) {
+    const bad = { ...resolution("qqq-1", outcome), outcome: [outcome] };
+    assert.throws(() => validateResolution(bad), (e) => e.code === "INVALID_OUTCOME", `[${outcome}]`);
+    assert.throws(() => commitmentHash(bad), (e) => e.code === "INVALID_OUTCOME", `commitmentHash [${outcome}]`);
+    assert.throws(() => score([forecast("qqq-1", 0.8)], [bad]), (e) => e.code === "INVALID_OUTCOME", `score [${outcome}]`);
+  }
+});
+
 test("versions: version 1 supersedes nothing, later versions name a commitment hash", () => {
   assert.throws(() => validateForecast(forecast("nnn-1", 0.5, { supersedes: "0x" + "a".repeat(64) })), (e) => e.code === "INVALID_SUPERSEDES");
   assert.throws(() => validateForecast(forecast("nnn-1", 0.5, { version: 2 })), (e) => e.code === "INVALID_SUPERSEDES");

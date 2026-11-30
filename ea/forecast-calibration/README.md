@@ -24,7 +24,7 @@ This directory belongs to the GFLO EngineeringAgent (see `docs/DESIGN-006-engine
 | `src/scorer.cjs` | validation, `commitmentHash` (F02) and `score` (F04) |
 | `test/scorer.test.cjs` | synthetic tests |
 | `test/conformance.test.cjs` | schema ↔ scorer agreement: runs the scorer over the shared corpus and checks the numbers both sides hard-code |
-| `test/fixtures/conformance-v0.1.json` | the shared corpus: 75 synthetic records with the verdict both the schema and the scorer must give |
+| `test/fixtures/conformance-v0.1.json` | the shared corpus: 81 synthetic records with the verdict both the schema and the scorer must give |
 | `test/isolation.test.cjs` | the I11 guard, with a negative control |
 
 ## Records
@@ -83,7 +83,7 @@ cd ea/forecast-calibration
 node --test
 ```
 
-**Schema ↔ scorer.** The schema and the scorer are two implementations of one rule set, so they are tested against one corpus. CI runs the scorer over `test/fixtures/conformance-v0.1.json`. The schema side needs a validator library, which this package does not install, so it is checked outside CI: on 2026-11-30 all 75 cases matched with Ajv 8.17.1 (draft 2020-12) and ajv-formats 3.0.1. On a schema change, re-run that cross-check and add the case that motivated the change to the corpus.
+**Schema ↔ scorer.** The schema and the scorer are two implementations of one rule set, so they are tested against one corpus. CI runs the scorer over `test/fixtures/conformance-v0.1.json`. The schema side needs a validator library, which this package does not install, so it is checked outside CI: on 2026-11-30 all 81 cases matched with Ajv 8.17.1 (draft 2020-12) and ajv-formats 3.0.1. On a schema change, re-run that cross-check and add the case that motivated the change to the corpus.
 
 CI:
 - `.github/workflows/ea-forecast-calibration.yml` runs all tests on Node 22.23.3 and 24.22.3. It triggers only when `ea/**`, that workflow or `tests-redteam5b/pilot/evidence-checker.cjs` changes.

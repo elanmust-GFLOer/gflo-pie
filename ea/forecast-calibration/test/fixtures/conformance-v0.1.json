@@ -2073,6 +2073,96 @@
       }
     },
     {
+      "name": "resolution: outcome [\"PASS\"] as an array",
+      "kind": "resolution",
+      "valid": false,
+      "code": "INVALID_OUTCOME",
+      "record": {
+        "kind": "resolution",
+        "forecastId": "conf-forecast",
+        "outcome": [
+          "PASS"
+        ],
+        "evidenceRef": "synthetic://evidence/conf-forecast",
+        "resolver": "synthetic-independent-resolver",
+        "resolvedAt": "2027-07-01T00:00:00Z"
+      }
+    },
+    {
+      "name": "resolution: outcome [\"FAIL\"] as an array",
+      "kind": "resolution",
+      "valid": false,
+      "code": "INVALID_OUTCOME",
+      "record": {
+        "kind": "resolution",
+        "forecastId": "conf-forecast",
+        "outcome": [
+          "FAIL"
+        ],
+        "evidenceRef": "synthetic://evidence/conf-forecast",
+        "resolver": "synthetic-independent-resolver",
+        "resolvedAt": "2027-07-01T00:00:00Z"
+      }
+    },
+    {
+      "name": "resolution: outcome [\"UNRESOLVED\"] as an array",
+      "kind": "resolution",
+      "valid": false,
+      "code": "INVALID_OUTCOME",
+      "record": {
+        "kind": "resolution",
+        "forecastId": "conf-forecast",
+        "outcome": [
+          "UNRESOLVED"
+        ],
+        "evidenceRef": "synthetic://evidence/conf-forecast",
+        "resolver": "synthetic-independent-resolver",
+        "resolvedAt": "2027-07-01T00:00:00Z"
+      }
+    },
+    {
+      "name": "resolution: outcome null",
+      "kind": "resolution",
+      "valid": false,
+      "code": "INVALID_OUTCOME",
+      "record": {
+        "kind": "resolution",
+        "forecastId": "conf-forecast",
+        "outcome": null,
+        "evidenceRef": "synthetic://evidence/conf-forecast",
+        "resolver": "synthetic-independent-resolver",
+        "resolvedAt": "2027-07-01T00:00:00Z"
+      }
+    },
+    {
+      "name": "resolution: outcome in lower case",
+      "kind": "resolution",
+      "valid": false,
+      "code": "INVALID_OUTCOME",
+      "record": {
+        "kind": "resolution",
+        "forecastId": "conf-forecast",
+        "outcome": "pass",
+        "evidenceRef": "synthetic://evidence/conf-forecast",
+        "resolver": "synthetic-independent-resolver",
+        "resolvedAt": "2027-07-01T00:00:00Z"
+      }
+    },
+    {
+      "name": "resolution: outcome names an inherited property",
+      "kind": "resolution",
+      "valid": false,
+      "code": "INVALID_OUTCOME",
+      "record": {
+        "kind": "resolution",
+        "forecastId": "conf-forecast",
+        "outcome": "toString",
+        "evidenceRef": "synthetic://evidence/conf-forecast",
+        "resolver": "synthetic-independent-resolver",
+        "resolvedAt": "2027-07-01T00:00:00Z"
+      }
+    },
+    {
       "name": "resolution: empty evidenceRef",
       "kind": "resolution",
       "valid": false,

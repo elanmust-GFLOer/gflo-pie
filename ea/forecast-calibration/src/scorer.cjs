@@ -107,7 +107,10 @@ function validateResolution(record) {
   checkFields(record, RESOLUTION_FIELDS, "resolution");
   if (record.kind !== "resolution") fail("INVALID_KIND", String(record.kind));
   if (!matches(ID_RE, record.forecastId)) fail("INVALID_ID", String(record.forecastId));
-  if (!Object.prototype.hasOwnProperty.call(OUTCOMES, record.outcome)) fail("INVALID_OUTCOME", String(record.outcome));
+  // A string first: a property lookup converts its key, so ["PASS"] would match "PASS".
+  if (typeof record.outcome !== "string" || !Object.prototype.hasOwnProperty.call(OUTCOMES, record.outcome)) {
+    fail("INVALID_OUTCOME", String(record.outcome));
+  }
   if (!isText(record.evidenceRef)) fail("INVALID_FIELD", "resolution.evidenceRef");
   if (!isTextMax(record.resolver, LIMITS.resolver)) fail("INVALID_FIELD", `resolution.resolver (1–${LIMITS.resolver} characters)`);
   if (!isUtc(record.resolvedAt)) fail("INVALID_FIELD", "resolution.resolvedAt must be an ISO date-time in UTC (Z)");
