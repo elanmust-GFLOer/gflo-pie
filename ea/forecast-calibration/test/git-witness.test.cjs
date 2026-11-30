@@ -60,6 +60,28 @@ test("the witness is the first-parent merge that added the file, with its commit
     assert.throws(() => gitMergeWitness({ repoDir: dir, file: "../outside.json" }), (e) => e.code === "INVALID_PATH");
     assert.throws(() => gitMergeWitness({ repoDir: dir, file: "/etc/passwd" }), (e) => e.code === "INVALID_PATH");
     assert.throws(() => gitMergeWitness({ repoDir: dir, file: "ledger/git-1.json", ref: "--all" }), (e) => e.code === "INVALID_REF");
+
+    // Main only: from a feature checkout the default is still main, and other refs are rejected.
+    git(dir, ["checkout", "-q", "feature"], "2027-06-20T00:00:00Z");
+    assert.deepEqual(gitMergeWitness({ repoDir: dir, file: "ledger/git-1.json" }), w, "the default ref is main, not the checkout's HEAD");
+    for (const ref of ["HEAD", "feature", "refs/heads/feature"]) {
+      assert.throws(() => gitMergeWitness({ repoDir: dir, file: "ledger/git-1.json", ref }), (e) => e.code === "INVALID_REF", ref);
+    }
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a record committed straight to main, not merged, is not a witness", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ea-witness-"));
+  try {
+    git(dir, ["init", "-q"], "2027-05-01T00:00:00Z");
+    fs.mkdirSync(path.join(dir, "ledger"));
+    fs.writeFileSync(path.join(dir, "ledger", "git-2.json"), JSON.stringify(forecast(0.6)));
+    git(dir, ["add", "ledger/git-2.json"], "2027-01-01T00:00:00Z");
+    // A pusher can set any committer date on a direct commit, for example one before the outcome.
+    git(dir, ["commit", "-q", "-m", "backdated"], "2027-01-01T00:00:00Z");
+    assert.throws(() => gitMergeWitness({ repoDir: dir, file: "ledger/git-2.json" }), (e) => e.code === "NOT_A_MERGE");
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

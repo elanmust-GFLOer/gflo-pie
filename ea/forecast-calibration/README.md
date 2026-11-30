@@ -104,7 +104,9 @@ v0.2 answers limitations A–C below as far as code can. What it cannot do is sa
 - The scored version is the latest one with a witness before `outcomeKnownAt` (strictly) and no later than the deadline. The earliest witness of a commitment counts.
 - Without such a version the forecast is `UNWITNESSED` or `LATE`. It is counted and excluded, never scored.
 - `src/git-witness.cjs` derives a GIT_MERGE witness from a local clone: the first-parent commit on `main` that added the record. It reads the record from that commit, so a later edit does not change what was witnessed. Use a full clone: CI checkouts are shallow unless `fetch-depth: 0`.
-- **Grade.** While `policy/forecast-policy-v0.1.json` says `mainProtected: false`, main could be rewritten, so a GIT_MERGE witness is graded `REPORTED_ONLY`. REKOR and RFC3161 witnesses are also `REPORTED_ONLY`, because v0.2 does not verify their signatures. The policy changes only through a reviewed pull request.
+  - **Main only:** the ref must be `main` or `origin/main` (the default is `main`, not the checkout's `HEAD`). A feature branch's commit carries a date its author sets.
+  - **A merge commit only:** the commit that added the record must have at least two parents (`NOT_A_MERGE` otherwise). A commit pushed straight to `main` carries a date its pusher sets.
+- **Grade.** While `policy/forecast-policy-v0.1.json` says `mainProtected: false`, a GIT_MERGE witness is graded `REPORTED_ONLY`: main could be rewritten, and a merge commit with any date could be crafted and pushed. Set it to `true` only when a ruleset on `main` forbids deletion and force-push and allows changes only through pull requests, so that GitHub creates the merge commits. REKOR and RFC3161 witnesses are also `REPORTED_ONLY`, because v0.2 does not verify their signatures. The policy changes only through a reviewed pull request.
 - **Cannot do:** a witness shows that a forecast existed by a time. It does not show that the forecaster could not see the outcome earlier. The rule must name an outcome the forecaster cannot observe, for example a run on a qualified runner it has no access to.
 
 **B, the resolver.**
