@@ -11,7 +11,8 @@ This directory belongs to the GFLO EngineeringAgent (see `docs/DESIGN-006-engine
 
 - **I11, direction not location.** PIE must never depend on this code. Files under `ea/` may read PIE files; no PIE file, script or other CI workflow may reference `ea/`.
   - `test/isolation.test.cjs` enforces this and fails closed.
-  - `.github/workflows/ea-isolation-guard.yml` runs it on every change to the PIE-side directories, to `ea/` and to any workflow, so a PIE-only change is checked too.
+  - The scan is deny-by-default: every code file in the repository except `ea/` itself and the two EA workflows, including root-level files and directories that do not exist yet.
+  - `.github/workflows/ea-isolation-guard.yml` runs it on every pull request and every push to `main`, with no path filter.
   - Until branch protection makes it a required check, the guard reports a violation but does not block a merge.
 - **No authority.** The scorer grants nothing: no XP, tier, permission or signature. It has no network access, no credentials and no model. Its output is advisory data for humans.
 - **No dependencies.** It uses only Node built-ins (`node:test`, `node:crypto`). There is no lockfile because there is nothing to lock.
@@ -25,7 +26,7 @@ This directory belongs to the GFLO EngineeringAgent (see `docs/DESIGN-006-engine
 | `test/scorer.test.cjs` | synthetic tests |
 | `test/conformance.test.cjs` | schema ↔ scorer agreement: runs the scorer over the shared corpus and checks the numbers both sides hard-code |
 | `test/fixtures/conformance-v0.1.json` | the shared corpus: 81 synthetic records with the verdict both the schema and the scorer must give |
-| `test/isolation.test.cjs` | the I11 guard, with a negative control |
+| `test/isolation.test.cjs` | the I11 guard: a repository-wide scan, with two negative controls (the detector, and the scanner on a temporary tree) |
 
 ## Records
 
@@ -99,7 +100,11 @@ Read these before relying on a score. EA-FL-001-B addresses A–C; D is an owner
 - **D. The I11 guard reports; it does not block.**
   - No branch rule requires the guard to pass.
   - gflo-pie has an active ruleset ("Gpie": no deletion, no force-push, Copilot review), but its target list is empty, so it applies to no branch (K14 in DESIGN-006).
-  - Making the guard a required check is an owner decision.
+  - Making the guard a required check is an owner decision. The guard is ready for it: it has no path filter, so it reports on every pull request. The owner's steps, in Settings → Rules → Rulesets → Gpie:
+    - target: include the default branch;
+    - add *Require status checks* with `ea-isolation-guard` from GitHub Actions;
+    - do not require approvals: every pull request here is opened from the owner's account, and nobody can approve their own pull request.
+  - The ruleset's existing rules would then also apply to `main`: no deletion and no force-push.
 
 ## Run
 
@@ -112,4 +117,4 @@ node --test
 
 CI:
 - `.github/workflows/ea-forecast-calibration.yml` runs all tests on Node 22.23.3 and 24.22.3. It triggers only when `ea/**`, that workflow or `tests-redteam5b/pilot/evidence-checker.cjs` changes.
-- `.github/workflows/ea-isolation-guard.yml` runs only the isolation test. It triggers on changes to the PIE-side directories, `ea/**` and any workflow.
+- `.github/workflows/ea-isolation-guard.yml` runs only the isolation test (job `ea-isolation-guard`, Node 22.23.3). It has no path filter and runs on every pull request and every push to `main`.

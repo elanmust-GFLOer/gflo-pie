@@ -1,6 +1,6 @@
 # DESIGN-006 — GFLO EngineeringAgent: positioning, invariants and Engineering Activity Receipt v0.1
 
-Date: 2026-11-29 · Status: **DESIGN DRAFT v0.3.7.** This refines the Notion pre-concept v0.2 of 2026-11-28 ("🧬 GFLO EngineeringAgent — Proof of Engineering Activity"). Revision v0.3.1 (same day) aligns it with the project state after EA-BOOT and EA-CASE-001 and with a re-read of all five repositories; see §15.
+Date: 2026-11-29 · Status: **DESIGN DRAFT v0.3.8.** This refines the Notion pre-concept v0.2 of 2026-11-28 ("🧬 GFLO EngineeringAgent — Proof of Engineering Activity"). Revision v0.3.1 (same day) aligns it with the project state after EA-BOOT and EA-CASE-001 and with a re-read of all five repositories; see §15.
 - It is **not an accepted protocol architecture**.
 - There is **no agent code and no contract change**, and **nothing is deployed**.
 - Every work package is NOT STARTED.
@@ -94,7 +94,7 @@ So it helps build the system that will later certify its own contributions. That
 | I8 | **Provenance on every claim.** Labels: `CI_LOG`, `CI_API_METADATA`, `GIT_OBJECT`, `EXECUTED_BY_REPORTER`, `INDEPENDENTLY_RERUN`, `REPORTED`, `RECONSTRUCTED_FROM_HISTORY`. | schema enum, required on claims, test runs and artefacts | SCHEMA |
 | I9 | **Append-only correction.** A receipt is never edited; a new receipt supersedes it. A lost SHA is never re-certified; a reconstruction gets a new label. | `correction.supersedes`, status `SUPERSEDED` | SCHEMA + PROCESS |
 | I10 | **STOP and budgets.** A human can stop any run. Iteration, time and cost budgets apply (external cost defaults to 0). Remote operations are never retried automatically. | task brief (§7) | PROPOSED |
-| I11 | **PIE independence.** No PIE contract or service references, calls or waits for the EA. The rule is about the **direction** of dependency, not the location of files: EA code may read PIE files, but nothing on the PIE side may reference EA code. | design rule. For `ea/`: the guard `ea/forecast-calibration/test/isolation.test.cjs`, run by `.github/workflows/ea-isolation-guard.yml` on every change to PIE-side directories, `ea/` or workflows. It reports and does not block a merge until branch protection makes it a required check. | PROCESS + CI (reporting) |
+| I11 | **PIE independence.** No PIE contract or service references, calls or waits for the EA. The rule is about the **direction** of dependency, not the location of files: EA code may read PIE files, but nothing on the PIE side may reference EA code. | design rule. For `ea/`: the guard `ea/forecast-calibration/test/isolation.test.cjs`, run by `.github/workflows/ea-isolation-guard.yml` on every pull request and push to `main`; the scan covers every file outside `ea/` (deny-by-default, v0.3.8). It reports and does not block a merge until branch protection makes it a required check. | PROCESS + CI (reporting) |
 
 The EA *may* write a receipt about its own work. That receipt stays `SELF_REPORTED` until someone else checks it. The PR #31 example (§5.5) shows this case.
 
@@ -523,7 +523,7 @@ Criteria: licence, model independence, isolation, state and checkpoints, telemet
   - no dependencies;
   - no network, credentials, model, chain access or authority;
   - its own CI workflow with an `ea/**` path filter;
-  - an isolation test that fails if any PIE-side file or other workflow references `ea/`.
+  - an isolation test that fails if any file outside `ea/`, other workflows included, references `ea/` (deny-by-default since v0.3.8).
 - **EA code with credentials, network access, model or framework dependencies, or write access** (from EA-01's GitHub and Notion readers onwards) belongs in a **separate repository**. That way EA credentials and supply chain never touch the protocol repo. Creating that repository is a separate owner decision.
 
 **Proposed repository hygiene (not done here):**
@@ -594,5 +594,6 @@ The cumulative estimate is 12–25 weeks. The bootstrap priority does not change
 | v0.3.5 | 2026-11-30 | Codex review of #33, third finding (version/supersedes): a differential check of the forecast schema against the scorer found 13 records on which they disagreed (version/supersedes, six length limits, impossible calendar dates, hour 24, leap second, version 2^53). Now the schema ties `supersedes` to `version` (if/then/else), uses a strict UTC pattern and bounds `version` to safe integers; the scorer applies the schema's length limits in code points and checks the calendar. A shared conformance corpus (`test/fixtures/conformance-v0.1.json`, 75 cases) is run against the scorer in CI and was cross-checked locally against the schema with a JSON Schema 2020-12 validator; it also caught a 14th divergence (`scope` values given as arrays). The EAR schema, example and digests file are unchanged. |
 | v0.3.6 | 2026-11-30 | Codex review of #33, fourth finding: the scorer accepted `outcome: ["PASS"]`, because a property lookup converts an array key to a string, so a malformed resolution could be hashed and scored as PASS. The outcome must now be a string. Six outcome cases were added to the conformance corpus (81 cases; Ajv and the scorer agree on all of them). Every remaining check on a record value is typed. The EAR schema, example and digests file are unchanged. |
 | v0.3.7 | 2026-11-30 | Known limitations of EA-FL-001-A v0.1 documented (README, §13): a commitment hash is not a timestamp (A); the resolver is not checked (B); the version chain is not checked, and `score()` accepts one version per forecast, so a later version could change `baselineP` (C); the I11 guard reports and does not block (D). K14: gflo-pie's active ruleset "Gpie" targets no branch, so no branch is protected in effect (§4, §11). The plan for A–C is EA-FL-001-B; D stays an owner decision. Documentation only; code and the EAR files are unchanged. |
+| v0.3.8 | 2026-11-30 | I11 guard prepared to become a merge gate (step 2 of the A–D plan). The scan is now deny-by-default: the whole repository except `ea/` and the two EA workflows, so root-level files and new directories are covered (128 code files instead of 108; 0 references). A second negative control runs the scanner on a temporary tree. The guard workflow has no path filter and a unique job name, `ea-isolation-guard`, so a required check would not leave unrelated pull requests waiting. It still reports and does not block: making it required is an owner decision (README, limitation D). |
 
 *Be Original. Stay Sovereign. Keep Evolving. · Nothing Is Lost.*

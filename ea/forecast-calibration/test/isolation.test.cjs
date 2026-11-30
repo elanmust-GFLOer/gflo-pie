@@ -1,18 +1,33 @@
 "use strict";
 // I11 guard (DESIGN-006): PIE must never depend on EngineeringAgent code.
-// No file on the PIE side, including other CI workflows, may reference the ea/ directory.
-// The reverse direction (ea/ reading PIE files) is allowed.
+// No file outside ea/, including other CI workflows and root-level files, may reference
+// the ea/ directory. The reverse direction (ea/ reading PIE files) is allowed.
+//
+// The scan is deny-by-default: it covers the whole repository and skips only ea/ itself,
+// the two EA workflows, version-control and dependency directories, and untracked build
+// output. A new PIE directory or a root-level file is therefore checked without any change
+// here. The tests below run the same scanner on a temporary tree first (negative control).
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
+const os = require("node:os");
 const path = require("node:path");
 
 const ROOT = path.resolve(__dirname, "..", "..", "..");
-const PIE_DIRS = ["contracts", "tests-v02", "tests-redteam5b", "bridge", "keeper", "scripts", "integration"];
-const CODE_EXT = new Set([".js", ".cjs", ".mjs", ".ts", ".sol", ".json", ".yml", ".yaml", ".sh"]);
-const SKIP = new Set(["node_modules", ".git", "artifacts", "cache", "evidence"]);
-// The EA's own workflows legitimately reference ea/; every other workflow must not.
-const EA_WORKFLOWS = new Set(["ea-forecast-calibration.yml", "ea-isolation-guard.yml"]);
+const CODE_EXT = new Set([
+  ".js", ".cjs", ".mjs", ".jsx", ".ts", ".cts", ".mts", ".tsx",
+  ".sol", ".json", ".yml", ".yaml", ".toml", ".sh",
+]);
+const CODE_NAMES = new Set(["Dockerfile", "Makefile"]);
+// Directories skipped wherever they appear: version control, installed dependencies, and
+// Hardhat build output (untracked; absent in CI).
+const SKIP_DIRS = new Set([".git", "node_modules", "artifacts", "cache"]);
+// Paths relative to the repository root, with forward slashes. Only these may reference ea/.
+const ALLOWED = new Set([
+  "ea",
+  ".github/workflows/ea-forecast-calibration.yml",
+  ".github/workflows/ea-isolation-guard.yml",
+]);
 
 // A reference is any path segment named exactly "ea" followed by "/": in a require or
 // import, a CI path filter, a run command or a workspace path. "ea/" preceded by a
@@ -23,20 +38,27 @@ function referencesEa(text) {
   return REFERENCE.test(text);
 }
 
-function* walk(dir) {
-  let entries;
-  try {
-    entries = fs.readdirSync(dir, { withFileTypes: true });
-  } catch (error) {
-    if (error.code === "ENOENT") return;
-    throw error;
-  }
-  for (const entry of entries) {
-    if (SKIP.has(entry.name)) continue;
+function* walk(root, dir = root) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) yield* walk(full);
-    else if (entry.isFile() && CODE_EXT.has(path.extname(entry.name))) yield full;
+    const rel = path.relative(root, full).split(path.sep).join("/");
+    if (ALLOWED.has(rel)) continue;
+    if (entry.isDirectory()) {
+      if (!SKIP_DIRS.has(entry.name)) yield* walk(root, full);
+    } else if (entry.isFile() && (CODE_EXT.has(path.extname(entry.name)) || CODE_NAMES.has(entry.name))) {
+      yield rel;
+    }
   }
+}
+
+function scan(root) {
+  const scanned = [];
+  const offenders = [];
+  for (const rel of walk(root)) {
+    scanned.push(rel);
+    if (referencesEa(fs.readFileSync(path.join(root, rel), "utf8"))) offenders.push(rel);
+  }
+  return { scanned, offenders };
 }
 
 test("the detector itself catches references into ea/ (negative control)", () => {
@@ -49,23 +71,52 @@ test("the detector itself catches references into ea/ (negative control)", () =>
   assert.ok(!referencesEa("// the idea/plan text"), "prose is not a reference");
 });
 
-test("no PIE-side file references ea/", () => {
-  const offenders = [];
-  let scanned = 0;
-  for (const dir of PIE_DIRS) {
-    for (const file of walk(path.join(ROOT, dir))) {
-      scanned++;
-      if (referencesEa(fs.readFileSync(file, "utf8"))) offenders.push(path.relative(ROOT, file));
-    }
+test("the scanner covers root-level files and any directory (negative control on a temporary tree)", () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "ea-i11-"));
+  try {
+    const put = (rel, text) => {
+      fs.mkdirSync(path.dirname(path.join(tmp, rel)), { recursive: true });
+      fs.writeFileSync(path.join(tmp, rel), text);
+    };
+    const ref = 'require("./ea/forecast-calibration/src/scorer.cjs");\n';
+    // Must be caught: root-level files, a directory that did not exist before, other workflows.
+    put("deploy.js", ref);
+    put("package.json", '{ "workspaces": ["ea/*"] }\n');
+    put("brand-new-dir/deep/x.cjs", ref);
+    put("test/probe.js", ref);
+    put(".github/workflows/other.yml", "on:\n  push:\n    paths: ['ea/**']\n");
+    put("Dockerfile", "COPY ea/ /app/ea/\n");
+    // Must be ignored: ea/ itself, the EA workflows, dependency and build directories, prose.
+    put("ea/forecast-calibration/src/self.cjs", ref);
+    put(".github/workflows/ea-isolation-guard.yml", "paths: ['ea/**']\n");
+    put(".github/workflows/ea-forecast-calibration.yml", "paths: ['ea/**']\n");
+    put("node_modules/pkg/index.js", ref);
+    put("artifacts/build.json", '{ "source": "ea/x" }\n');
+    put("docs/notes.md", "See ea/forecast-calibration/README.md.\n");
+    put("clean.js", 'require("./area/team.cjs");\n');
+
+    const { scanned, offenders } = scan(tmp);
+    assert.deepEqual(offenders.sort(), [
+      ".github/workflows/other.yml",
+      "Dockerfile",
+      "brand-new-dir/deep/x.cjs",
+      "deploy.js",
+      "package.json",
+      "test/probe.js",
+    ]);
+    assert.ok(scanned.includes("clean.js"));
+    assert.ok(!scanned.some((rel) => rel.startsWith("ea/") || rel.startsWith("node_modules/") || rel.startsWith("artifacts/")));
+    assert.ok(!scanned.includes("docs/notes.md"), "prose files are not code");
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
   }
-  assert.ok(scanned > 0, "the PIE directories were found and scanned");
-  assert.deepEqual(offenders, [], `PIE-side files must not reference ea/: ${offenders.join(", ")}`);
 });
 
-test("no other CI workflow references ea/", () => {
-  const dir = path.join(ROOT, ".github", "workflows");
-  const offenders = fs.readdirSync(dir)
-    .filter((name) => !EA_WORKFLOWS.has(name) && /\.ya?ml$/.test(name))
-    .filter((name) => referencesEa(fs.readFileSync(path.join(dir, name), "utf8")));
-  assert.deepEqual(offenders, []);
+test("no file outside ea/ references ea/", () => {
+  const { scanned, offenders } = scan(ROOT);
+  assert.ok(scanned.length > 100, `the repository was scanned (${scanned.length} files)`);
+  for (const expected of ["package.json", "hardhat.config.js", "contracts", ".github/workflows/"]) {
+    assert.ok(scanned.some((rel) => rel === expected || rel.startsWith(expected.endsWith("/") ? expected : expected + "/")), `scan covers ${expected}`);
+  }
+  assert.deepEqual(offenders, [], `files outside ea/ must not reference ea/: ${offenders.join(", ")}`);
 });
