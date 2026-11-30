@@ -76,6 +76,31 @@ Out of scope for v0.1:
 
 The 30 / 100 / 300 resolved-case checkpoints are informative only, not statistical guarantees.
 
+## Known limitations (v0.1)
+
+Read these before relying on a score. EA-FL-001-B addresses A–C; D is an owner decision.
+
+- **A. A commitment is not a timestamp.**
+  - `commitmentHash` binds the content of a record, not its time. It does not show that the forecast was made before the outcome was known.
+  - Showing that needs an outside witness, for example a commit merged into a `main` that cannot be rewritten, or a transparency-log entry. v0.1 has none.
+  - A witness only shows that the forecast existed by a given time. It does not show that the forecaster could not see the outcome earlier, so the resolution rule must name an outcome the forecaster cannot observe.
+- **B. The resolver is not checked.**
+  - `resolver` and `evidenceRef` are free text. The scorer does not check that they are authentic, authorised or independent of the forecaster.
+  - The planned answer depends on the kind of event:
+    - for a mechanical event, such as a test count, the outcome is recomputed from evidence pinned by sha256, so the resolver need not be trusted;
+    - judgment-based resolutions are reported separately until an independent party is named.
+  - No code can prove real-world independence (Sybil, collusion).
+- **C. The version chain is not checked.**
+  - `supersedes` is checked for its format only. The scorer does not check that the version it names exists.
+  - `score()` accepts one record per `forecastId`, so the versions of one forecast cannot be scored together.
+  - A later version may change any field, including `baselineP`, which would make the BSS gameable.
+  - A resolution names a forecast ID, not a version.
+  - Until v0.2, give `score()` only the current version of each forecast. By process, treat a changed `event`, `deadlineUtc`, `baselineP` or `resolutionRule` as a new forecast.
+- **D. The I11 guard reports; it does not block.**
+  - No branch rule requires the guard to pass.
+  - gflo-pie has an active ruleset ("Gpie": no deletion, no force-push, Copilot review), but its target list is empty, so it applies to no branch (K14 in DESIGN-006).
+  - Making the guard a required check is an owner decision.
+
 ## Run
 
 ```
