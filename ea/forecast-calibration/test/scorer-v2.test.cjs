@@ -151,6 +151,17 @@ test("A: the witness grade follows the pinned policy", () => {
   assert.equal(run([f], [witness(f, "2027-06-01T00:00:00Z", "REKOR")], res, EVIDENCE, PROTECTED).witnessGrade, "REPORTED_ONLY",
     "v0.2 does not verify transparency-log or timestamp-authority signatures");
   assert.throws(() => run([f], [], [], EVIDENCE, { ...POLICY, mainProtected: "yes" }), (e) => e.code === "INVALID_POLICY");
+  // Witnesses at the same instant: the stronger grade wins whatever the input order.
+  const git = witness(f, "2027-06-01T00:00:00Z");
+  const rekor = witness(f, "2027-06-01T00:00:00.000Z", "REKOR");
+  for (const ws of [[git, rekor], [rekor, git]]) {
+    const r = run([f], ws, res, EVIDENCE, PROTECTED);
+    assert.equal(r.witnessGrade, "VERIFIED", ws.map((w) => w.type).join(" then "));
+    assert.equal(detail(r, "hhh-1").witnessGrade, "VERIFIED");
+  }
+  const a = { ...rekor, ref: "a" };
+  const b = { ...witness(f, "2027-06-01T00:00:00Z", "RFC3161"), ref: "b" };
+  assert.deepEqual(run([f], [a, b], res, EVIDENCE, PROTECTED), run([f], [b, a], res, EVIDENCE, PROTECTED), "equal grades: type and ref decide");
   const pinned = v2.loadPolicy();
   assert.equal(pinned.mainProtected, false, "the pinned policy says main can still be rewritten (DESIGN-006 K14)");
 });

@@ -272,14 +272,23 @@ function scoreV2(input, options = {}) {
     hashes.set(id, list);
   }
 
-  // Witnesses: the earliest witness of each commitment counts.
-  const witnessed = new Map(); // commitment -> { key, type }
+  // Witnesses: the earliest witness of each commitment counts. At the same instant the
+  // stronger grade wins, then type and ref in text order, so the input order never matters.
+  const witnessGradeOf = (type) => (type === "GIT_MERGE" && policy.mainProtected ? "VERIFIED" : "REPORTED_ONLY");
+  const rank = (w) => [w.key, w.grade === "VERIFIED" ? 0 : 1, w.type, w.ref];
+  const before = (a, b) => {
+    const ra = rank(a);
+    const rb = rank(b);
+    for (let i = 0; i < ra.length; i++) if (ra[i] !== rb[i]) return ra[i] < rb[i];
+    return false;
+  };
+  const witnessed = new Map(); // commitment -> { key, grade, type, ref }
   for (const record of input.witnesses) {
     validateWitness(record);
     if (!owner.has(record.commitment)) fail("UNKNOWN_COMMITMENT", `witness names ${record.commitment}`);
-    const key = timeKey(record.witnessedAt);
+    const candidate = { key: timeKey(record.witnessedAt), grade: witnessGradeOf(record.type), type: record.type, ref: record.ref };
     const prev = witnessed.get(record.commitment);
-    if (!prev || key < prev.key) witnessed.set(record.commitment, { key, type: record.type });
+    if (!prev || before(candidate, prev)) witnessed.set(record.commitment, candidate);
   }
 
   // Resolutions.
@@ -297,7 +306,6 @@ function scoreV2(input, options = {}) {
     resolutionById.set(record.forecastId, record);
   }
 
-  const witnessGradeOf = (type) => (type === "GIT_MERGE" && policy.mainProtected ? "VERIFIED" : "REPORTED_ONLY");
   const counts = {
     nPending: 0, nUnresolved: 0, nUnwitnessed: 0, nLate: 0, nAbstained: 0,
     nVerified: 0, nUnverifiable: 0, nMismatch: 0, nJudgment: 0, nConflicts: 0,
@@ -327,7 +335,7 @@ function scoreV2(input, options = {}) {
     if (scoredIndex >= 0) {
       detail.timing = "IN_TIME";
       detail.scoredVersion = chain[scoredIndex].version;
-      detail.witnessGrade = witnessGradeOf(witnessed.get(list[scoredIndex]).type);
+      detail.witnessGrade = witnessed.get(list[scoredIndex]).grade;
     } else {
       detail.timing = list.some((h) => witnessed.has(h)) ? "LATE" : "UNWITNESSED";
     }

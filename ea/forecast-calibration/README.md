@@ -101,7 +101,7 @@ v0.2 answers limitations A–C below as far as code can. What it cannot do is sa
 - `VERSION_AFTER_RESOLUTION`, `UNKNOWN_COMMITMENT`: a resolution names the chain head, so a version added later is rejected.
 
 **A, time.**
-- The scored version is the latest one with a witness before `outcomeKnownAt` (strictly) and no later than the deadline. The earliest witness of a commitment counts.
+- The scored version is the latest one with a witness before `outcomeKnownAt` (strictly) and no later than the deadline. The earliest witness of a commitment counts; at the same instant the stronger grade wins, then type and ref in text order, so the input order never changes the result.
 - Without such a version the forecast is `UNWITNESSED` or `LATE`. It is counted and excluded, never scored.
 - `src/git-witness.cjs` derives a GIT_MERGE witness from a local clone: the first-parent commit on `main` that added the record. It reads the record from that commit, so a later edit does not change what was witnessed. Use a full clone: CI checkouts are shallow unless `fetch-depth: 0`.
   - **Main only:** the ref must be `main` or `origin/main` (the default is `main`, not the checkout's `HEAD`). A feature branch's commit carries a date its author sets.
