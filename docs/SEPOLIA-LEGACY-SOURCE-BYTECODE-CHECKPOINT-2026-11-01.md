@@ -37,3 +37,23 @@
 5. No deploy, secrets, token movement or main merge authorized by this document.
 
 **Tool boundary:** Available connected Etherscan tools provide source/ABI, creation and transaction reads, but no source-submission operation. Work therefore reached a bytecode provenance checkpoint, not the explorer verification end state.
+
+---
+
+## Status addendum — 2026-11-29 (append-only; the text above is the unchanged 2026-11-01 record)
+
+**Read-only Etherscan re-check, chainid 11155111, 2026-11-29.** All four legacy contracts now have **verified source** on Etherscan, so the explorer verification end state that this checkpoint could not reach has since been reached:
+
+| Contract | Address | Etherscan verified source (2026-11-29) |
+| --- | --- | --- |
+| GFLOToken | `0x563b2e3b499818a2f84c472efb3169a2667807fe` | `MockGFLOToken.sol`, solc 0.8.33, optimizer ON (200) |
+| PIECore | `0x9CF55d0b9D61Dc28EF3cb10765CF4b861Cd0991e` | `contracts/PIECore.sol`, solc 0.8.34, optimizer OFF |
+| GFLOIgnition | `0x414DEDcf9264614Fd087BDa58bE27a0B698CcC54` | `GFLOIgnition.sol`, solc 0.8.34, optimizer OFF |
+| GasFeeLoop | `0xd2C926F67080D6315b5dbBc7D621d729Cfe8A9C7` | `contracts/GasFeeLoop.sol`, solc 0.8.34, optimizer OFF |
+
+How to read this document now:
+- The "NOT yet bytecode-matched" (GFLOIgnition) and "NOT yet found" (GFLOToken) headings are **historical as of 2026-11-01**. Etherscan's own verification compiled and matched these sources; that supersedes them as a source-verification status.
+- This addendum does **not** re-run the reproducible build that the "Source verification submission gate" above describes, and it says nothing about the v0.2 line, which is not deployed.
+- The legacy stack stays **RETIRED** (`docs/DECISION-001-v3-retirement.md`): verified source does not make it trustworthy. For example, PIECore keeps a public `gainXP()`.
+- An equivalent status note dated 2026-11-03 exists on the unmerged branch `ccr-65b4825e-99kyl3` (commit `42250d0`), together with an archive move of legacy files that is not on `main`. That is why it is not copied here. The two notes agree.
+- Reconciliation context: DESIGN-006 §6.4, case K11.

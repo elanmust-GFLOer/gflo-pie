@@ -1,0 +1,209 @@
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "subject": [
+    {
+      "name": "git+https://github.com/elanmust-GFLOer/gflo-pie@d624f4992320b71a7ae57121b79d6fa04ecdbf0d (PR #31 head)",
+      "digest": { "gitCommit": "d624f4992320b71a7ae57121b79d6fa04ecdbf0d" }
+    },
+    {
+      "name": "git+https://github.com/elanmust-GFLOer/gflo-pie@8d2a9cb68789ecbae2dbed78668d204869ff97e5 (PR #31 merge into main)",
+      "digest": { "gitCommit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5" }
+    },
+    {
+      "name": "tree of the PR #31 head and of its merge commit (identical)",
+      "digest": { "gitTree": "0ec6c713831a773fd5fa70dcbf90031c6a83973d" }
+    },
+    {
+      "name": "pie-v02-build-evidence.zip (GitHub Actions artifact 14625552557, run 44729815279)",
+      "digest": { "sha256": "8cf9fbc83e6456743d3dadb3d4d547a843449560495e13e0bf20813e47266d60" }
+    }
+  ],
+  "predicateType": "urn:gflo:predicate:engineering-activity:v0.1",
+  "predicate": {
+    "schemaVersion": "gflo.engineering-activity.v0.1",
+    "receiptId": "ear-example-gflo-pie-pr31",
+    "example": true,
+    "status": "SELF_REPORTED",
+    "issuedAt": "2026-11-29T12:06:34Z",
+    "actor": {
+      "kind": "CODING_AGENT",
+      "ref": "git-author:Claude (6 commits on ccr-e166ba18-d5iuk5)",
+      "product": "Claude Code",
+      "erc8004AgentId": null,
+      "bindingEpoch": null
+    },
+    "reporter": {
+      "kind": "CODING_AGENT",
+      "ref": "claude-code:design-006-drafting-session",
+      "product": "Claude Code",
+      "erc8004AgentId": null,
+      "bindingEpoch": null
+    },
+    "operator": {
+      "ref": "github:elanmust-GFLOer",
+      "pieIdentity": null
+    },
+    "task": {
+      "taskId": "github:elanmust-GFLOer/gflo-pie#31",
+      "title": "feat(bridge): DESIGN-005 OctoPush bridge — design, Lovable prompts, GFLO bridge worker",
+      "sourceRef": "https://github.com/elanmust-GFLOer/gflo-pie/pull/31",
+      "requestedBy": "github:elanmust-GFLOer"
+    },
+    "authorization": {
+      "grantedBy": "github:elanmust-GFLOer",
+      "scope": {
+        "repository": "elanmust-GFLOer/gflo-pie",
+        "branch": "ccr-e166ba18-d5iuk5",
+        "allowedPaths": null,
+        "forbiddenOperations": []
+      },
+      "approvalTrail": [
+        {
+          "type": "PR_MERGE",
+          "by": "github:elanmust-GFLOer",
+          "at": "2026-11-20T11:45:54Z",
+          "ref": "merge commit 8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        }
+      ],
+      "provenance": "RECONSTRUCTED_FROM_HISTORY"
+    },
+    "input": {
+      "repository": "elanmust-GFLOer/gflo-pie",
+      "baseRef": "main",
+      "baseCommit": "e8d863b91fbc05aa037666845fcf1e556ae79ebd",
+      "baseTree": "04e9d61732fdd233baa912db5df11a3ad5f41d15",
+      "mergeBase": "8fdf559351ee1512ef973598ce8f23ae07f58bbe"
+    },
+    "output": {
+      "headCommit": "d624f4992320b71a7ae57121b79d6fa04ecdbf0d",
+      "headTree": "0ec6c713831a773fd5fa70dcbf90031c6a83973d",
+      "commitCount": 6,
+      "mergeCommit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5",
+      "mergeTree": "0ec6c713831a773fd5fa70dcbf90031c6a83973d",
+      "diffStat": { "filesChanged": 11, "insertions": 1018, "deletions": 0 },
+      "artifacts": [
+        {
+          "name": "pie-v02-build-evidence.zip",
+          "ciArtifactId": "14625552557",
+          "sha256": "8cf9fbc83e6456743d3dadb3d4d547a843449560495e13e0bf20813e47266d60",
+          "provenance": "CI_API_METADATA"
+        }
+      ]
+    },
+    "activity": {
+      "type": "CODE_CHANGE",
+      "summary": "DESIGN-005 OctoPush bridge: design document, Lovable task prompts, dependency-injected bridge worker with a dry-run Railway runner, keeper fix (finalize pending agent grants) and tests.",
+      "paths": [
+        "README.md",
+        "bridge/",
+        "docs/DESIGN-005-octopush-bridge.md",
+        "docs/octopush-bridge/LOVABLE-PROMPTS.hu.md",
+        "keeper/agent-keeper.cjs",
+        "tests-v02/test/BridgeWorker.cjs",
+        "tests-v02/test/ReputationPhaseB.erc8004.cjs"
+      ]
+    },
+    "environment": {
+      "work": "Claude Code cloud session (ephemeral container); the work environment itself is not attested.",
+      "ci": {
+        "provider": "github-actions",
+        "workflow": ".github/workflows/pie-v02-tests.yml",
+        "job": "genesis-path",
+        "runner": "ubuntu-24.04"
+      }
+    },
+    "tests": {
+      "scope": "tests-v02 Hardhat suite only (workflow 'PIE v0.2 Genesis and Path tests', job genesis-path).",
+      "runs": [
+        {
+          "runId": "44729815279",
+          "jobId": "136266389810",
+          "headSha": "d624f4992320b71a7ae57121b79d6fa04ecdbf0d",
+          "event": "pull_request",
+          "conclusion": "success",
+          "passed": 79,
+          "failed": 0,
+          "provenance": "CI_LOG"
+        }
+      ],
+      "notCovered": [
+        "bridge/run.cjs (the Railway runner) is not executed by any CI job.",
+        "bridge/** and keeper/** are in no workflow path filter; they were tested only because tests-v02/** changed in the same PR.",
+        "The tests-redteam5b, OctoPass and dependency-audit workflows were not triggered by this PR's paths.",
+        "No mutation run for this PR exists in CI."
+      ]
+    },
+    "claims": [
+      {
+        "claim": "The genesis-path check passed on the PR head.",
+        "source": "GitHub check run 136266389810",
+        "provenance": "CI_API_METADATA",
+        "reconciliation": "VERIFIED",
+        "observed": "conclusion success on head d624f499; the job log ends with '79 passing (7s)'."
+      },
+      {
+        "claim": "Full suite: 76 passing.",
+        "source": "PR #31 description, written by the coding agent at 2026-11-20T11:38:30Z",
+        "provenance": "REPORTED",
+        "reconciliation": "MISMATCH",
+        "observed": "CI log of run 44729815279 on head d624f499: 79 passing. Stale claim, not a failure: d624f499 (11:42Z) added 3 tests after the description was written (BridgeWorker.cjs 9 -> 11, ReputationPhaseB.erc8004.cjs 12 -> 13 it-blocks)."
+      },
+      {
+        "claim": "tests-v02/test/BridgeWorker.cjs: 9 tests.",
+        "source": "PR #31 description",
+        "provenance": "REPORTED",
+        "reconciliation": "MISMATCH",
+        "observed": "11 it-blocks at head d624f499, 9 at f909f245 (GIT_OBJECT). The description describes f909f245, not the merged head."
+      },
+      {
+        "claim": "Mutation gate: 8 of 9 killed.",
+        "source": "PR #31 description",
+        "provenance": "REPORTED",
+        "reconciliation": "REPORTED_ONLY",
+        "observed": "No mutation-run evidence for this PR was found in CI or in the repository."
+      }
+    ],
+    "outcome": {
+      "result": "PASS",
+      "scope": "CI job genesis-path on head d624f499 only. Says nothing about the bridge running correctly or safely against a live OctoPush or chain."
+    },
+    "independentVerification": {
+      "status": "NOT_PERFORMED",
+      "verifier": null,
+      "verdict": null,
+      "at": null
+    },
+    "contribution": {
+      "human": [
+        "Set the goal (DESIGN-005 OctoPush bridge) and the trust split.",
+        "Reviewed and merged PR #31 (merge 8d2a9cb6)."
+      ],
+      "agent": [
+        "Authored the 6 PR commits: design document, Lovable prompts, bridge worker, runner, ABIs, keeper fix and tests."
+      ],
+      "common": []
+    },
+    "limitations": [
+      "EXAMPLE for DESIGN-006: not attested, not XP, not an EAS event. Status stays SELF_REPORTED because the reporter is a session of the same coding-agent product as the actor.",
+      "Authorization scope reconstructed from history: the original task brief, allowed paths and forbidden operations were not recorded.",
+      "The artefact digest comes from GitHub API metadata and the upload log line; the artefact was not downloaded or re-hashed.",
+      "For pull_request events CI checks out the test-merge ref; its SHA (in the artefact manifest) was not compared. The final merge tree equals the head tree (GIT_OBJECT).",
+      "The origin of the review-driven fixes in d624f499 is not recorded; the human/agent split comes from commit authorship and the merge, not from a task record.",
+      "Integrity is not correctness: the digests prove these bytes, not that the bridge worker is correct or safe."
+    ],
+    "correction": {
+      "supersedes": null,
+      "reason": null
+    },
+    "pie": {
+      "rule": "gflo.eng.merged-pr-ci.v1",
+      "ruleStatus": "PROPOSED",
+      "eventIdPreimage": {
+        "namespace": "gflo-engineering-activity-v0.1",
+        "taskId": "github:elanmust-GFLOer/gflo-pie#31",
+        "rule": "gflo.eng.merged-pr-ci.v1"
+      },
+      "attestation": null
+    }
+  }
+}

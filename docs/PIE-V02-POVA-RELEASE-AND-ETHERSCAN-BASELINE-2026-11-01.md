@@ -50,3 +50,23 @@ Existing `docs/VERIFIED-CONTRIBUTION-SECURITY-GATE-V01.md` remains OPEN; its sco
 - **Next:** reproduce exact builds and CI with logs attached to immutable revision; gather missing legacy source provenance.
 - **Only after explicit deployment authorization and release review:** deploy separately versioned v0.2 contracts to selected testnet, then verify them independently and publish complete manifest.
 - **Not in scope:** merge to main, deploy contracts, call verifier write endpoints, grant attestor/verifier privileges, bridge tokens, import legacy XP, use economically meaningful Tier privileges.
+
+---
+
+## Status addendum — 2026-11-29 (append-only; the text above is the unchanged 2026-11-01 baseline)
+
+**Read-only Etherscan re-check, chainid 11155111, 2026-11-29.** The "Public verified source?" column in §1 is historical as of 2026-11-01. Today all four legacy contracts show **verified source**:
+
+| Contract | Address | Verified source (2026-11-29) |
+| --- | --- | --- |
+| GFLOToken | `0x563b2e3b499818a2f84c472efb3169a2667807fe` | YES: `MockGFLOToken`, solc 0.8.33, optimizer ON (200) |
+| PIECore | `0x9CF55d0b9D61Dc28EF3cb10765CF4b861Cd0991e` | YES: `PIECore`, solc 0.8.34, optimizer OFF (unchanged from 2026-11-01) |
+| GFLOIgnition | `0x414DEDcf9264614Fd087BDa58bE27a0B698CcC54` | YES: `GFLOIgnition`, solc 0.8.34, optimizer OFF |
+| GasFeeLoop | `0xd2C926F67080D6315b5dbBc7D621d729Cfe8A9C7` | YES: `GasFeeLoop`, solc 0.8.34, optimizer OFF |
+
+What this changes, and what it does not:
+- It **does** reconcile this baseline with `README.md` and the 2026-11-01 amendment in `docs/DECISION-001-v3-retirement.md`, which already say all four are verified.
+- It does **not** change the legacy verdict. All four are still **legacy v3, not PIE v0.2**. PIECore still exposes permissionless `gainXP(uint256)`. The verified GFLOIgnition calls `isEligibleForUpgrade`, `upgradeTier` and a 4-value `getIdentity`, which the deployed PIECore lacks, and `burnFrom`, which MockGFLOToken lacks. So `igniteUpgrade` cannot succeed, as the README's legacy table already says.
+- It does **not** close the v0.2 gates in §2–§4. They stay as written; PIE v0.2 is not deployed.
+- An equivalent 2026-11-03 note exists on the unmerged branch `ccr-65b4825e-99kyl3` (commit `42250d0`). It is not copied here because it also refers to an archive move that is not on `main`. Issue [#18](https://github.com/elanmust-GFLOer/gflo-pie/issues/18) can be re-assessed against this addendum; closing it is the owner's decision.
+- Reconciliation context: DESIGN-006 §6.4, case K11.

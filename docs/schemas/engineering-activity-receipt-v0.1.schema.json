@@ -1,0 +1,390 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gflo:schema:engineering-activity-receipt:v0.1",
+  "title": "GFLO Engineering Activity Receipt v0.1 (DESIGN DRAFT)",
+  "description": "An in-toto Statement v1 whose predicate records one unit of engineering work (DESIGN-006 §5). A receipt is evidence ABOUT work, not proof that the work is correct, not XP and not an attestation. Draft: not a frozen wire contract.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["_type", "subject", "predicateType", "predicate"],
+  "properties": {
+    "_type": { "const": "https://in-toto.io/Statement/v1" },
+    "subject": {
+      "description": "The artefacts the work produced, identified by digest (in-toto ResourceDescriptor subset).",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "digest"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "digest": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": false,
+            "properties": {
+              "gitCommit": { "$ref": "#/$defs/gitSha" },
+              "gitTree": { "$ref": "#/$defs/gitSha" },
+              "gitBlob": { "$ref": "#/$defs/gitSha" },
+              "sha256": { "$ref": "#/$defs/sha256Hex" }
+            }
+          }
+        }
+      }
+    },
+    "predicateType": { "const": "urn:gflo:predicate:engineering-activity:v0.1" },
+    "predicate": { "$ref": "#/$defs/predicate" }
+  },
+  "$defs": {
+    "gitSha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "sha256Hex": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "hex32": { "type": "string", "pattern": "^0x[0-9a-f]{64}$" },
+    "dateTime": { "type": "string", "format": "date-time" },
+    "uintString": {
+      "description": "Large or external integers (run IDs, artefact IDs, chain IDs) are strings: canonical() only accepts safe integers.",
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$"
+    },
+    "ref": {
+      "description": "A pseudonymous or public reference. Never an e-mail address, a secret or a model identifier.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "not": { "pattern": "@[A-Za-z0-9-]+\\.[A-Za-z]" }
+    },
+    "provenance": {
+      "description": "Where a statement comes from (invariant I8). Only CI_LOG, EXECUTED_BY_REPORTER and INDEPENDENTLY_RERUN are first-hand.",
+      "enum": ["CI_LOG", "CI_API_METADATA", "GIT_OBJECT", "EXECUTED_BY_REPORTER", "INDEPENDENTLY_RERUN", "REPORTED", "RECONSTRUCTED_FROM_HISTORY"]
+    },
+    "result": { "enum": ["PASS", "FAIL", "BLOCKED", "NOT_RUN", "CONDITIONAL"] },
+    "reconciliation": { "enum": ["VERIFIED", "REPORTED_ONLY", "MISMATCH", "UNVERIFIABLE", "NOT_RUN"] },
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "ref"],
+      "properties": {
+        "kind": { "enum": ["HUMAN", "CODING_AGENT", "ENGINEERING_AGENT", "CI_SYSTEM", "INDEPENDENT_VERIFIER"] },
+        "ref": { "$ref": "#/$defs/ref" },
+        "product": { "type": ["string", "null"], "maxLength": 80 },
+        "erc8004AgentId": { "oneOf": [{ "$ref": "#/$defs/uintString" }, { "type": "null" }] },
+        "bindingEpoch": { "oneOf": [{ "type": "integer", "minimum": 1 }, { "type": "null" }] }
+      }
+    },
+    "predicate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion", "receiptId", "example", "status", "issuedAt",
+        "actor", "reporter", "operator", "task", "authorization", "input", "output",
+        "activity", "environment", "tests", "claims", "outcome",
+        "independentVerification", "contribution", "limitations", "correction", "pie"
+      ],
+      "properties": {
+        "schemaVersion": { "const": "gflo.engineering-activity.v0.1" },
+        "receiptId": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{2,120}$" },
+        "example": { "type": "boolean", "description": "true = illustrative receipt; it must never be attested or used for XP." },
+        "status": {
+          "description": "Lifecycle (DESIGN-006 §5.3). There is deliberately no generic VERIFIED status.",
+          "enum": ["DRAFT", "SELF_REPORTED", "CHECKED", "ATTESTED_PENDING", "FINALIZED", "REVOKED", "SUPERSEDED"]
+        },
+        "issuedAt": { "$ref": "#/$defs/dateTime" },
+        "actor": { "$ref": "#/$defs/actor", "description": "Who performed the work." },
+        "reporter": { "$ref": "#/$defs/actor", "description": "Who produced this receipt. Being the reporter grants nothing." },
+        "operator": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["ref", "pieIdentity"],
+          "description": "The accountable human (DESIGN-003 §3.1).",
+          "properties": {
+            "ref": { "$ref": "#/$defs/ref" },
+            "pieIdentity": { "oneOf": [{ "type": "string", "pattern": "^0x[0-9a-fA-F]{40}$" }, { "type": "null" }] }
+          }
+        },
+        "task": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["taskId", "title", "sourceRef", "requestedBy"],
+          "properties": {
+            "taskId": { "type": "string", "minLength": 3, "maxLength": 200 },
+            "title": { "type": "string", "minLength": 1, "maxLength": 300 },
+            "sourceRef": { "type": "string", "format": "uri" },
+            "requestedBy": { "$ref": "#/$defs/ref" }
+          }
+        },
+        "authorization": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["grantedBy", "scope", "approvalTrail", "provenance"],
+          "properties": {
+            "grantedBy": { "$ref": "#/$defs/ref" },
+            "scope": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["repository", "branch", "allowedPaths", "forbiddenOperations"],
+              "properties": {
+                "repository": { "type": "string", "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$" },
+                "branch": { "type": "string", "minLength": 1 },
+                "allowedPaths": { "oneOf": [{ "type": "array", "items": { "type": "string" } }, { "type": "null" }] },
+                "forbiddenOperations": { "type": "array", "items": { "type": "string" } }
+              }
+            },
+            "approvalTrail": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["type", "by", "at", "ref"],
+                "properties": {
+                  "type": { "enum": ["TASK_GRANTED", "PR_MERGE", "REVIEW_APPROVAL", "LEVEL_CHANGE", "STOP"] },
+                  "by": { "$ref": "#/$defs/ref" },
+                  "at": { "$ref": "#/$defs/dateTime" },
+                  "ref": { "type": "string" }
+                }
+              }
+            },
+            "provenance": { "$ref": "#/$defs/provenance" }
+          }
+        },
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["repository", "baseRef", "baseCommit", "baseTree"],
+          "properties": {
+            "repository": { "type": "string", "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$" },
+            "baseRef": { "type": "string" },
+            "baseCommit": { "$ref": "#/$defs/gitSha" },
+            "baseTree": { "$ref": "#/$defs/gitSha" },
+            "mergeBase": { "$ref": "#/$defs/gitSha" }
+          }
+        },
+        "output": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["headCommit", "headTree", "commitCount", "diffStat", "artifacts"],
+          "properties": {
+            "headCommit": { "$ref": "#/$defs/gitSha" },
+            "headTree": { "$ref": "#/$defs/gitSha" },
+            "commitCount": { "type": "integer", "minimum": 1 },
+            "mergeCommit": { "oneOf": [{ "$ref": "#/$defs/gitSha" }, { "type": "null" }] },
+            "mergeTree": { "oneOf": [{ "$ref": "#/$defs/gitSha" }, { "type": "null" }] },
+            "diffStat": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["filesChanged", "insertions", "deletions"],
+              "properties": {
+                "filesChanged": { "type": "integer", "minimum": 0 },
+                "insertions": { "type": "integer", "minimum": 0 },
+                "deletions": { "type": "integer", "minimum": 0 }
+              }
+            },
+            "artifacts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["name", "sha256", "provenance"],
+                "properties": {
+                  "name": { "type": "string" },
+                  "ciArtifactId": { "$ref": "#/$defs/uintString" },
+                  "sha256": { "$ref": "#/$defs/sha256Hex" },
+                  "provenance": { "$ref": "#/$defs/provenance" }
+                }
+              }
+            }
+          }
+        },
+        "activity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "summary", "paths"],
+          "properties": {
+            "type": { "enum": ["CODE_CHANGE", "DOCUMENTATION", "REVIEW", "RESEARCH", "CHECKPOINT_RECONCILIATION", "SUPERVISION_REPORT"] },
+            "summary": { "type": "string", "minLength": 1, "maxLength": 1000 },
+            "paths": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "environment": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["work", "ci"],
+          "properties": {
+            "work": { "type": "string", "maxLength": 300 },
+            "ci": {
+              "oneOf": [
+                { "type": "null" },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["provider", "workflow", "job", "runner"],
+                  "properties": {
+                    "provider": { "const": "github-actions" },
+                    "workflow": { "type": "string" },
+                    "job": { "type": "string" },
+                    "runner": { "type": "string" }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "tests": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["scope", "runs", "notCovered"],
+          "properties": {
+            "scope": { "type": "string", "minLength": 1 },
+            "runs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["runId", "headSha", "event", "conclusion", "passed", "failed", "provenance"],
+                "properties": {
+                  "runId": { "$ref": "#/$defs/uintString" },
+                  "jobId": { "$ref": "#/$defs/uintString" },
+                  "headSha": { "$ref": "#/$defs/gitSha" },
+                  "event": { "type": "string" },
+                  "conclusion": { "enum": ["success", "failure", "cancelled", "skipped", "timed_out", "neutral", "action_required"] },
+                  "passed": { "oneOf": [{ "type": "integer", "minimum": 0 }, { "type": "null" }] },
+                  "failed": { "oneOf": [{ "type": "integer", "minimum": 0 }, { "type": "null" }] },
+                  "provenance": { "$ref": "#/$defs/provenance" }
+                }
+              }
+            },
+            "notCovered": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "claims": {
+          "description": "Statements made by anyone about this work, each reconciled against evidence (DESIGN-006 §6).",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["claim", "source", "provenance", "reconciliation", "observed"],
+            "properties": {
+              "claim": { "type": "string" },
+              "source": { "type": "string" },
+              "provenance": { "$ref": "#/$defs/provenance" },
+              "reconciliation": { "$ref": "#/$defs/reconciliation" },
+              "observed": { "type": "string" }
+            }
+          }
+        },
+        "outcome": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["result", "scope"],
+          "properties": {
+            "result": { "$ref": "#/$defs/result" },
+            "scope": { "type": "string", "minLength": 1 }
+          }
+        },
+        "independentVerification": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "verifier", "verdict", "at"],
+          "properties": {
+            "status": { "enum": ["NOT_PERFORMED", "PERFORMED"] },
+            "verifier": { "oneOf": [{ "$ref": "#/$defs/actor" }, { "type": "null" }] },
+            "verdict": { "oneOf": [{ "enum": ["MATCH", "MISMATCH", "INCONCLUSIVE"] }, { "type": "null" }] },
+            "at": { "oneOf": [{ "$ref": "#/$defs/dateTime" }, { "type": "null" }] }
+          }
+        },
+        "contribution": {
+          "description": "HC / AC / CC: human, agent and common contribution are recorded separately and never merged into one score.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["human", "agent", "common"],
+          "properties": {
+            "human": { "type": "array", "items": { "type": "string" } },
+            "agent": { "type": "array", "items": { "type": "string" } },
+            "common": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "limitations": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "correction": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["supersedes", "reason"],
+          "properties": {
+            "supersedes": { "oneOf": [{ "$ref": "#/$defs/hex32" }, { "type": "null" }] },
+            "reason": { "type": ["string", "null"] }
+          }
+        },
+        "pie": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["rule", "ruleStatus", "eventIdPreimage", "attestation"],
+          "properties": {
+            "rule": { "type": ["string", "null"] },
+            "ruleStatus": { "enum": ["PROPOSED", "REGISTERED", "NOT_APPLICABLE"] },
+            "eventIdPreimage": {
+              "description": "eventId = keccak256(canonical({namespace, taskId, inputHash, rule})); inputHash = sha256 over canonical(predicate.input), hex with 0x. No run or attempt ID, so a retry can never earn twice.",
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["namespace", "taskId", "rule"],
+              "properties": {
+                "namespace": { "const": "gflo-engineering-activity-v0.1" },
+                "taskId": { "type": "string" },
+                "rule": { "type": "string" }
+              }
+            },
+            "attestation": {
+              "oneOf": [
+                { "type": "null" },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["chainId", "easUid", "resolver", "attester"],
+                  "properties": {
+                    "chainId": { "$ref": "#/$defs/uintString" },
+                    "easUid": { "$ref": "#/$defs/hex32" },
+                    "resolver": { "type": "string", "pattern": "^0x[0-9a-fA-F]{40}$" },
+                    "attester": { "type": "string", "pattern": "^0x[0-9a-fA-F]{40}$" }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "description": "I7 fail-closed: CHECKED or later needs a performed independent verification with a named verifier.",
+          "if": { "properties": { "status": { "enum": ["CHECKED", "ATTESTED_PENDING", "FINALIZED"] } } },
+          "then": {
+            "properties": {
+              "independentVerification": {
+                "properties": {
+                  "status": { "const": "PERFORMED" },
+                  "verifier": { "type": "object" },
+                  "verdict": { "const": "MATCH" }
+                }
+              }
+            }
+          }
+        },
+        {
+          "description": "An attested state needs an attestation reference.",
+          "if": { "properties": { "status": { "enum": ["ATTESTED_PENDING", "FINALIZED", "REVOKED"] } } },
+          "then": { "properties": { "pie": { "properties": { "attestation": { "type": "object" } } } } }
+        },
+        {
+          "description": "An example receipt is never attested and never goes beyond SELF_REPORTED.",
+          "if": { "properties": { "example": { "const": true } } },
+          "then": {
+            "properties": {
+              "status": { "enum": ["DRAFT", "SELF_REPORTED"] },
+              "pie": { "properties": { "attestation": { "type": "null" } } }
+            }
+          }
+        },
+        {
+          "description": "I1, schema-checkable part: a performed independent verification comes from a HUMAN, CI_SYSTEM or INDEPENDENT_VERIFIER, never from a coding or engineering agent. That verifier.ref differs from actor.ref and reporter.ref cannot be expressed in JSON Schema; consumers must check it (DESIGN-006 §5.3).",
+          "if": { "properties": { "independentVerification": { "properties": { "status": { "const": "PERFORMED" } } } } },
+          "then": { "properties": { "independentVerification": { "properties": { "verifier": { "properties": { "kind": { "enum": ["HUMAN", "CI_SYSTEM", "INDEPENDENT_VERIFIER"] } } } } } } }
+        }
+      ]
+    }
+  }
+}
