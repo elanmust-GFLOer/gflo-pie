@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gflo:schema:ea-forecast-record:v0.1",
+  "title": "GFLO EngineeringAgent forecast and resolution records v0.1 (EA-FL-001)",
+  "description": "F01 forecast records and F03 resolution records for the Forecast & Calibration Layer. A forecast is committed (F02: sha256 over canonical JSON) before its outcome is known; a change is a new version that supersedes the old one, which is kept. The scorer in src/scorer.cjs enforces the same rules without a schema library.",
+  "oneOf": [
+    { "$ref": "#/$defs/forecast" },
+    { "$ref": "#/$defs/resolution" }
+  ],
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{2,120}$" },
+    "dateTime": { "type": "string", "format": "date-time" },
+    "forecast": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind", "forecastId", "version", "supersedes", "event", "scope", "deadlineUtc",
+        "p", "baselineP", "sources", "model", "counterArguments", "resolutionRule", "dependencyGroup"
+      ],
+      "properties": {
+        "kind": { "const": "forecast" },
+        "forecastId": { "$ref": "#/$defs/id" },
+        "version": { "type": "integer", "minimum": 1 },
+        "supersedes": {
+          "description": "commitmentHash of the version this one replaces, or null for version 1.",
+          "oneOf": [{ "type": "string", "pattern": "^0x[0-9a-f]{64}$" }, { "type": "null" }]
+        },
+        "event": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["repository", "commit"],
+          "properties": {
+            "repository": { "type": "string", "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$" },
+            "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" }
+          }
+        },
+        "deadlineUtc": { "$ref": "#/$defs/dateTime" },
+        "p": {
+          "description": "Probability that the event resolves PASS, in [0, 1]. null means abstention.",
+          "oneOf": [{ "type": "number", "minimum": 0, "maximum": 1 }, { "type": "null" }]
+        },
+        "baselineP": {
+          "description": "Reference probability fixed in advance. Starts at 0.5; later only from past data.",
+          "type": "number", "minimum": 0, "maximum": 1
+        },
+        "sources": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "model": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["product", "promptVersion"],
+          "properties": {
+            "product": { "type": "string", "minLength": 1, "maxLength": 80 },
+            "promptVersion": { "type": "string", "minLength": 1, "maxLength": 80 }
+          }
+        },
+        "counterArguments": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "resolutionRule": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "dependencyGroup": { "type": "string", "minLength": 1, "maxLength": 120 }
+      }
+    },
+    "resolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "forecastId", "outcome", "evidenceRef", "resolver", "resolvedAt"],
+      "properties": {
+        "kind": { "const": "resolution" },
+        "forecastId": { "$ref": "#/$defs/id" },
+        "outcome": {
+          "description": "PASS = 1, FAIL = 0. UNRESOLVED is never counted as 0; it only lowers coverage.",
+          "enum": ["PASS", "FAIL", "UNRESOLVED"]
+        },
+        "evidenceRef": { "type": "string", "minLength": 1 },
+        "resolver": {
+          "description": "Who resolved the forecast. Must not be the forecaster (checked by the process, not by this schema).",
+          "type": "string", "minLength": 1, "maxLength": 200
+        },
+        "resolvedAt": { "$ref": "#/$defs/dateTime" }
+      }
+    }
+  }
+}

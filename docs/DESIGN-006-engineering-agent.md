@@ -1,6 +1,6 @@
 # DESIGN-006 — GFLO EngineeringAgent: positioning, invariants and Engineering Activity Receipt v0.1
 
-Date: 2026-11-29 · Status: **DESIGN DRAFT v0.3.2.** This refines the Notion pre-concept v0.2 of 2026-11-28 ("🧬 GFLO EngineeringAgent — Proof of Engineering Activity"). Revision v0.3.1 (same day) aligns it with the project state after EA-BOOT and EA-CASE-001 and with a re-read of all five repositories; see §15.
+Date: 2026-11-29 · Status: **DESIGN DRAFT v0.3.3.** This refines the Notion pre-concept v0.2 of 2026-11-28 ("🧬 GFLO EngineeringAgent — Proof of Engineering Activity"). Revision v0.3.1 (same day) aligns it with the project state after EA-BOOT and EA-CASE-001 and with a re-read of all five repositories; see §15.
 - It is **not an accepted protocol architecture**.
 - There is **no agent code and no contract change**, and **nothing is deployed**.
 - Every work package is NOT STARTED.
@@ -94,7 +94,7 @@ So it helps build the system that will later certify its own contributions. That
 | I8 | **Provenance on every claim.** Labels: `CI_LOG`, `CI_API_METADATA`, `GIT_OBJECT`, `EXECUTED_BY_REPORTER`, `INDEPENDENTLY_RERUN`, `REPORTED`, `RECONSTRUCTED_FROM_HISTORY`. | schema enum, required on claims, test runs and artefacts | SCHEMA |
 | I9 | **Append-only correction.** A receipt is never edited; a new receipt supersedes it. A lost SHA is never re-certified; a reconstruction gets a new label. | `correction.supersedes`, status `SUPERSEDED` | SCHEMA + PROCESS |
 | I10 | **STOP and budgets.** A human can stop any run. Iteration, time and cost budgets apply (external cost defaults to 0). Remote operations are never retried automatically. | task brief (§7) | PROPOSED |
-| I11 | **PIE independence.** No PIE contract or service references, calls or waits for the EA. | design rule, review checklist | PROCESS |
+| I11 | **PIE independence.** No PIE contract or service references, calls or waits for the EA. The rule is about the **direction** of dependency, not the location of files: EA code may read PIE files, but nothing on the PIE side may reference EA code. | design rule; for `ea/`, the CI-run guard `ea/forecast-calibration/test/isolation.test.cjs` | PROCESS + CI |
 
 The EA *may* write a receipt about its own work. That receipt stays `SELF_REPORTED` until someone else checks it. The PR #31 example (§5.5) shows this case.
 
@@ -518,7 +518,12 @@ Criteria: licence, model independence, isolation, state and checkpoints, telemet
 
 **Where it lives:**
 - This design is in gflo-pie because it defines the PIE-facing interface (receipt → `AgentXPResolverV01`).
-- The EA's code should live in a **separate repository**, so that PIE never depends on it (I11) and EA credentials never touch the protocol repo. Creating that repository is a separate decision.
+- **Pure, offline, credential-free EA tooling may live in gflo-pie under `ea/`** (owner decision, 2026-11-30). The first is `ea/forecast-calibration/` (EA-FL-001-A). Rules for `ea/`:
+  - no dependencies;
+  - no network, credentials, model, chain access or authority;
+  - its own CI workflow with an `ea/**` path filter;
+  - an isolation test that fails if any PIE-side file or other workflow references `ea/`.
+- **EA code with credentials, network access, model or framework dependencies, or write access** (from EA-01's GitHub and Notion readers onwards) belongs in a **separate repository**. That way EA credentials and supply chain never touch the protocol repo. Creating that repository is a separate owner decision.
 
 **Proposed repository hygiene (not done here):**
 - an `AGENTS.md` with the executor rules;
@@ -581,5 +586,6 @@ The cumulative estimate is 12–25 weeks. The bootstrap priority does not change
 | v0.3 | 2026-11-29 | First draft with the receipt schema and the PR #31 example (commit `fa9c720`). |
 | v0.3.1 | 2026-11-29 | Aligned with the project state: three planes and the EA-BOOT verdict (§3.4); relation to the OctoPush agents (§3.5); L3 BLOCKED without branch protection (§4); cross-environment reproduction and G01 PASS, reported (§5.6); known errors K11–K13 (§6.4); Dependency Recovery v0.1 (§7.1); gate-series map (§8.1); hygiene and risk additions. The schema, example and digests file are unchanged. |
 | v0.3.2 | 2026-11-29 | Append-only status addenda in the two 2026-11-01 checkpoint docs (K11 resolved on this branch). K11 root cause recorded: the 2026-11-03 fix existed only on an unmerged branch. K13 corrected: it is documented in the README, so it is a positive control (VERIFIED), not a new error. The schema, example and digests file are unchanged. |
+| v0.3.3 | 2026-11-30 | I11 clarified: it is about the direction of dependency, not the location of files. Pure, offline EA tooling may live in gflo-pie under `ea/` with a CI isolation guard. EA code with credentials, network or model dependencies still goes to a separate repository (§11). First `ea/` component: `ea/forecast-calibration/` (EA-FL-001-A). |
 
 *Be Original. Stay Sovereign. Keep Evolving. · Nothing Is Lost.*
