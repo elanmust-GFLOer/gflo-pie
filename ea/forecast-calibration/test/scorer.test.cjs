@@ -5,7 +5,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const {
-  FORECAST_FIELDS, RESOLUTION_FIELDS, validateForecast, validateResolution,
+  FORECAST_FIELDS, RESOLUTION_FIELDS, UTC_PATTERN, validateForecast, validateResolution,
   canonicalJson, commitmentHash, score,
 } = require("../src/scorer.cjs");
 
@@ -193,4 +193,16 @@ test("the JSON Schema and the scorer agree on the required fields", () => {
   assert.deepEqual([...schema.$defs.forecast.required].sort(), [...FORECAST_FIELDS].sort());
   assert.deepEqual([...schema.$defs.resolution.required].sort(), [...RESOLUTION_FIELDS].sort());
   assert.deepEqual(schema.$defs.resolution.properties.outcome.enum, ["PASS", "FAIL", "UNRESOLVED"]);
+});
+
+test("timestamps: UTC with Z only, and the schema says exactly the same", () => {
+  const schema = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "schema", "forecast-record-v0.1.schema.json"), "utf8"));
+  assert.equal(schema.$defs.dateTime.pattern, UTC_PATTERN, "schema pattern and scorer pattern must be identical");
+  for (const ok of ["2027-01-01T00:00:00Z", "2027-01-01T00:00:00.123Z"]) {
+    assert.equal(validateResolution({ ...resolution("ppp-1", "PASS"), resolvedAt: ok }).resolvedAt, ok);
+  }
+  for (const bad of ["2027-01-01T00:00:00+00:00", "2027-01-01T02:00:00+02:00", "2027-01-01T00:00:00z", "2027-01-01 00:00:00Z"]) {
+    assert.throws(() => validateResolution({ ...resolution("ppp-1", "PASS"), resolvedAt: bad }), (e) => e.code === "INVALID_FIELD", bad);
+    assert.throws(() => validateForecast(forecast("ppp-2", 0.5, { deadlineUtc: bad })), (e) => e.code === "INVALID_FIELD", bad);
+  }
 });

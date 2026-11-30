@@ -11,10 +11,13 @@ const ROOT = path.resolve(__dirname, "..", "..", "..");
 const PIE_DIRS = ["contracts", "tests-v02", "tests-redteam5b", "bridge", "keeper", "scripts", "integration"];
 const CODE_EXT = new Set([".js", ".cjs", ".mjs", ".ts", ".sol", ".json", ".yml", ".yaml", ".sh"]);
 const SKIP = new Set(["node_modules", ".git", "artifacts", "cache", "evidence"]);
-const OWN_WORKFLOW = "ea-forecast-calibration.yml";
+// The EA's own workflows legitimately reference ea/; every other workflow must not.
+const EA_WORKFLOWS = new Set(["ea-forecast-calibration.yml", "ea-isolation-guard.yml"]);
 
-// A reference is a module path or CI path that points into ea/.
-const REFERENCE = /(?:require\s*\(|import\s*\(|from\s+|import\s+)['"][^'"]*(?:^|\/)ea\/|['"`]\.{0,2}\/?ea\/|(?:^|[\s'"])ea\/\*\*/m;
+// A reference is any path segment named exactly "ea" followed by "/": in a require or
+// import, a CI path filter, a run command or a workspace path. "ea/" preceded by a
+// file-name character ("idea/", "area/") is not a reference.
+const REFERENCE = /(?:^|[^A-Za-z0-9_.-])ea\//m;
 
 function referencesEa(text) {
   return REFERENCE.test(text);
@@ -40,6 +43,8 @@ test("the detector itself catches references into ea/ (negative control)", () =>
   assert.ok(referencesEa('const s = require("../../ea/forecast-calibration/src/scorer.cjs");'));
   assert.ok(referencesEa("import { score } from '../ea/forecast-calibration/src/scorer.cjs';"));
   assert.ok(referencesEa("    paths:\n      - 'ea/**'"));
+  assert.ok(referencesEa("      - run: node ea/forecast-calibration/src/scorer.cjs"), "a bare path in a run command");
+  assert.ok(referencesEa("working-directory: ${{ github.workspace }}/ea/forecast-calibration"), "a workspace path");
   assert.ok(!referencesEa('const x = require("./area/team.cjs");'), "words ending in -ea are not references");
   assert.ok(!referencesEa("// the idea/plan text"), "prose is not a reference");
 });
@@ -60,7 +65,7 @@ test("no PIE-side file references ea/", () => {
 test("no other CI workflow references ea/", () => {
   const dir = path.join(ROOT, ".github", "workflows");
   const offenders = fs.readdirSync(dir)
-    .filter((name) => name !== OWN_WORKFLOW && /\.ya?ml$/.test(name))
+    .filter((name) => !EA_WORKFLOWS.has(name) && /\.ya?ml$/.test(name))
     .filter((name) => referencesEa(fs.readFileSync(path.join(dir, name), "utf8")));
   assert.deepEqual(offenders, []);
 });

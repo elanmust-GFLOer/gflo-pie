@@ -9,7 +9,12 @@
   ],
   "$defs": {
     "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{2,120}$" },
-    "dateTime": { "type": "string", "format": "date-time" },
+    "dateTime": {
+      "description": "UTC with a literal Z only. One instant must have one canonical form, otherwise the same record could get different commitment hashes. Offsets such as +00:00 are rejected.",
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,9})?Z$"
+    },
     "forecast": {
       "type": "object",
       "additionalProperties": false,

@@ -1,6 +1,6 @@
 # DESIGN-006 — GFLO EngineeringAgent: positioning, invariants and Engineering Activity Receipt v0.1
 
-Date: 2026-11-29 · Status: **DESIGN DRAFT v0.3.3.** This refines the Notion pre-concept v0.2 of 2026-11-28 ("🧬 GFLO EngineeringAgent — Proof of Engineering Activity"). Revision v0.3.1 (same day) aligns it with the project state after EA-BOOT and EA-CASE-001 and with a re-read of all five repositories; see §15.
+Date: 2026-11-29 · Status: **DESIGN DRAFT v0.3.4.** This refines the Notion pre-concept v0.2 of 2026-11-28 ("🧬 GFLO EngineeringAgent — Proof of Engineering Activity"). Revision v0.3.1 (same day) aligns it with the project state after EA-BOOT and EA-CASE-001 and with a re-read of all five repositories; see §15.
 - It is **not an accepted protocol architecture**.
 - There is **no agent code and no contract change**, and **nothing is deployed**.
 - Every work package is NOT STARTED.
@@ -94,7 +94,7 @@ So it helps build the system that will later certify its own contributions. That
 | I8 | **Provenance on every claim.** Labels: `CI_LOG`, `CI_API_METADATA`, `GIT_OBJECT`, `EXECUTED_BY_REPORTER`, `INDEPENDENTLY_RERUN`, `REPORTED`, `RECONSTRUCTED_FROM_HISTORY`. | schema enum, required on claims, test runs and artefacts | SCHEMA |
 | I9 | **Append-only correction.** A receipt is never edited; a new receipt supersedes it. A lost SHA is never re-certified; a reconstruction gets a new label. | `correction.supersedes`, status `SUPERSEDED` | SCHEMA + PROCESS |
 | I10 | **STOP and budgets.** A human can stop any run. Iteration, time and cost budgets apply (external cost defaults to 0). Remote operations are never retried automatically. | task brief (§7) | PROPOSED |
-| I11 | **PIE independence.** No PIE contract or service references, calls or waits for the EA. The rule is about the **direction** of dependency, not the location of files: EA code may read PIE files, but nothing on the PIE side may reference EA code. | design rule; for `ea/`, the CI-run guard `ea/forecast-calibration/test/isolation.test.cjs` | PROCESS + CI |
+| I11 | **PIE independence.** No PIE contract or service references, calls or waits for the EA. The rule is about the **direction** of dependency, not the location of files: EA code may read PIE files, but nothing on the PIE side may reference EA code. | design rule. For `ea/`: the guard `ea/forecast-calibration/test/isolation.test.cjs`, run by `.github/workflows/ea-isolation-guard.yml` on every change to PIE-side directories, `ea/` or workflows. It reports and does not block a merge until branch protection makes it a required check. | PROCESS + CI (reporting) |
 
 The EA *may* write a receipt about its own work. That receipt stays `SELF_REPORTED` until someone else checks it. The PR #31 example (§5.5) shows this case.
 
@@ -587,5 +587,6 @@ The cumulative estimate is 12–25 weeks. The bootstrap priority does not change
 | v0.3.1 | 2026-11-29 | Aligned with the project state: three planes and the EA-BOOT verdict (§3.4); relation to the OctoPush agents (§3.5); L3 BLOCKED without branch protection (§4); cross-environment reproduction and G01 PASS, reported (§5.6); known errors K11–K13 (§6.4); Dependency Recovery v0.1 (§7.1); gate-series map (§8.1); hygiene and risk additions. The schema, example and digests file are unchanged. |
 | v0.3.2 | 2026-11-29 | Append-only status addenda in the two 2026-11-01 checkpoint docs (K11 resolved on this branch). K11 root cause recorded: the 2026-11-03 fix existed only on an unmerged branch. K13 corrected: it is documented in the README, so it is a positive control (VERIFIED), not a new error. The schema, example and digests file are unchanged. |
 | v0.3.3 | 2026-11-30 | I11 clarified: it is about the direction of dependency, not the location of files. Pure, offline EA tooling may live in gflo-pie under `ea/` with a CI isolation guard. EA code with credentials, network or model dependencies still goes to a separate repository (§11). First `ea/` component: `ea/forecast-calibration/` (EA-FL-001-A). |
+| v0.3.4 | 2026-11-30 | Codex review of #33: (1) the I11 guard also runs on PIE-only changes, through a separate `ea-isolation-guard.yml` with a path filter over every directory it scans; it reports but does not block a merge until branch protection exists. (2) Forecast timestamps are UTC with a literal Z only, in both the schema and the scorer, so one instant has one canonical form and one commitment hash. |
 
 *Be Original. Stay Sovereign. Keep Evolving. · Nothing Is Lost.*

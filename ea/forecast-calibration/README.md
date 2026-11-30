@@ -9,7 +9,10 @@ This directory belongs to the GFLO EngineeringAgent (see `docs/DESIGN-006-engine
 
 ## Rules
 
-- **I11, direction not location.** PIE must never depend on this code. Files under `ea/` may read PIE files; no PIE file, script or other CI workflow may reference `ea/`. `test/isolation.test.cjs` enforces this and fails closed.
+- **I11, direction not location.** PIE must never depend on this code. Files under `ea/` may read PIE files; no PIE file, script or other CI workflow may reference `ea/`.
+  - `test/isolation.test.cjs` enforces this and fails closed.
+  - `.github/workflows/ea-isolation-guard.yml` runs it on every change to the PIE-side directories, to `ea/` and to any workflow, so a PIE-only change is checked too.
+  - Until branch protection makes it a required check, the guard reports a violation but does not block a merge.
 - **No authority.** The scorer grants nothing: no XP, tier, permission or signature. It has no network access, no credentials and no model. Its output is advisory data for humans.
 - **No dependencies.** It uses only Node built-ins (`node:test`, `node:crypto`). There is no lockfile because there is nothing to lock.
 
@@ -36,6 +39,8 @@ This directory belongs to the GFLO EngineeringAgent (see `docs/DESIGN-006-engine
 **Commitment (F02).** `commitmentHash(record)` is `0x` + sha256 over canonical JSON (sorted keys, ECMAScript shortest number form, the RFC 8785 number format). It must be recorded somewhere append-only before the outcome is known.
 
 The project's `canonical()` in `tests-redteam5b/pilot/evidence-checker.cjs` is not reused here, because it accepts safe integers only and a probability is a fraction. On integer-only data both produce the same bytes; a test checks this.
+
+**Timestamps.** `deadlineUtc` and `resolvedAt` are UTC with a literal `Z` only, for example `2027-01-01T00:00:00Z`. Offsets such as `+00:00` are rejected by both the schema and the scorer. One instant must have one canonical form, otherwise the same record could get different commitment hashes.
 
 **Resolution (F03).** It records `forecastId`, `outcome`, `evidenceRef`, `resolver` and `resolvedAt`. The outcome is one of:
 - `PASS` = 1;
@@ -74,4 +79,6 @@ cd ea/forecast-calibration
 node --test
 ```
 
-CI: `.github/workflows/ea-forecast-calibration.yml`. It runs on Node 22.23.3 and 24.22.3, only when `ea/**`, this workflow or `tests-redteam5b/pilot/evidence-checker.cjs` changes.
+CI:
+- `.github/workflows/ea-forecast-calibration.yml` runs all tests on Node 22.23.3 and 24.22.3. It triggers only when `ea/**`, that workflow or `tests-redteam5b/pilot/evidence-checker.cjs` changes.
+- `.github/workflows/ea-isolation-guard.yml` runs only the isolation test. It triggers on changes to the PIE-side directories, `ea/**` and any workflow.

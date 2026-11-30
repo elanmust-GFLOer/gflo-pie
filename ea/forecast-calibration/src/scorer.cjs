@@ -21,7 +21,10 @@ const ID_RE = /^[a-z0-9][a-z0-9._-]{2,120}$/;
 const HASH_RE = /^0x[0-9a-f]{64}$/;
 const REPO_RE = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
 const COMMIT_RE = /^[0-9a-f]{40}$/;
-const UTC_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,9})?Z$/;
+// UTC with a literal Z only: one instant has one canonical form, so commitment hashes are
+// stable. The schema's $defs.dateTime.pattern is this same expression (tested).
+const UTC_PATTERN = "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,9})?Z$";
+const UTC_RE = new RegExp(UTC_PATTERN);
 const BIN_COUNT = 10;
 
 function fail(code, detail) {
@@ -186,6 +189,7 @@ function score(forecasts, resolutions) {
 module.exports = {
   FORECAST_FIELDS,
   RESOLUTION_FIELDS,
+  UTC_PATTERN,
   validateForecast,
   validateResolution,
   canonicalJson,
