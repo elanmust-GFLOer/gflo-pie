@@ -1,38 +1,20 @@
 name: EA isolation guard (I11)
-# Runs only the I11 guard: it fails if any PIE-side file or other workflow references ea/.
-# The path filter covers everything the guard scans, so a PIE-only change is checked too.
-# It does not run the EA scorer tests, so the PIE CI signal never depends on EA code.
+# Runs only the I11 guard: it fails if any file outside ea/ references ea/.
+# No path filter: it runs on every push to main and every pull request, so root-level
+# files and new directories are checked too, and it can become a required check without
+# leaving unrelated pull requests waiting. It does not run the EA scorer tests, so the
+# PIE CI signal never depends on EA code.
 on:
   push:
     branches:
       - main
-    paths:
-      - 'ea/**'
-      - 'contracts/**'
-      - 'tests-v02/**'
-      - 'tests-redteam5b/**'
-      - 'bridge/**'
-      - 'keeper/**'
-      - 'scripts/**'
-      - 'integration/**'
-      - '.github/workflows/**'
   pull_request:
     types: [opened, synchronize, reopened, edited]
-    paths:
-      - 'ea/**'
-      - 'contracts/**'
-      - 'tests-v02/**'
-      - 'tests-redteam5b/**'
-      - 'bridge/**'
-      - 'keeper/**'
-      - 'scripts/**'
-      - 'integration/**'
-      - '.github/workflows/**'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  isolation:
+  ea-isolation-guard:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     defaults:
