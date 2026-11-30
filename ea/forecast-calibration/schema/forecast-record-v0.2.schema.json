@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gflo:schema:ea-forecast-record:v0.2",
+  "title": "GFLO EngineeringAgent forecast, witness and resolution records v0.2 (EA-FL-001-B)",
+  "description": "v0.2 adds a forecaster, a structured resolution rule (MECHANICAL with a recomputable check, or JUDGMENT), witness records, and resolutions that name the commitment of the version they resolve, the time the outcome became knowable and evidence pinned by sha256. Rules across records (version chain, unchanged fields, witness timing, time order of a resolution) are enforced by src/scorer-v2.cjs, not by this schema. v0.1 records keep their own schema.",
+  "oneOf": [
+    { "$ref": "#/$defs/forecast" },
+    { "$ref": "#/$defs/witness" },
+    { "$ref": "#/$defs/resolution" }
+  ],
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{2,120}$" },
+    "hash": { "type": "string", "pattern": "^0x[0-9a-f]{64}$" },
+    "dateTime": {
+      "description": "UTC with a literal Z only, hours 00–23, seconds 00–59 (no leap second), and a real calendar date (date-time format). Same rule as v0.1.",
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?Z$"
+    },
+    "actor": {
+      "description": "Who forecast or resolved. type is the Engineering Activity Receipt actor type. operator is the party that runs an agent, or null. The scorer flags obvious conflicts (same party, the forecaster's operator, a sibling agent); it cannot prove real independence.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "id", "operator"],
+      "properties": {
+        "type": { "enum": ["HUMAN", "CODING_AGENT", "ENGINEERING_AGENT", "CI_SYSTEM", "INDEPENDENT_VERIFIER"] },
+        "id": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "operator": { "oneOf": [{ "type": "string", "minLength": 1, "maxLength": 200 }, { "type": "null" }] }
+      }
+    },
+    "resolutionRule": {
+      "description": "MECHANICAL: the outcome is recomputed from the evidence by check, so the resolver need not be trusted. JUDGMENT: check is null, and the outcome is reported apart from the headline score.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "text", "check"],
+      "properties": {
+        "kind": { "enum": ["MECHANICAL", "JUDGMENT"] },
+        "text": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "check": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["type", "expectedPass"],
+              "properties": {
+                "type": { "enum": ["TAP_SUMMARY", "MOCHA_SUMMARY"] },
+                "expectedPass": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 }
+              }
+            },
+            { "type": "null" }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "kind": { "const": "MECHANICAL" } } },
+          "then": { "properties": { "check": { "type": "object" } } },
+          "else": { "properties": { "check": { "type": "null" } } }
+        }
+      ]
+    },
+    "forecast": {
+      "type": "object",
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "description": "Version 1 supersedes nothing (null); every later version names the commitmentHash it replaces.",
+          "if": { "properties": { "version": { "const": 1 } } },
+          "then": { "properties": { "supersedes": { "type": "null" } } },
+          "else": { "properties": { "supersedes": { "type": "string", "pattern": "^0x[0-9a-f]{64}$" } } }
+        }
+      ],
+      "required": [
+        "kind", "forecastId", "version", "supersedes", "event", "scope", "deadlineUtc", "p", "baselineP",
+        "sources", "model", "counterArguments", "resolutionRule", "dependencyGroup", "forecaster"
+      ],
+      "properties": {
+        "kind": { "const": "forecast" },
+        "forecastId": { "$ref": "#/$defs/id" },
+        "version": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
+        "supersedes": { "oneOf": [{ "$ref": "#/$defs/hash" }, { "type": "null" }] },
+        "event": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["repository", "commit"],
+          "properties": {
+            "repository": { "type": "string", "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$" },
+            "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" }
+          }
+        },
+        "deadlineUtc": { "$ref": "#/$defs/dateTime" },
+        "p": { "oneOf": [{ "type": "number", "minimum": 0, "maximum": 1 }, { "type": "null" }] },
+        "baselineP": { "type": "number", "minimum": 0, "maximum": 1 },
+        "sources": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "model": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["product", "promptVersion"],
+          "properties": {
+            "product": { "type": "string", "minLength": 1, "maxLength": 80 },
+            "promptVersion": { "type": "string", "minLength": 1, "maxLength": 80 }
+          }
+        },
+        "counterArguments": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "resolutionRule": { "$ref": "#/$defs/resolutionRule" },
+        "dependencyGroup": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "forecaster": { "$ref": "#/$defs/actor" }
+      }
+    },
+    "witness": {
+      "description": "An outside party saw this commitment at this time. GIT_MERGE: the first-parent commit on main that added the record (src/git-witness.cjs).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "commitment", "type", "ref", "witnessedAt"],
+      "properties": {
+        "kind": { "const": "witness" },
+        "commitment": { "$ref": "#/$defs/hash" },
+        "type": { "enum": ["GIT_MERGE", "REKOR", "RFC3161"] },
+        "ref": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "witnessedAt": { "$ref": "#/$defs/dateTime" }
+      }
+    },
+    "resolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "forecastId", "forecastCommitment", "outcome", "outcomeKnownAt", "evidence", "resolver", "resolvedAt"],
+      "properties": {
+        "kind": { "const": "resolution" },
+        "forecastId": { "$ref": "#/$defs/id" },
+        "forecastCommitment": {
+          "description": "The commitment of the chain head this resolution resolved. A version added later is a protocol violation.",
+          "$ref": "#/$defs/hash"
+        },
+        "outcome": { "enum": ["PASS", "FAIL", "UNRESOLVED"] },
+        "outcomeKnownAt": {
+          "description": "When the outcome became knowable, for example when the qualifying run started. Only versions witnessed before this time are scored.",
+          "$ref": "#/$defs/dateTime"
+        },
+        "evidence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["uri", "sha256"],
+          "properties": {
+            "uri": { "type": "string", "minLength": 1, "maxLength": 500 },
+            "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+          }
+        },
+        "resolver": { "$ref": "#/$defs/actor" },
+        "resolvedAt": { "$ref": "#/$defs/dateTime" }
+      }
+    }
+  }
+}

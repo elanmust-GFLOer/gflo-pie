@@ -1,0 +1,5 @@
+{
+  "policy": "ea-forecast-policy/v0.1",
+  "mainProtected": false,
+  "note": "Human-reviewed policy for scorer v0.2. mainProtected is true only once the owner points a ruleset with no deletion and no force-push at main (DESIGN-006 K14). While it is false, a GIT_MERGE witness is graded REPORTED_ONLY, because main could be rewritten. Change this file only through a reviewed pull request."
+}
