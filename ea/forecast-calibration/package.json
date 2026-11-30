@@ -1,0 +1,15 @@
+{
+  "name": "gflo-ea-forecast-calibration",
+  "version": "0.1.0",
+  "private": true,
+  "description": "EA-FL-001-A: forecast record schema and deterministic Brier scorer for the GFLO EngineeringAgent. No dependencies.",
+  "license": "MIT",
+  "type": "commonjs",
+  "main": "src/scorer.cjs",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

@@ -1,6 +1,6 @@
 # DESIGN-006 — GFLO EngineeringAgent: positioning, invariants and Engineering Activity Receipt v0.1
 
-Date: 2026-11-29 · Status: **DESIGN DRAFT v0.3.2.** This refines the Notion pre-concept v0.2 of 2026-11-28 ("🧬 GFLO EngineeringAgent — Proof of Engineering Activity"). Revision v0.3.1 (same day) aligns it with the project state after EA-BOOT and EA-CASE-001 and with a re-read of all five repositories; see §15.
+Date: 2026-11-29 · Status: **DESIGN DRAFT v0.3.7.** This refines the Notion pre-concept v0.2 of 2026-11-28 ("🧬 GFLO EngineeringAgent — Proof of Engineering Activity"). Revision v0.3.1 (same day) aligns it with the project state after EA-BOOT and EA-CASE-001 and with a re-read of all five repositories; see §15.
 - It is **not an accepted protocol architecture**.
 - There is **no agent code and no contract change**, and **nothing is deployed**.
 - Every work package is NOT STARTED.
@@ -94,7 +94,7 @@ So it helps build the system that will later certify its own contributions. That
 | I8 | **Provenance on every claim.** Labels: `CI_LOG`, `CI_API_METADATA`, `GIT_OBJECT`, `EXECUTED_BY_REPORTER`, `INDEPENDENTLY_RERUN`, `REPORTED`, `RECONSTRUCTED_FROM_HISTORY`. | schema enum, required on claims, test runs and artefacts | SCHEMA |
 | I9 | **Append-only correction.** A receipt is never edited; a new receipt supersedes it. A lost SHA is never re-certified; a reconstruction gets a new label. | `correction.supersedes`, status `SUPERSEDED` | SCHEMA + PROCESS |
 | I10 | **STOP and budgets.** A human can stop any run. Iteration, time and cost budgets apply (external cost defaults to 0). Remote operations are never retried automatically. | task brief (§7) | PROPOSED |
-| I11 | **PIE independence.** No PIE contract or service references, calls or waits for the EA. | design rule, review checklist | PROCESS |
+| I11 | **PIE independence.** No PIE contract or service references, calls or waits for the EA. The rule is about the **direction** of dependency, not the location of files: EA code may read PIE files, but nothing on the PIE side may reference EA code. | design rule. For `ea/`: the guard `ea/forecast-calibration/test/isolation.test.cjs`, run by `.github/workflows/ea-isolation-guard.yml` on every change to PIE-side directories, `ea/` or workflows. It reports and does not block a merge until branch protection makes it a required check. | PROCESS + CI (reporting) |
 
 The EA *may* write a receipt about its own work. That receipt stays `SELF_REPORTED` until someone else checks it. The PR #31 example (§5.5) shows this case.
 
@@ -182,7 +182,7 @@ OctoPush already has agents and agent specs. The EA must not duplicate or overri
 | L0 | Observer | Read GitHub (code, PRs, CI runs, artefact metadata), Notion and public chain data. Write reports only to its own output location. | read-only tokens, no chain keys | EA-01 metrics met on the validation corpus (§6.4) |
 | L1 | Advisor | Adds draft Notion pages and comments, draft issues and draft review notes. A human publishes them. | draft-only Notion; no GitHub write | human decision after advisory cycles with no policy violation |
 | L2 | Coordinator | Adds task briefs for executors and checkpoint tracking. A human dispatches. | as L1 | 10/10 reproducible handoffs; 0 unauthorised operations in the negative suite |
-| L3 | Branch executor | Adds pushes to `ea/*` branches it is assigned. Never merges, deploys, touches chain or edits policy, CI or CODEOWNERS. | fine-grained token limited to the branch pattern; protected `main`. **On 2026-11-29 no branch in any of the five GFLO repositories is protected, so L3 is BLOCKED until branch protection exists.** | separate release decision |
+| L3 | Branch executor | Adds pushes to `ea/*` branches it is assigned. Never merges, deploys, touches chain or edits policy, CI or CODEOWNERS. | fine-grained token limited to the branch pattern; protected `main`. **On 2026-11-29 no branch in any of the five GFLO repositories is protected, so L3 is BLOCKED until branch protection exists.** 2026-11-30: gflo-pie does have an active ruleset ("Gpie"), but its target list is empty, so it applies to no branch (K14); L3 stays BLOCKED. | separate release decision |
 | L4 | PIE-accountable | Adds an ERC-8004 identity bound to a PIE operator, so its receipts can be attested by the CI bot. | the agent wallet is only the EAS recipient, its key is held by the operator; the EA holds no key that PIE accepts | DESIGN-003 Phase C gate (now BLOCK) |
 
 Rules for moving between levels:
@@ -373,6 +373,7 @@ GFLO work produces many *reported* checkpoints in Notion: Codex reports, screens
 | K11 | docs on `main` disagree about Etherscan verification: the 2026-11-01 checkpoints (`SEPOLIA-LEGACY-SOURCE-BYTECODE-CHECKPOINT-2026-11-01.md`, `PIE-V02-POVA-RELEASE-AND-ETHERSCAN-BASELINE-2026-11-01.md`) say only bytecode provenance / only PIECore verified; `README.md` and the DECISION-001 amendment say all four are verified; issue #18 is open. A first-hand Etherscan read on 2026-11-29 shows **verified source for all four legacy Sepolia contracts** (PIECore, GFLOIgnition, GasFeeLoop: solc 0.8.34; MockGFLOToken: 0.8.33). **Root cause:** a reconciling note already existed from 2026-11-03 (commit `42250d0`), but only on the unmerged branch `ccr-65b4825e-99kyl3`. The fix existed; it never reached `main`. **Resolution (v0.3.2):** append-only status addenda at the end of both checkpoint docs, approved by the owner; the original text is unchanged. | conflicting docs / unmerged fix | MISMATCH for the stale checkpoint claims, VERIFIED for the README claim. The Observer must also scan unmerged branches for an existing fix before reporting. |
 | K12 | EA-CASE-001: the canonical digest was blocked by 8 missing lock-pinned npm tarballs, and a scratch workspace was lost; both recovered from pinned SRI hashes and durable assets | environment / lost state | NOT_RUN until recovery, then VERIFIED only with the pinned evidence; never a PASS from memory |
 | K13 | **positive control.** `README.md`'s legacy table says GFLOIgnition "calls functions PIECore v3 does not have; always reverts". The Etherscan sources confirm it: GFLOIgnition calls `isEligibleForUpgrade`, `upgradeTier` and a 4-value `getIdentity`, which the deployed PIECore lacks, and `burnFrom`, which MockGFLOToken lacks. (v0.3.1 wrongly called this undocumented; corrected in v0.3.2.) | documented claim | VERIFIED. The Observer must not raise a known, documented fact as a new finding. |
+| K14 | **apparent protection.** gflo-pie has an active ruleset, "Gpie" (created 2026-07-11), with deletion, non-fast-forward and Copilot-review rules. Its `include` list is empty, so it applies to no branch: `GET /repos/…/rules/branches/main` returns nothing, and the branch-protection API says "Branch not protected". Found on 2026-11-30 while checking whether the I11 guard could be made a required check. | configuration that looks effective but is not | the claim "main is protected" would be MISMATCH; "no branch is protected" is VERIFIED in effect. The Observer must read the effective rules for a branch, not the configured rulesets. |
 
 **Target metrics** (taken from the Notion card; targets, not results):
 - 10/10 checkpoints reproduced.
@@ -518,13 +519,18 @@ Criteria: licence, model independence, isolation, state and checkpoints, telemet
 
 **Where it lives:**
 - This design is in gflo-pie because it defines the PIE-facing interface (receipt → `AgentXPResolverV01`).
-- The EA's code should live in a **separate repository**, so that PIE never depends on it (I11) and EA credentials never touch the protocol repo. Creating that repository is a separate decision.
+- **Pure, offline, credential-free EA tooling may live in gflo-pie under `ea/`** (owner decision, 2026-11-30). The first is `ea/forecast-calibration/` (EA-FL-001-A). Rules for `ea/`:
+  - no dependencies;
+  - no network, credentials, model, chain access or authority;
+  - its own CI workflow with an `ea/**` path filter;
+  - an isolation test that fails if any PIE-side file or other workflow references `ea/`.
+- **EA code with credentials, network access, model or framework dependencies, or write access** (from EA-01's GitHub and Notion readers onwards) belongs in a **separate repository**. That way EA credentials and supply chain never touch the protocol repo. Creating that repository is a separate owner decision.
 
 **Proposed repository hygiene (not done here):**
 - an `AGENTS.md` with the executor rules;
 - CODEOWNERS for `contracts/`, `.github/` and `docs/schemas/`;
 - CI path filters for `bridge/**` and `keeper/**` (K7);
-- **branch protection on `main`**: none of the five repositories has it today, and L3 needs it (§4);
+- **branch protection on `main`**: none of the five repositories has it today, and L3 needs it (§4). gflo-pie's active ruleset targets no branch (K14); pointing it at the default branch and adding a required status check is an owner decision;
 - the K11 doc fix: **done in v0.3.2 on this branch** as append-only addenda. It reaches `main` only when the owner merges it, and issue #18 can be re-assessed then.
 
 ## 12. Work packages
@@ -556,6 +562,8 @@ The cumulative estimate is 12–25 weeks. The bootstrap priority does not change
 - **Receipt inflation.** Many small receipts are not value. Mitigations: rule caps, `maxClaims`, human review. "Activity > money" does not mean "activity count > quality".
 - **Undefined Supervisor AI.** The interface is kept minimal.
 - **Documentation drift.** K11 shows that docs on `main` can contradict each other and the chain. The Knowledge Engine must prefer first-hand sources and mark stale docs, never average them.
+- **Apparent protection** (K14). An active ruleset with no target looks like branch protection and is not. Check the effective rules of a branch.
+- **Forecast evidence (EA-FL-001 v0.1).** A commitment hash does not prove when a forecast was made; the resolver is not checked; the version chain is not checked; the I11 guard reports but does not block. These are documented in `ea/forecast-calibration/README.md` ("Known limitations") and addressed in EA-FL-001-B.
 - **Overlap with OctoPush agents** (§3.5). Without a clear boundary the EA could duplicate OP_AI/OctoPartnR or inherit their self-reported reputation.
 
 **Open questions:**
@@ -581,5 +589,10 @@ The cumulative estimate is 12–25 weeks. The bootstrap priority does not change
 | v0.3 | 2026-11-29 | First draft with the receipt schema and the PR #31 example (commit `fa9c720`). |
 | v0.3.1 | 2026-11-29 | Aligned with the project state: three planes and the EA-BOOT verdict (§3.4); relation to the OctoPush agents (§3.5); L3 BLOCKED without branch protection (§4); cross-environment reproduction and G01 PASS, reported (§5.6); known errors K11–K13 (§6.4); Dependency Recovery v0.1 (§7.1); gate-series map (§8.1); hygiene and risk additions. The schema, example and digests file are unchanged. |
 | v0.3.2 | 2026-11-29 | Append-only status addenda in the two 2026-11-01 checkpoint docs (K11 resolved on this branch). K11 root cause recorded: the 2026-11-03 fix existed only on an unmerged branch. K13 corrected: it is documented in the README, so it is a positive control (VERIFIED), not a new error. The schema, example and digests file are unchanged. |
+| v0.3.3 | 2026-11-30 | I11 clarified: it is about the direction of dependency, not the location of files. Pure, offline EA tooling may live in gflo-pie under `ea/` with a CI isolation guard. EA code with credentials, network or model dependencies still goes to a separate repository (§11). First `ea/` component: `ea/forecast-calibration/` (EA-FL-001-A). |
+| v0.3.4 | 2026-11-30 | Codex review of #33: (1) the I11 guard also runs on PIE-only changes, through a separate `ea-isolation-guard.yml` with a path filter over every directory it scans; it reports but does not block a merge until branch protection exists. (2) Forecast timestamps are UTC with a literal Z only, in both the schema and the scorer, so one instant has one canonical form and one commitment hash. |
+| v0.3.5 | 2026-11-30 | Codex review of #33, third finding (version/supersedes): a differential check of the forecast schema against the scorer found 13 records on which they disagreed (version/supersedes, six length limits, impossible calendar dates, hour 24, leap second, version 2^53). Now the schema ties `supersedes` to `version` (if/then/else), uses a strict UTC pattern and bounds `version` to safe integers; the scorer applies the schema's length limits in code points and checks the calendar. A shared conformance corpus (`test/fixtures/conformance-v0.1.json`, 75 cases) is run against the scorer in CI and was cross-checked locally against the schema with a JSON Schema 2020-12 validator; it also caught a 14th divergence (`scope` values given as arrays). The EAR schema, example and digests file are unchanged. |
+| v0.3.6 | 2026-11-30 | Codex review of #33, fourth finding: the scorer accepted `outcome: ["PASS"]`, because a property lookup converts an array key to a string, so a malformed resolution could be hashed and scored as PASS. The outcome must now be a string. Six outcome cases were added to the conformance corpus (81 cases; Ajv and the scorer agree on all of them). Every remaining check on a record value is typed. The EAR schema, example and digests file are unchanged. |
+| v0.3.7 | 2026-11-30 | Known limitations of EA-FL-001-A v0.1 documented (README, §13): a commitment hash is not a timestamp (A); the resolver is not checked (B); the version chain is not checked, and `score()` accepts one version per forecast, so a later version could change `baselineP` (C); the I11 guard reports and does not block (D). K14: gflo-pie's active ruleset "Gpie" targets no branch, so no branch is protected in effect (§4, §11). The plan for A–C is EA-FL-001-B; D stays an owner decision. Documentation only; code and the EAR files are unchanged. |
 
 *Be Original. Stay Sovereign. Keep Evolving. · Nothing Is Lost.*
