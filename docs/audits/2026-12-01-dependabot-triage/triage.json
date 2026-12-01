@@ -1,0 +1,649 @@
+{
+  "generatedFrom": "GET /repos/elanmust-GFLOer/gflo-pie/dependabot/alerts?state=open (2026-12-01) and the lockfiles of main and PRs #26-#28",
+  "rows": [
+    {
+      "n": 107,
+      "sev": "critical",
+      "name": "cross-spawn",
+      "mf": "package-lock.json",
+      "range": ">= 7.0.0, < 7.1.0",
+      "now": "7.0.6",
+      "fixedBy": [
+        "pr26"
+      ]
+    },
+    {
+      "n": 58,
+      "sev": "critical",
+      "name": "handlebars",
+      "mf": "package-lock.json",
+      "range": ">= 3.0.0, <= 4.7.9",
+      "now": "4.7.9",
+      "fixedBy": [
+        "pr26",
+        "pr27"
+      ]
+    },
+    {
+      "n": 56,
+      "sev": "critical",
+      "name": "handlebars",
+      "mf": "package-lock.json",
+      "range": ">= 4.0.0, <= 4.7.9",
+      "now": "4.7.9",
+      "fixedBy": [
+        "pr26",
+        "pr27"
+      ]
+    },
+    {
+      "n": 29,
+      "sev": "high",
+      "name": "adm-zip",
+      "mf": "package-lock.json",
+      "range": "<= 0.6.0",
+      "now": "0.4.16",
+      "fixedBy": []
+    },
+    {
+      "n": 26,
+      "sev": "high",
+      "name": "adm-zip",
+      "mf": "package-lock.json",
+      "range": "< 0.6.1",
+      "now": "0.4.16",
+      "fixedBy": []
+    },
+    {
+      "n": 14,
+      "sev": "high",
+      "name": "adm-zip",
+      "mf": "package-lock.json",
+      "range": "< 0.6.0",
+      "now": "0.4.16",
+      "fixedBy": []
+    },
+    {
+      "n": 40,
+      "sev": "high",
+      "name": "axios",
+      "mf": "package-lock.json",
+      "range": ">= 1.15.2, < 1.20.0",
+      "now": "1.19.0",
+      "fixedBy": [
+        "pr26"
+      ]
+    },
+    {
+      "n": 39,
+      "sev": "high",
+      "name": "axios",
+      "mf": "package-lock.json",
+      "range": ">= 1.13.0, < 1.20.0",
+      "now": "1.19.0",
+      "fixedBy": [
+        "pr26"
+      ]
+    },
+    {
+      "n": 37,
+      "sev": "high",
+      "name": "axios",
+      "mf": "package-lock.json",
+      "range": ">= 1.15.1, < 1.20.0",
+      "now": "1.19.0",
+      "fixedBy": [
+        "pr26"
+      ]
+    },
+    {
+      "n": 35,
+      "sev": "high",
+      "name": "axios",
+      "mf": "package-lock.json",
+      "range": ">= 1.17.0, < 1.20.0",
+      "now": "1.19.0",
+      "fixedBy": [
+        "pr26"
+      ]
+    },
+    {
+      "n": 68,
+      "sev": "high",
+      "name": "follow-redirects",
+      "mf": "package-lock.json",
+      "range": ">= 1.16.0, <= 1.16.1",
+      "now": "1.16.0",
+      "fixedBy": [
+        "pr26"
+      ]
+    },
+    {
+      "n": 60,
+      "sev": "high",
+      "name": "follow-redirects",
+      "mf": "package-lock.json",
+      "range": ">= 1.16.0, < 1.16.1",
+      "now": "1.16.0",
+      "fixedBy": [
+        "pr26"
+      ]
+    },
+    {
+      "n": 59,
+      "sev": "high",
+      "name": "follow-redirects",
+      "mf": "package-lock.json",
+      "range": ">= 1.16.0, < 1.16.1",
+      "now": "1.16.0",
+      "fixedBy": [
+        "pr26"
+      ]
+    },
+    {
+      "n": 25,
+      "sev": "high",
+      "name": "js-yaml",
+      "mf": "package-lock.json",
+      "range": ">= 4.0.0, < 4.3.2",
+      "now": "4.3.0/3.15.0",
+      "fixedBy": [
+        "pr26",
+        "pr28"
+      ]
+    },
+    {
+      "n": 24,
+      "sev": "high",
+      "name": "js-yaml",
+      "mf": "package-lock.json",
+      "range": ">= 3.0.0, < 3.15.2",
+      "now": "4.3.0/3.15.0",
+      "fixedBy": [
+        "pr26",
+        "pr28"
+      ]
+    },
+    {
+      "n": 23,
+      "sev": "high",
+      "name": "js-yaml",
+      "mf": "package-lock.json",
+      "range": ">= 4.0.0, < 4.3.1",
+      "now": "4.3.0/3.15.0",
+      "fixedBy": [
+        "pr26",
+        "pr28"
+      ]
+    },
+    {
+      "n": 22,
+      "sev": "high",
+      "name": "js-yaml",
+      "mf": "package-lock.json",
+      "range": ">= 3.0.0, < 3.15.1",
+      "now": "4.3.0/3.15.0",
+      "fixedBy": [
+        "pr26",
+        "pr28"
+      ]
+    },
+    {
+      "n": 19,
+      "sev": "high",
+      "name": "lodash",
+      "mf": "package-lock.json",
+      "range": ">= 4.0.0, <= 4.17.23",
+      "now": "4.17.21",
+      "fixedBy": [
+        "pr26"
+      ]
+    },
+    {
+      "n": 17,
+      "sev": "high",
+      "name": "serialize-javascript",
+      "mf": "package-lock.json",
+      "range": "<= 7.0.2",
+      "now": "6.0.2",
+      "fixedBy": [
+        "pr26"
+      ]
+    },
+    {
+      "n": 67,
+      "sev": "high",
+      "name": "undici",
+      "mf": "package-lock.json",
+      "range": ">= 4.0.0, < 6.29.1",
+      "now": "6.28.0",
+      "fixedBy": [
+        "pr26"
+      ]
+    },
+    {
+      "n": 66,
+      "sev": "high",
+      "name": "undici",
+      "mf": "package-lock.json",
+      "range": ">= 4.2.1, < 6.29.1",
+      "now": "6.28.0",
+      "fixedBy": [
+        "pr26"
+      ]
+    },
+    {
+      "n": 61,
+      "sev": "high",
+      "name": "undici",
+      "mf": "package-lock.json",
+      "range": ">= 6.23.0, < 6.29.1",
+      "now": "6.28.0",
+      "fixedBy": [
+        "pr26"
+      ]
+    },
+    {
+      "n": 71,
+      "sev": "high",
+      "name": "follow-redirects",
+      "mf": "tests-redteam5b/package-lock.json",
+      "range": ">= 1.16.0, <= 1.16.1",
+      "now": "1.16.1",
+      "fixedBy": [
+        "pr26"
+      ]
+    },
+    {
+      "n": 92,
+      "sev": "high",
+      "name": "adm-zip",
+      "mf": "tests-v02/package-lock.json",
+      "range": "<= 0.6.0",
+      "now": "0.4.16",
+      "fixedBy": []
+    },
+    {
+      "n": 90,
+      "sev": "high",
+      "name": "adm-zip",
+      "mf": "tests-v02/package-lock.json",
+      "range": "< 0.6.1",
+      "now": "0.4.16",
+      "fixedBy": []
+    },
+    {
+      "n": 86,
+      "sev": "high",
+      "name": "adm-zip",
+      "mf": "tests-v02/package-lock.json",
+      "range": "< 0.6.0",
+      "now": "0.4.16",
+      "fixedBy": []
+    },
+    {
+      "n": 103,
+      "sev": "high",
+      "name": "follow-redirects",
+      "mf": "tests-v02/package-lock.json",
+      "range": ">= 1.16.0, <= 1.16.1",
+      "now": "1.16.1",
+      "fixedBy": [
+        "pr26"
+      ]
+    },
+    {
+      "n": 75,
+      "sev": "high",
+      "name": "serialize-javascript",
+      "mf": "tests-v02/package-lock.json",
+      "range": "<= 7.0.2",
+      "now": "6.0.2",
+      "fixedBy": []
+    },
+    {
+      "n": 102,
+      "sev": "high",
+      "name": "undici",
+      "mf": "tests-v02/package-lock.json",
+      "range": ">= 4.0.0, < 6.29.1",
+      "now": "5.29.0",
+      "fixedBy": []
+    },
+    {
+      "n": 101,
+      "sev": "high",
+      "name": "undici",
+      "mf": "tests-v02/package-lock.json",
+      "range": ">= 4.2.1, < 6.29.1",
+      "now": "5.29.0",
+      "fixedBy": []
+    },
+    {
+      "n": 32,
+      "sev": "medium",
+      "name": "adm-zip",
+      "mf": "package-lock.json",
+      "range": "<= 0.6.0",
+      "now": "0.4.16",
+      "fixedBy": []
+    },
+    {
+      "n": 52,
+      "sev": "medium",
+      "name": "axios",
+      "mf": "package-lock.json",
+      "range": ">= 1.7.0, < 1.20.0",
+      "now": "1.19.0",
+      "fixedBy": [
+        "pr26"
+      ]
+    },
+    {
+      "n": 51,
+      "sev": "medium",
+      "name": "axios",
+      "mf": "package-lock.json",
+      "range": ">= 1.0.0, < 1.20.0",
+      "now": "1.19.0",
+      "fixedBy": [
+        "pr26"
+      ]
+    },
+    {
+      "n": 43,
+      "sev": "medium",
+      "name": "axios",
+      "mf": "package-lock.json",
+      "range": ">= 1.0.0, < 1.20.0",
+      "now": "1.19.0",
+      "fixedBy": [
+        "pr26"
+      ]
+    },
+    {
+      "n": 42,
+      "sev": "medium",
+      "name": "axios",
+      "mf": "package-lock.json",
+      "range": ">= 1.15.0, < 1.20.0",
+      "now": "1.19.0",
+      "fixedBy": [
+        "pr26"
+      ]
+    },
+    {
+      "n": 41,
+      "sev": "medium",
+      "name": "axios",
+      "mf": "package-lock.json",
+      "range": ">= 1.12.0, < 1.20.0",
+      "now": "1.19.0",
+      "fixedBy": [
+        "pr26"
+      ]
+    },
+    {
+      "n": 50,
+      "sev": "medium",
+      "name": "brace-expansion",
+      "mf": "package-lock.json",
+      "range": "< 1.1.21",
+      "now": "2.1.4/1.1.18/1.1.18/1.1.18/1.1.18/1.1.18",
+      "fixedBy": [
+        "pr26"
+      ]
+    },
+    {
+      "n": 45,
+      "sev": "medium",
+      "name": "brace-expansion",
+      "mf": "package-lock.json",
+      "range": ">= 2.0.0, < 2.1.7",
+      "now": "2.1.4/1.1.18/1.1.18/1.1.18/1.1.18/1.1.18",
+      "fixedBy": [
+        "pr26"
+      ]
+    },
+    {
+      "n": 57,
+      "sev": "medium",
+      "name": "handlebars",
+      "mf": "package-lock.json",
+      "range": ">= 4.0.0, <= 4.7.9",
+      "now": "4.7.9",
+      "fixedBy": [
+        "pr26",
+        "pr27"
+      ]
+    },
+    {
+      "n": 15,
+      "sev": "medium",
+      "name": "lodash",
+      "mf": "package-lock.json",
+      "range": ">= 4.0.0, <= 4.17.22",
+      "now": "4.17.21",
+      "fixedBy": [
+        "pr26"
+      ]
+    },
+    {
+      "n": 105,
+      "sev": "medium",
+      "name": "minimatch",
+      "mf": "package-lock.json",
+      "range": ">= 7.0.0, < 11.0.1",
+      "now": "3.1.5/9.0.9/5.1.9/3.1.5/3.1.5/3.1.5/3.1.5",
+      "fixedBy": [
+        "pr26"
+      ]
+    },
+    {
+      "n": 20,
+      "sev": "medium",
+      "name": "serialize-javascript",
+      "mf": "package-lock.json",
+      "range": ">= 5.0.0, < 7.0.5",
+      "now": "6.0.2",
+      "fixedBy": [
+        "pr26"
+      ]
+    },
+    {
+      "n": 65,
+      "sev": "medium",
+      "name": "undici",
+      "mf": "package-lock.json",
+      "range": ">= 5.15.0, < 6.29.1",
+      "now": "6.28.0",
+      "fixedBy": [
+        "pr26"
+      ]
+    },
+    {
+      "n": 98,
+      "sev": "medium",
+      "name": "@fastify/busboy",
+      "mf": "tests-v02/package-lock.json",
+      "range": "< 3.2.2",
+      "now": "2.1.1",
+      "fixedBy": []
+    },
+    {
+      "n": 96,
+      "sev": "medium",
+      "name": "adm-zip",
+      "mf": "tests-v02/package-lock.json",
+      "range": "<= 0.6.0",
+      "now": "0.4.16",
+      "fixedBy": []
+    },
+    {
+      "n": 81,
+      "sev": "medium",
+      "name": "serialize-javascript",
+      "mf": "tests-v02/package-lock.json",
+      "range": ">= 5.0.0, < 7.0.5",
+      "now": "6.0.2",
+      "fixedBy": []
+    },
+    {
+      "n": 100,
+      "sev": "medium",
+      "name": "undici",
+      "mf": "tests-v02/package-lock.json",
+      "range": ">= 5.15.0, < 6.29.1",
+      "now": "5.29.0",
+      "fixedBy": []
+    },
+    {
+      "n": 89,
+      "sev": "medium",
+      "name": "undici",
+      "mf": "tests-v02/package-lock.json",
+      "range": "< 6.28.0",
+      "now": "5.29.0",
+      "fixedBy": []
+    },
+    {
+      "n": 88,
+      "sev": "medium",
+      "name": "undici",
+      "mf": "tests-v02/package-lock.json",
+      "range": "< 6.28.0",
+      "now": "5.29.0",
+      "fixedBy": []
+    },
+    {
+      "n": 87,
+      "sev": "medium",
+      "name": "undici",
+      "mf": "tests-v02/package-lock.json",
+      "range": "< 6.28.0",
+      "now": "5.29.0",
+      "fixedBy": []
+    },
+    {
+      "n": 84,
+      "sev": "medium",
+      "name": "undici",
+      "mf": "tests-v02/package-lock.json",
+      "range": "< 6.27.0",
+      "now": "5.29.0",
+      "fixedBy": []
+    },
+    {
+      "n": 77,
+      "sev": "medium",
+      "name": "undici",
+      "mf": "tests-v02/package-lock.json",
+      "range": "< 6.24.0",
+      "now": "5.29.0",
+      "fixedBy": []
+    },
+    {
+      "n": 76,
+      "sev": "medium",
+      "name": "undici",
+      "mf": "tests-v02/package-lock.json",
+      "range": "< 6.24.0",
+      "now": "5.29.0",
+      "fixedBy": []
+    },
+    {
+      "n": 80,
+      "sev": "medium",
+      "name": "uuid",
+      "mf": "tests-v02/package-lock.json",
+      "range": "< 11.1.1",
+      "now": "8.3.2",
+      "fixedBy": []
+    },
+    {
+      "n": 1,
+      "sev": "low",
+      "name": "elliptic",
+      "mf": "package-lock.json",
+      "range": "<= 6.6.1",
+      "now": "6.6.1",
+      "fixedBy": []
+    },
+    {
+      "n": 64,
+      "sev": "low",
+      "name": "serialize-javascript",
+      "mf": "package-lock.json",
+      "range": "< 7.1.3",
+      "now": "6.0.2",
+      "fixedBy": [
+        "pr26"
+      ]
+    },
+    {
+      "n": 47,
+      "sev": "low",
+      "name": "undici",
+      "mf": "package-lock.json",
+      "range": "< 6.28.1",
+      "now": "6.28.0",
+      "fixedBy": [
+        "pr26"
+      ]
+    },
+    {
+      "n": 72,
+      "sev": "low",
+      "name": "cookie",
+      "mf": "tests-v02/package-lock.json",
+      "range": "< 0.7.0",
+      "now": "0.4.2",
+      "fixedBy": []
+    },
+    {
+      "n": 73,
+      "sev": "low",
+      "name": "elliptic",
+      "mf": "tests-v02/package-lock.json",
+      "range": "<= 6.6.1",
+      "now": "6.6.1",
+      "fixedBy": []
+    },
+    {
+      "n": 99,
+      "sev": "low",
+      "name": "serialize-javascript",
+      "mf": "tests-v02/package-lock.json",
+      "range": "< 7.1.3",
+      "now": "6.0.2",
+      "fixedBy": []
+    },
+    {
+      "n": 91,
+      "sev": "low",
+      "name": "undici",
+      "mf": "tests-v02/package-lock.json",
+      "range": "< 6.28.1",
+      "now": "5.29.0",
+      "fixedBy": []
+    },
+    {
+      "n": 85,
+      "sev": "low",
+      "name": "undici",
+      "mf": "tests-v02/package-lock.json",
+      "range": "< 6.27.0",
+      "now": "5.29.0",
+      "fixedBy": []
+    },
+    {
+      "n": 82,
+      "sev": "low",
+      "name": "undici",
+      "mf": "tests-v02/package-lock.json",
+      "range": "< 6.27.0",
+      "now": "5.29.0",
+      "fixedBy": []
+    }
+  ]
+}
