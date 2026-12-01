@@ -1,0 +1,272 @@
+name: GFLO-SA-03B runtime capability
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  qualify:
+    name: Hosted Linux and zero-swap container
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Measure host and isolated synthetic workload
+        env:
+          RUNNER_KIND: ${{ runner.environment }}
+          WORKFLOW_SOURCE_SHA: ${{ github.workflow_sha }}
+          WORKFLOW_SOURCE_REF: ${{ github.workflow_ref }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -I - <<'PY'
+          import json
+          import os
+          import platform
+          import re
+          import selectors
+          import subprocess
+          import sys
+          import tempfile
+          from pathlib import Path
+
+          IMAGE = "docker.io/library/node@sha256:2f6533894e81c654764273b03a065aa3265fa50db292ba8348b6c4bb77233e98"
+          CONFIG = "sha256:c9d0052aa914303f32f82ec87c38c1c01730affd227338ef0cb54c22d168e96a"
+          LIMIT = 128 * 1024 * 1024
+          FIELDS = ("memory.max", "memory.current", "memory.swap.max", "memory.swap.current")
+          PROBE = r'''const fs = require("node:fs");
+          const path = require("node:path");
+          const group = "/sys/fs/cgroup";
+          const read = p => fs.readFileSync(p, "utf8").trim();
+          const mount = read("/proc/self/mountinfo").split("\n").find(line =>
+            line.split(" - ")[1].startsWith("cgroup2 ") && line.split(" ")[4] === group);
+          const membership = read("/proc/self/cgroup");
+          if (!mount || membership !== "0::/" || !read(path.join(group, "cgroup.procs")).split("\n").includes(String(process.pid))) {
+            throw new Error("Cannot identify the probe in its private cgroup namespace");
+          }
+          const stat = fs.statSync(group, { bigint: true });
+          const snap = {};
+          for (const key of ["memory.current", "memory.max", "memory.swap.current", "memory.swap.max"]) {
+            snap[key] = read(path.join(group, key));
+          }
+          const status = read("/proc/self/status").split("\n").filter(x => /^(NoNewPrivs|Seccomp|CapEff):/.test(x));
+          console.log(JSON.stringify({pid: process.pid, membership, mount, inode: String(stat.ino),
+            dev: String(stat.dev), values: snap, status, SwapTotal: read("/proc/meminfo").match(/^SwapTotal:\s+(\d+) kB$/m)[1]}));
+          // Wait for the host to match this PID and cgroup before touching anonymous pages.
+          process.stdin.once("data", data => {
+            if (data.toString() !== "GO\n") process.exit(2);
+            const pages = [];
+            for (let i = 0; i < 24; i++) pages.push(Buffer.alloc(8 * 1024 * 1024, 0x5a));
+            console.log("Survived allocation: " + pages.reduce((n, b) => n + b.length, 0));
+            process.exitCode = 3;
+            process.stdin.destroy();
+          });'''
+
+          class LimitMismatch(RuntimeError):
+              pass
+
+          def record(label, data):
+              print(json.dumps({"measurement": label, "value": data}, sort_keys=True), flush=True)
+
+          def require(condition, message):
+              if not condition:
+                  raise RuntimeError(message)
+
+          def check_limit(condition, message):
+              if not condition:
+                  raise LimitMismatch(message)
+
+          def command(*args, deadline=25):
+              return subprocess.check_output(args, text=True, timeout=deadline).strip()
+
+          def read(path):
+              return path.read_text().strip()
+
+          def mount_path(value):
+              return Path(re.sub(r"\\([0-7]{3})", lambda m: chr(int(m[1], 8)), value))
+
+          def cgroup_for(pid):
+              # Resolve membership in the host namespace against actual cgroup2 mount roots.
+              entries = read(Path(f"/proc/{pid}/cgroup")).splitlines()
+              unified = [Path(row[3:]) for row in entries if row.startswith("0::/")]
+              require(len(unified) == 1, f"No unique unified hierarchy for PID {pid}")
+              candidates = []
+              for line in read(Path("/proc/self/mountinfo")).splitlines():
+                  left, right = line.split(" - ", 1)
+                  if right.split()[0] != "cgroup2":
+                      continue
+                  cols = left.split()
+                  root, mount = map(mount_path, cols[3:5])
+                  if unified[0].is_relative_to(root):
+                      candidates.append((len(root.parts), root, mount))
+              for _, root, mount in sorted(candidates, reverse=True):
+                  leaf = mount / unified[0].relative_to(root)
+                  if (leaf / "cgroup.procs").is_file() and str(pid) in read(leaf / "cgroup.procs").splitlines():
+                      record("cgroup2.mapping", {"pid": pid, "membership": str(unified[0]),
+                             "mount_root": str(root), "mount": str(mount), "leaf": str(leaf),
+                             "inode": leaf.stat().st_ino, "dev": leaf.stat().st_dev})
+                      return leaf, mount
+              raise RuntimeError(f"No cgroup2 mount with verified membership for PID {pid}")
+
+          def snapshot(leaf, allow_missing=False):
+              data = {}
+              for key in FIELDS:
+                  try:
+                      value = read(leaf / key)
+                  except FileNotFoundError:
+                      if not allow_missing:
+                          raise
+                      value = None
+                  if value is not None:
+                      require(value.isdecimal() or (key.endswith(".max") and value == "max"), f"Invalid {key}")
+                  data[key] = value
+              return data
+
+          def events(leaf):
+              pairs = [line.split() for line in read(leaf / "memory.events.local").splitlines()]
+              result = {k: int(v) for k, v in pairs}
+              require({"max", "oom", "oom_kill"} <= result.keys(), "Missing local memory event counters")
+              return result
+
+          def swap_total():
+              return int(re.search(r"^SwapTotal:\s+(\d+) kB$", read(Path("/proc/meminfo")), re.M)[1])
+
+          def host_profile():
+              names = ("RUNNER_NAME", "RUNNER_OS", "RUNNER_ARCH", "RUNNER_KIND", "ImageOS", "ImageVersion",
+                       "GITHUB_REPOSITORY", "GITHUB_RUN_ID", "GITHUB_RUN_ATTEMPT", "GITHUB_JOB",
+                       "WORKFLOW_SOURCE_REF", "WORKFLOW_SOURCE_SHA", "GITHUB_SHA")
+              ids = {key: os.environ.get(key) for key in names}
+              record("runner.identity", ids)
+              require(all(ids.values()) and ids["RUNNER_KIND"] == "github-hosted"
+                      and ids["RUNNER_OS"] == "Linux" and ids["RUNNER_ARCH"] == "X64", "Unverified hosted Linux/x64 runner")
+              record("host.software", {"os": platform.freedesktop_os_release()["PRETTY_NAME"],
+                     "kernel": command("uname", "-srm"), "node": command("node", "--version"),
+                     "npm": command("npm", "--version"), "git": command("git", "--version")})
+              leaf, mount = cgroup_for(os.getpid())
+              values = snapshot(leaf, allow_missing=True)
+              ancestry = {}
+              group = leaf
+              while True:
+                  knob = group / "memory.swap.max"
+                  ancestry[str(group)] = read(knob) if knob.exists() else None
+                  if group == mount:
+                      break
+                  group = group.parent
+              record("host.memory", {"SwapTotal_kB": swap_total(), **values, "ancestor_swap_max": ancestry})
+              if any(v is None for v in values.values()):
+                  return "BLOCKED"
+              return "PASS" if "0" in ancestry.values() and values["memory.swap.current"] == "0" else "NOT_QUALIFIED"
+
+          def workload_limits(values):
+              require(all(key in values for key in FIELDS), "Incomplete workload controls")
+              check_limit(values["memory.max"] == str(LIMIT), "Workload memory.max differs from the profile")
+              check_limit(values["memory.swap.max"] == "0" and values["memory.swap.current"] == "0",
+                          "Workload zero swap limit or zero swap usage missing")
+
+          def confirm_pressure(code, before, after):
+              check_limit(code != 3, "The probe kept 192 MiB of touched pages under a 128 MiB limit")
+              require(code == 137, "The synthetic probe did not exit via the expected kill")
+              require(all(after[k] > before[k] for k in ("max", "oom", "oom_kill")),
+                      "RAM limit enforcement lacks matching local kernel events")
+
+          def under_pressure(docker, cid, leaf, requested):
+              before = events(leaf)
+              record("container.events.before", before)
+              proc = subprocess.Popen([*docker, "exec", "-i", cid, "node", "--max-old-space-size=32", "-e", PROBE],
+                                      stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+              try:
+                  with selectors.DefaultSelector() as selector:
+                      selector.register(proc.stdout, selectors.EVENT_READ)
+                      require(selector.select(timeout=20), "Probe did not report its PID within 20 s")
+                  inner = json.loads(proc.stdout.readline())
+                  record("probe.inside", inner)
+                  require(int(inner["inode"]) == leaf.stat().st_ino, "Cgroup inode differs across namespaces")
+                  require(str(inner["SwapTotal"]).isdecimal(), "Missing workload SwapTotal")
+                  check_limit(requested == (LIMIT, LIMIT), "Docker memory request mismatch")
+                  workload_limits(inner["values"])
+                  status = dict(line.split(":", 1) for line in inner["status"])
+                  require(int(status["CapEff"].strip(), 16) == 0 and status["NoNewPrivs"].strip() == "1"
+                          and status["Seccomp"].strip() == "2", "Missing workload isolation")
+                  # In a private PID namespace, match the inner PID via the host's NSpid mapping.
+                  matches = []
+                  for pid in read(leaf / "cgroup.procs").splitlines():
+                      line = re.search(r"^NSpid:\s+(.+)$", read(Path(f"/proc/{pid}/status")), re.M)
+                      if line and line[1].split()[-1] == str(inner["pid"]):
+                          matches.append(int(pid))
+                  require(len(matches) == 1, "Cannot map probe PID to a unique host PID")
+                  probe_leaf, _ = cgroup_for(matches[0])
+                  require(probe_leaf.samefile(leaf), "Probe and Docker init are in different cgroups")
+                  now = snapshot(probe_leaf)
+                  record("probe.host_view", now)
+                  workload_limits(now)
+                  tail, _ = proc.communicate(input="GO\n", timeout=40)
+                  record("probe.exit", {"exit": proc.returncode, "tail": tail.strip()})
+                  after = events(leaf)
+                  record("container.events.after", after)
+                  final = snapshot(leaf)
+                  record("container.memory.after", final)
+                  workload_limits(final)
+                  confirm_pressure(proc.returncode, before, after)
+              finally:
+                  if proc.poll() is None:
+                      proc.kill()
+                      proc.wait(timeout=10)
+
+          def container_profile(docker):
+              record("docker.engine", command(*docker, "version", "--format", "{{.Server.Version}}"))
+              record("docker.client", command(*docker, "version", "--format", "{{.Client.Version}}"))
+              version = command(*docker, "info", "--format", "{{.CgroupVersion}}")
+              record("docker.cgroup", {"version": version, "driver": command(*docker, "info", "--format", "{{.CgroupDriver}}")})
+              require(version == "2", "Docker daemon does not report cgroup v2")
+              command(*docker, "pull", "--platform=linux/amd64", IMAGE, deadline=240)
+              image = json.loads(command(*docker, "image", "inspect", IMAGE))[0]
+              record("image", {"reference": IMAGE, "id": image["Id"], "os": image["Os"], "arch": image["Architecture"]})
+              require((image["Id"], image["Os"], image["Architecture"]) == (CONFIG, "linux", "amd64"),
+                      "Image identity mismatch")
+              cid = command(*docker, "create", "--pull=never", "--platform=linux/amd64", "--cgroupns=private",
+                            "--network=none", "--read-only", "--cap-drop=ALL", "--security-opt=no-new-privileges",
+                            "--user=65534:65534", "--pids-limit=64", "--cpus=1", "--no-healthcheck",
+                            "--memory=128m", "--memory-swap=128m", "--entrypoint=/bin/sleep", IMAGE, "180")
+              try:
+                  command(*docker, "start", cid)
+                  obj = json.loads(command(*docker, "inspect", cid))[0]
+                  cfg = obj["HostConfig"]
+                  record("container.identity", {"id": cid, "image": obj["Image"], "platform": obj["Platform"],
+                         "init_host_pid": obj["State"]["Pid"], "runtime": cfg["Runtime"],
+                         "requested_RAM_bytes": cfg["Memory"], "requested_RAM_plus_swap_bytes": cfg["MemorySwap"]})
+                  require(obj["Id"] == cid and obj["Image"] == CONFIG and obj["State"]["Running"], "Container identity mismatch")
+                  require(cfg["NetworkMode"] == "none" and cfg["ReadonlyRootfs"] and not cfg["Privileged"]
+                          and not obj["Mounts"] and cfg["CgroupnsMode"] == "private" and not cfg["PidMode"]
+                          and obj["Config"]["User"] == "65534:65534", "Unexpected container isolation")
+                  inside = command(*docker, "exec", cid, "/bin/sh", "-ec",
+                                   '. /etc/os-release; printf "%s\\n" "$PRETTY_NAME"; uname -srm; node --version; npm --version; git --version')
+                  parts = inside.splitlines()
+                  require(len(parts) == 5 and parts[2] == "v24.22.3", "Incomplete container software identity")
+                  record("container.software", dict(zip(("os", "kernel", "node", "npm", "git"), parts)))
+                  leaf, _ = cgroup_for(obj["State"]["Pid"])
+                  values = snapshot(leaf)
+                  record("container.memory.before", values)
+                  under_pressure(docker, cid, leaf, (cfg["Memory"], cfg["MemorySwap"]))
+              finally:
+                  # A failed cleanup also prevents a positive verdict.
+                  require(command(*docker, "rm", "-f", cid) == cid, "Container cleanup failed")
+                  record("container.removed", cid)
+
+          host = workload = "BLOCKED"
+          try:
+              host = host_profile()
+              with tempfile.TemporaryDirectory() as config_dir:
+                  # Empty client config; only the local Docker socket and an anonymous public pull.
+                  docker = ["docker", "--config", config_dir, "--host", "unix:///var/run/docker.sock"]
+                  container_profile(docker)
+              workload = "PASS"
+          except LimitMismatch as exc:
+              workload = "FAIL"
+              record("reason", str(exc))
+          except Exception as exc:
+              record("reason", str(exc))
+          record("verdict", {"host_zero_swap": host, "container_runtime": workload})
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+              print(f"Host zero-swap: **{host}**  \nContainer runtime (128 MiB): **{workload}**", file=summary)
+          sys.exit(0 if workload == "PASS" else 1)
+          PY
