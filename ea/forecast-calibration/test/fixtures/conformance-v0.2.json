@@ -1,0 +1,2077 @@
+{
+  "description": "EA-FL-001-B conformance corpus v0.2. Synthetic records; each case changes one field of a valid base record. `valid` is the verdict both the JSON Schema v0.2 and src/scorer-v2.cjs must give; `code` is the scorer's error code for an invalid case. Record-level rules only: rules across records are tested in test/scorer-v2.test.cjs. test/conformance-v0.2.test.cjs runs the scorer over it in CI; the schema side was cross-checked locally with a JSON Schema 2020-12 validator.",
+  "schema": "urn:gflo:schema:ea-forecast-record:v0.2",
+  "cases": [
+    {
+      "name": "forecast: base record (MECHANICAL)",
+      "kind": "forecast",
+      "valid": true,
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": {
+          "kind": "MECHANICAL",
+          "text": "PASS if all 56 regression cases pass on the qualified runner",
+          "check": {
+            "type": "TAP_SUMMARY",
+            "expectedPass": 56
+          }
+        },
+        "dependencyGroup": "conf-group",
+        "forecaster": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "forecast: JUDGMENT rule with check null",
+      "kind": "forecast",
+      "valid": true,
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": {
+          "kind": "JUDGMENT",
+          "text": "PASS if all 56 regression cases pass on the qualified runner",
+          "check": null
+        },
+        "dependencyGroup": "conf-group",
+        "forecaster": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "forecast: MOCHA_SUMMARY check",
+      "kind": "forecast",
+      "valid": true,
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": {
+          "kind": "MECHANICAL",
+          "text": "PASS if all 56 regression cases pass on the qualified runner",
+          "check": {
+            "type": "MOCHA_SUMMARY",
+            "expectedPass": 1
+          }
+        },
+        "dependencyGroup": "conf-group",
+        "forecaster": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "forecast: p null (abstention)",
+      "kind": "forecast",
+      "valid": true,
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": null,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": {
+          "kind": "MECHANICAL",
+          "text": "PASS if all 56 regression cases pass on the qualified runner",
+          "check": {
+            "type": "TAP_SUMMARY",
+            "expectedPass": 56
+          }
+        },
+        "dependencyGroup": "conf-group",
+        "forecaster": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "forecast: version 2 names a hash",
+      "kind": "forecast",
+      "valid": true,
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 2,
+        "supersedes": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": {
+          "kind": "MECHANICAL",
+          "text": "PASS if all 56 regression cases pass on the qualified runner",
+          "check": {
+            "type": "TAP_SUMMARY",
+            "expectedPass": 56
+          }
+        },
+        "dependencyGroup": "conf-group",
+        "forecaster": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "forecast: human forecaster without operator",
+      "kind": "forecast",
+      "valid": true,
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": {
+          "kind": "MECHANICAL",
+          "text": "PASS if all 56 regression cases pass on the qualified runner",
+          "check": {
+            "type": "TAP_SUMMARY",
+            "expectedPass": 56
+          }
+        },
+        "dependencyGroup": "conf-group",
+        "forecaster": {
+          "type": "HUMAN",
+          "id": "github:someone",
+          "operator": null
+        }
+      }
+    },
+    {
+      "name": "forecast: event at 500 emoji",
+      "kind": "forecast",
+      "valid": true,
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": {
+          "kind": "MECHANICAL",
+          "text": "PASS if all 56 regression cases pass on the qualified runner",
+          "check": {
+            "type": "TAP_SUMMARY",
+            "expectedPass": 56
+          }
+        },
+        "dependencyGroup": "conf-group",
+        "forecaster": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "forecast: rule text at 1000 characters",
+      "kind": "forecast",
+      "valid": true,
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": {
+          "kind": "MECHANICAL",
+          "text": "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+          "check": {
+            "type": "TAP_SUMMARY",
+            "expectedPass": 56
+          }
+        },
+        "dependencyGroup": "conf-group",
+        "forecaster": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "forecast: forecaster id at 200 characters",
+      "kind": "forecast",
+      "valid": true,
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": {
+          "kind": "MECHANICAL",
+          "text": "PASS if all 56 regression cases pass on the qualified runner",
+          "check": {
+            "type": "TAP_SUMMARY",
+            "expectedPass": 56
+          }
+        },
+        "dependencyGroup": "conf-group",
+        "forecaster": {
+          "type": "ENGINEERING_AGENT",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "forecast: 29 February 2028 deadline",
+      "kind": "forecast",
+      "valid": true,
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2028-02-29T00:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": {
+          "kind": "MECHANICAL",
+          "text": "PASS if all 56 regression cases pass on the qualified runner",
+          "check": {
+            "type": "TAP_SUMMARY",
+            "expectedPass": 56
+          }
+        },
+        "dependencyGroup": "conf-group",
+        "forecaster": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "forecast: version 2 with supersedes null",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_SUPERSEDES",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 2,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": {
+          "kind": "MECHANICAL",
+          "text": "PASS if all 56 regression cases pass on the qualified runner",
+          "check": {
+            "type": "TAP_SUMMARY",
+            "expectedPass": 56
+          }
+        },
+        "dependencyGroup": "conf-group",
+        "forecaster": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "forecast: version 1 with a hash",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_SUPERSEDES",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": "0xdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": {
+          "kind": "MECHANICAL",
+          "text": "PASS if all 56 regression cases pass on the qualified runner",
+          "check": {
+            "type": "TAP_SUMMARY",
+            "expectedPass": 56
+          }
+        },
+        "dependencyGroup": "conf-group",
+        "forecaster": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "forecast: event at 501 characters",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_FIELD",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": {
+          "kind": "MECHANICAL",
+          "text": "PASS if all 56 regression cases pass on the qualified runner",
+          "check": {
+            "type": "TAP_SUMMARY",
+            "expectedPass": 56
+          }
+        },
+        "dependencyGroup": "conf-group",
+        "forecaster": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "forecast: 30 February deadline",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_FIELD",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2028-02-30T00:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": {
+          "kind": "MECHANICAL",
+          "text": "PASS if all 56 regression cases pass on the qualified runner",
+          "check": {
+            "type": "TAP_SUMMARY",
+            "expectedPass": 56
+          }
+        },
+        "dependencyGroup": "conf-group",
+        "forecaster": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "forecast: +00:00 offset",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_FIELD",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00+00:00",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": {
+          "kind": "MECHANICAL",
+          "text": "PASS if all 56 regression cases pass on the qualified runner",
+          "check": {
+            "type": "TAP_SUMMARY",
+            "expectedPass": 56
+          }
+        },
+        "dependencyGroup": "conf-group",
+        "forecaster": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "forecast: p above 1",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_P",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 1.5,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": {
+          "kind": "MECHANICAL",
+          "text": "PASS if all 56 regression cases pass on the qualified runner",
+          "check": {
+            "type": "TAP_SUMMARY",
+            "expectedPass": 56
+          }
+        },
+        "dependencyGroup": "conf-group",
+        "forecaster": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "forecast: scope.repository as an array",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_FIELD",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": [
+            "a/b"
+          ],
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": {
+          "kind": "MECHANICAL",
+          "text": "PASS if all 56 regression cases pass on the qualified runner",
+          "check": {
+            "type": "TAP_SUMMARY",
+            "expectedPass": 56
+          }
+        },
+        "dependencyGroup": "conf-group",
+        "forecaster": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "forecast: missing forecaster",
+      "kind": "forecast",
+      "valid": false,
+      "code": "MISSING_FIELD",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": {
+          "kind": "MECHANICAL",
+          "text": "PASS if all 56 regression cases pass on the qualified runner",
+          "check": {
+            "type": "TAP_SUMMARY",
+            "expectedPass": 56
+          }
+        },
+        "dependencyGroup": "conf-group"
+      }
+    },
+    {
+      "name": "forecast: unknown field",
+      "kind": "forecast",
+      "valid": false,
+      "code": "UNKNOWN_FIELD",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": {
+          "kind": "MECHANICAL",
+          "text": "PASS if all 56 regression cases pass on the qualified runner",
+          "check": {
+            "type": "TAP_SUMMARY",
+            "expectedPass": 56
+          }
+        },
+        "dependencyGroup": "conf-group",
+        "forecaster": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        },
+        "note": "x"
+      }
+    },
+    {
+      "name": "forecast: v0.1 string rule",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_RULE",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": "PASS if it holds",
+        "dependencyGroup": "conf-group",
+        "forecaster": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "forecast: MECHANICAL rule without check",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_RULE",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": {
+          "kind": "MECHANICAL",
+          "text": "PASS if all 56 regression cases pass on the qualified runner",
+          "check": null
+        },
+        "dependencyGroup": "conf-group",
+        "forecaster": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "forecast: JUDGMENT rule with a check",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_RULE",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": {
+          "kind": "JUDGMENT",
+          "text": "PASS if all 56 regression cases pass on the qualified runner",
+          "check": {
+            "type": "TAP_SUMMARY",
+            "expectedPass": 56
+          }
+        },
+        "dependencyGroup": "conf-group",
+        "forecaster": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "forecast: unknown rule kind",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_RULE",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": {
+          "kind": "VOTE",
+          "text": "PASS if all 56 regression cases pass on the qualified runner",
+          "check": {
+            "type": "TAP_SUMMARY",
+            "expectedPass": 56
+          }
+        },
+        "dependencyGroup": "conf-group",
+        "forecaster": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "forecast: unknown check type",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_RULE",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": {
+          "kind": "MECHANICAL",
+          "text": "PASS if all 56 regression cases pass on the qualified runner",
+          "check": {
+            "type": "JUNIT",
+            "expectedPass": 5
+          }
+        },
+        "dependencyGroup": "conf-group",
+        "forecaster": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "forecast: expectedPass 0",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_RULE",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": {
+          "kind": "MECHANICAL",
+          "text": "PASS if all 56 regression cases pass on the qualified runner",
+          "check": {
+            "type": "TAP_SUMMARY",
+            "expectedPass": 0
+          }
+        },
+        "dependencyGroup": "conf-group",
+        "forecaster": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "forecast: fractional expectedPass",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_RULE",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": {
+          "kind": "MECHANICAL",
+          "text": "PASS if all 56 regression cases pass on the qualified runner",
+          "check": {
+            "type": "TAP_SUMMARY",
+            "expectedPass": 5.5
+          }
+        },
+        "dependencyGroup": "conf-group",
+        "forecaster": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "forecast: expectedPass as a string",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_RULE",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": {
+          "kind": "MECHANICAL",
+          "text": "PASS if all 56 regression cases pass on the qualified runner",
+          "check": {
+            "type": "TAP_SUMMARY",
+            "expectedPass": "56"
+          }
+        },
+        "dependencyGroup": "conf-group",
+        "forecaster": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "forecast: check with an extra key",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_RULE",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": {
+          "kind": "MECHANICAL",
+          "text": "PASS if all 56 regression cases pass on the qualified runner",
+          "check": {
+            "type": "TAP_SUMMARY",
+            "expectedPass": 56,
+            "extra": 1
+          }
+        },
+        "dependencyGroup": "conf-group",
+        "forecaster": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "forecast: rule text at 1001 characters",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_RULE",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": {
+          "kind": "MECHANICAL",
+          "text": "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+          "check": {
+            "type": "TAP_SUMMARY",
+            "expectedPass": 56
+          }
+        },
+        "dependencyGroup": "conf-group",
+        "forecaster": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "forecast: rule without text",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_RULE",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": {
+          "kind": "MECHANICAL",
+          "check": {
+            "type": "TAP_SUMMARY",
+            "expectedPass": 56
+          }
+        },
+        "dependencyGroup": "conf-group",
+        "forecaster": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "forecast: unknown actor type",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_ACTOR",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": {
+          "kind": "MECHANICAL",
+          "text": "PASS if all 56 regression cases pass on the qualified runner",
+          "check": {
+            "type": "TAP_SUMMARY",
+            "expectedPass": 56
+          }
+        },
+        "dependencyGroup": "conf-group",
+        "forecaster": {
+          "type": "ROBOT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "forecast: actor type as an array",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_ACTOR",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": {
+          "kind": "MECHANICAL",
+          "text": "PASS if all 56 regression cases pass on the qualified runner",
+          "check": {
+            "type": "TAP_SUMMARY",
+            "expectedPass": 56
+          }
+        },
+        "dependencyGroup": "conf-group",
+        "forecaster": {
+          "type": [
+            "HUMAN"
+          ],
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "forecast: actor without operator key",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_ACTOR",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": {
+          "kind": "MECHANICAL",
+          "text": "PASS if all 56 regression cases pass on the qualified runner",
+          "check": {
+            "type": "TAP_SUMMARY",
+            "expectedPass": 56
+          }
+        },
+        "dependencyGroup": "conf-group",
+        "forecaster": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea"
+        }
+      }
+    },
+    {
+      "name": "forecast: empty operator",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_ACTOR",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": {
+          "kind": "MECHANICAL",
+          "text": "PASS if all 56 regression cases pass on the qualified runner",
+          "check": {
+            "type": "TAP_SUMMARY",
+            "expectedPass": 56
+          }
+        },
+        "dependencyGroup": "conf-group",
+        "forecaster": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": ""
+        }
+      }
+    },
+    {
+      "name": "forecast: forecaster id at 201 characters",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_ACTOR",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": {
+          "kind": "MECHANICAL",
+          "text": "PASS if all 56 regression cases pass on the qualified runner",
+          "check": {
+            "type": "TAP_SUMMARY",
+            "expectedPass": 56
+          }
+        },
+        "dependencyGroup": "conf-group",
+        "forecaster": {
+          "type": "ENGINEERING_AGENT",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "forecast: operator at 201 characters",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_ACTOR",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.7,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v1"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": {
+          "kind": "MECHANICAL",
+          "text": "PASS if all 56 regression cases pass on the qualified runner",
+          "check": {
+            "type": "TAP_SUMMARY",
+            "expectedPass": 56
+          }
+        },
+        "dependencyGroup": "conf-group",
+        "forecaster": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "ooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo"
+        }
+      }
+    },
+    {
+      "name": "witness: base record",
+      "kind": "witness",
+      "valid": true,
+      "record": {
+        "kind": "witness",
+        "commitment": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "type": "GIT_MERGE",
+        "ref": "0378a40038e0b92a9e7f2bec77286ef30a7d1e44",
+        "witnessedAt": "2027-06-01T10:00:00Z"
+      }
+    },
+    {
+      "name": "witness: REKOR",
+      "kind": "witness",
+      "valid": true,
+      "record": {
+        "kind": "witness",
+        "commitment": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "type": "REKOR",
+        "ref": "rekor log index 123456",
+        "witnessedAt": "2027-06-01T10:00:00Z"
+      }
+    },
+    {
+      "name": "witness: RFC3161",
+      "kind": "witness",
+      "valid": true,
+      "record": {
+        "kind": "witness",
+        "commitment": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "type": "RFC3161",
+        "ref": "0378a40038e0b92a9e7f2bec77286ef30a7d1e44",
+        "witnessedAt": "2027-06-01T10:00:00Z"
+      }
+    },
+    {
+      "name": "witness: ref at 500 characters",
+      "kind": "witness",
+      "valid": true,
+      "record": {
+        "kind": "witness",
+        "commitment": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "type": "GIT_MERGE",
+        "ref": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "witnessedAt": "2027-06-01T10:00:00Z"
+      }
+    },
+    {
+      "name": "witness: unknown type",
+      "kind": "witness",
+      "valid": false,
+      "code": "INVALID_WITNESS",
+      "record": {
+        "kind": "witness",
+        "commitment": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "type": "EMAIL",
+        "ref": "0378a40038e0b92a9e7f2bec77286ef30a7d1e44",
+        "witnessedAt": "2027-06-01T10:00:00Z"
+      }
+    },
+    {
+      "name": "witness: type as an array",
+      "kind": "witness",
+      "valid": false,
+      "code": "INVALID_WITNESS",
+      "record": {
+        "kind": "witness",
+        "commitment": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "type": [
+          "GIT_MERGE"
+        ],
+        "ref": "0378a40038e0b92a9e7f2bec77286ef30a7d1e44",
+        "witnessedAt": "2027-06-01T10:00:00Z"
+      }
+    },
+    {
+      "name": "witness: malformed commitment",
+      "kind": "witness",
+      "valid": false,
+      "code": "INVALID_WITNESS",
+      "record": {
+        "kind": "witness",
+        "commitment": "0xAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "type": "GIT_MERGE",
+        "ref": "0378a40038e0b92a9e7f2bec77286ef30a7d1e44",
+        "witnessedAt": "2027-06-01T10:00:00Z"
+      }
+    },
+    {
+      "name": "witness: empty ref",
+      "kind": "witness",
+      "valid": false,
+      "code": "INVALID_WITNESS",
+      "record": {
+        "kind": "witness",
+        "commitment": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "type": "GIT_MERGE",
+        "ref": "",
+        "witnessedAt": "2027-06-01T10:00:00Z"
+      }
+    },
+    {
+      "name": "witness: ref at 501 characters",
+      "kind": "witness",
+      "valid": false,
+      "code": "INVALID_WITNESS",
+      "record": {
+        "kind": "witness",
+        "commitment": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "type": "GIT_MERGE",
+        "ref": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "witnessedAt": "2027-06-01T10:00:00Z"
+      }
+    },
+    {
+      "name": "witness: leap second",
+      "kind": "witness",
+      "valid": false,
+      "code": "INVALID_WITNESS",
+      "record": {
+        "kind": "witness",
+        "commitment": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "type": "GIT_MERGE",
+        "ref": "0378a40038e0b92a9e7f2bec77286ef30a7d1e44",
+        "witnessedAt": "2016-12-31T23:59:60Z"
+      }
+    },
+    {
+      "name": "witness: missing witnessedAt",
+      "kind": "witness",
+      "valid": false,
+      "code": "MISSING_FIELD",
+      "record": {
+        "kind": "witness",
+        "commitment": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "type": "GIT_MERGE",
+        "ref": "0378a40038e0b92a9e7f2bec77286ef30a7d1e44"
+      }
+    },
+    {
+      "name": "witness: unknown field",
+      "kind": "witness",
+      "valid": false,
+      "code": "UNKNOWN_FIELD",
+      "record": {
+        "kind": "witness",
+        "commitment": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "type": "GIT_MERGE",
+        "ref": "0378a40038e0b92a9e7f2bec77286ef30a7d1e44",
+        "witnessedAt": "2027-06-01T10:00:00Z",
+        "note": "x"
+      }
+    },
+    {
+      "name": "resolution: base record",
+      "kind": "resolution",
+      "valid": true,
+      "record": {
+        "kind": "resolution",
+        "forecastId": "conf-forecast",
+        "forecastCommitment": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "outcome": "PASS",
+        "outcomeKnownAt": "2027-06-15T09:00:00Z",
+        "evidence": {
+          "uri": "synthetic://ci/run/1/log",
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        "resolver": {
+          "type": "CI_SYSTEM",
+          "id": "github-actions",
+          "operator": null
+        },
+        "resolvedAt": "2027-06-15T10:00:00Z"
+      }
+    },
+    {
+      "name": "resolution: FAIL",
+      "kind": "resolution",
+      "valid": true,
+      "record": {
+        "kind": "resolution",
+        "forecastId": "conf-forecast",
+        "forecastCommitment": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "outcome": "FAIL",
+        "outcomeKnownAt": "2027-06-15T09:00:00Z",
+        "evidence": {
+          "uri": "synthetic://ci/run/1/log",
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        "resolver": {
+          "type": "CI_SYSTEM",
+          "id": "github-actions",
+          "operator": null
+        },
+        "resolvedAt": "2027-06-15T10:00:00Z"
+      }
+    },
+    {
+      "name": "resolution: UNRESOLVED",
+      "kind": "resolution",
+      "valid": true,
+      "record": {
+        "kind": "resolution",
+        "forecastId": "conf-forecast",
+        "forecastCommitment": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "outcome": "UNRESOLVED",
+        "outcomeKnownAt": "2027-06-15T09:00:00Z",
+        "evidence": {
+          "uri": "synthetic://ci/run/1/log",
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        "resolver": {
+          "type": "CI_SYSTEM",
+          "id": "github-actions",
+          "operator": null
+        },
+        "resolvedAt": "2027-06-15T10:00:00Z"
+      }
+    },
+    {
+      "name": "resolution: evidence uri at 500 characters",
+      "kind": "resolution",
+      "valid": true,
+      "record": {
+        "kind": "resolution",
+        "forecastId": "conf-forecast",
+        "forecastCommitment": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "outcome": "PASS",
+        "outcomeKnownAt": "2027-06-15T09:00:00Z",
+        "evidence": {
+          "uri": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+          "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+        },
+        "resolver": {
+          "type": "CI_SYSTEM",
+          "id": "github-actions",
+          "operator": null
+        },
+        "resolvedAt": "2027-06-15T10:00:00Z"
+      }
+    },
+    {
+      "name": "resolution: outcome as an array",
+      "kind": "resolution",
+      "valid": false,
+      "code": "INVALID_OUTCOME",
+      "record": {
+        "kind": "resolution",
+        "forecastId": "conf-forecast",
+        "forecastCommitment": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "outcome": [
+          "PASS"
+        ],
+        "outcomeKnownAt": "2027-06-15T09:00:00Z",
+        "evidence": {
+          "uri": "synthetic://ci/run/1/log",
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        "resolver": {
+          "type": "CI_SYSTEM",
+          "id": "github-actions",
+          "operator": null
+        },
+        "resolvedAt": "2027-06-15T10:00:00Z"
+      }
+    },
+    {
+      "name": "resolution: malformed forecastCommitment",
+      "kind": "resolution",
+      "valid": false,
+      "code": "INVALID_FIELD",
+      "record": {
+        "kind": "resolution",
+        "forecastId": "conf-forecast",
+        "forecastCommitment": "abc",
+        "outcome": "PASS",
+        "outcomeKnownAt": "2027-06-15T09:00:00Z",
+        "evidence": {
+          "uri": "synthetic://ci/run/1/log",
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        "resolver": {
+          "type": "CI_SYSTEM",
+          "id": "github-actions",
+          "operator": null
+        },
+        "resolvedAt": "2027-06-15T10:00:00Z"
+      }
+    },
+    {
+      "name": "resolution: outcomeKnownAt hour 24",
+      "kind": "resolution",
+      "valid": false,
+      "code": "INVALID_FIELD",
+      "record": {
+        "kind": "resolution",
+        "forecastId": "conf-forecast",
+        "forecastCommitment": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "outcome": "PASS",
+        "outcomeKnownAt": "2027-06-15T24:00:00Z",
+        "evidence": {
+          "uri": "synthetic://ci/run/1/log",
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        "resolver": {
+          "type": "CI_SYSTEM",
+          "id": "github-actions",
+          "operator": null
+        },
+        "resolvedAt": "2027-06-15T10:00:00Z"
+      }
+    },
+    {
+      "name": "resolution: evidence sha256 with 0x prefix",
+      "kind": "resolution",
+      "valid": false,
+      "code": "INVALID_EVIDENCE",
+      "record": {
+        "kind": "resolution",
+        "forecastId": "conf-forecast",
+        "forecastCommitment": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "outcome": "PASS",
+        "outcomeKnownAt": "2027-06-15T09:00:00Z",
+        "evidence": {
+          "uri": "x",
+          "sha256": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+        },
+        "resolver": {
+          "type": "CI_SYSTEM",
+          "id": "github-actions",
+          "operator": null
+        },
+        "resolvedAt": "2027-06-15T10:00:00Z"
+      }
+    },
+    {
+      "name": "resolution: evidence sha256 in upper case",
+      "kind": "resolution",
+      "valid": false,
+      "code": "INVALID_EVIDENCE",
+      "record": {
+        "kind": "resolution",
+        "forecastId": "conf-forecast",
+        "forecastCommitment": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "outcome": "PASS",
+        "outcomeKnownAt": "2027-06-15T09:00:00Z",
+        "evidence": {
+          "uri": "x",
+          "sha256": "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC"
+        },
+        "resolver": {
+          "type": "CI_SYSTEM",
+          "id": "github-actions",
+          "operator": null
+        },
+        "resolvedAt": "2027-06-15T10:00:00Z"
+      }
+    },
+    {
+      "name": "resolution: evidence as a string",
+      "kind": "resolution",
+      "valid": false,
+      "code": "INVALID_EVIDENCE",
+      "record": {
+        "kind": "resolution",
+        "forecastId": "conf-forecast",
+        "forecastCommitment": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "outcome": "PASS",
+        "outcomeKnownAt": "2027-06-15T09:00:00Z",
+        "evidence": "synthetic://ci",
+        "resolver": {
+          "type": "CI_SYSTEM",
+          "id": "github-actions",
+          "operator": null
+        },
+        "resolvedAt": "2027-06-15T10:00:00Z"
+      }
+    },
+    {
+      "name": "resolution: evidence uri at 501 characters",
+      "kind": "resolution",
+      "valid": false,
+      "code": "INVALID_EVIDENCE",
+      "record": {
+        "kind": "resolution",
+        "forecastId": "conf-forecast",
+        "forecastCommitment": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "outcome": "PASS",
+        "outcomeKnownAt": "2027-06-15T09:00:00Z",
+        "evidence": {
+          "uri": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+          "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+        },
+        "resolver": {
+          "type": "CI_SYSTEM",
+          "id": "github-actions",
+          "operator": null
+        },
+        "resolvedAt": "2027-06-15T10:00:00Z"
+      }
+    },
+    {
+      "name": "resolution: evidence with an extra key",
+      "kind": "resolution",
+      "valid": false,
+      "code": "INVALID_EVIDENCE",
+      "record": {
+        "kind": "resolution",
+        "forecastId": "conf-forecast",
+        "forecastCommitment": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "outcome": "PASS",
+        "outcomeKnownAt": "2027-06-15T09:00:00Z",
+        "evidence": {
+          "uri": "x",
+          "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "size": 1
+        },
+        "resolver": {
+          "type": "CI_SYSTEM",
+          "id": "github-actions",
+          "operator": null
+        },
+        "resolvedAt": "2027-06-15T10:00:00Z"
+      }
+    },
+    {
+      "name": "resolution: v0.1 string resolver",
+      "kind": "resolution",
+      "valid": false,
+      "code": "INVALID_ACTOR",
+      "record": {
+        "kind": "resolution",
+        "forecastId": "conf-forecast",
+        "forecastCommitment": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "outcome": "PASS",
+        "outcomeKnownAt": "2027-06-15T09:00:00Z",
+        "evidence": {
+          "uri": "synthetic://ci/run/1/log",
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        "resolver": "someone",
+        "resolvedAt": "2027-06-15T10:00:00Z"
+      }
+    },
+    {
+      "name": "resolution: missing outcomeKnownAt",
+      "kind": "resolution",
+      "valid": false,
+      "code": "MISSING_FIELD",
+      "record": {
+        "kind": "resolution",
+        "forecastId": "conf-forecast",
+        "forecastCommitment": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "outcome": "PASS",
+        "evidence": {
+          "uri": "synthetic://ci/run/1/log",
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        "resolver": {
+          "type": "CI_SYSTEM",
+          "id": "github-actions",
+          "operator": null
+        },
+        "resolvedAt": "2027-06-15T10:00:00Z"
+      }
+    },
+    {
+      "name": "resolution: v0.1 evidenceRef field",
+      "kind": "resolution",
+      "valid": false,
+      "code": "MISSING_FIELD",
+      "record": {
+        "kind": "resolution",
+        "forecastId": "conf-forecast",
+        "forecastCommitment": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "outcome": "PASS",
+        "outcomeKnownAt": "2027-06-15T09:00:00Z",
+        "resolver": {
+          "type": "CI_SYSTEM",
+          "id": "github-actions",
+          "operator": null
+        },
+        "resolvedAt": "2027-06-15T10:00:00Z",
+        "evidenceRef": "x"
+      }
+    },
+    {
+      "name": "resolution: unknown field",
+      "kind": "resolution",
+      "valid": false,
+      "code": "UNKNOWN_FIELD",
+      "record": {
+        "kind": "resolution",
+        "forecastId": "conf-forecast",
+        "forecastCommitment": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "outcome": "PASS",
+        "outcomeKnownAt": "2027-06-15T09:00:00Z",
+        "evidence": {
+          "uri": "synthetic://ci/run/1/log",
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        "resolver": {
+          "type": "CI_SYSTEM",
+          "id": "github-actions",
+          "operator": null
+        },
+        "resolvedAt": "2027-06-15T10:00:00Z",
+        "note": "x"
+      }
+    }
+  ]
+}

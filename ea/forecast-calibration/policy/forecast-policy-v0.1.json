@@ -1,0 +1,5 @@
+{
+  "policy": "ea-forecast-policy/v0.1",
+  "mainProtected": false,
+  "note": "Human-reviewed policy for scorer v0.2. Set mainProtected to true only when a ruleset on main forbids deletion and force-push and allows changes only through pull requests, so that the merge commits that witness forecasts are created by GitHub (DESIGN-006 K14: today the ruleset targets no branch). While it is false, a GIT_MERGE witness is graded REPORTED_ONLY. Change this file only through a reviewed pull request."
+}

@@ -1,6 +1,6 @@
-# EA-FL-001-A — Forecast & Calibration scorer
+# EA-FL-001 — Forecast & Calibration scorer (A: v0.1, B: v0.2)
 
-Status: **DESIGN / PROTOCOL v0.1, offline tooling.**
+Status: **DESIGN / PROTOCOL, offline tooling.** v0.1 (`score`) is unchanged; v0.2 (`scoreV2`, EA-FL-001-B) adds the version chain, witness timing and recomputed mechanical outcomes. New forecasts should use v0.2.
 - No real forecast has been recorded yet: n = 0, so the real Brier score is N/A.
 - It does not replace any gate. G02 is still NOT RUN.
 - Pilot OFF · Base Sepolia BLOCK · Production NO-GO.
@@ -15,7 +15,7 @@ This directory belongs to the GFLO EngineeringAgent (see `docs/DESIGN-006-engine
   - `.github/workflows/ea-isolation-guard.yml` runs it on every pull request and every push to `main`, with no path filter.
   - Until branch protection makes it a required check, the guard reports a violation but does not block a merge.
 - **No authority.** The scorer grants nothing: no XP, tier, permission or signature. It has no network access, no credentials and no model. Its output is advisory data for humans.
-- **No dependencies.** It uses only Node built-ins (`node:test`, `node:crypto`). There is no lockfile because there is nothing to lock.
+- **No dependencies.** It uses only Node built-ins (`node:test`, `node:crypto`; `node:child_process` for the local git witness). There is no lockfile because there is nothing to lock.
 
 ## What is here
 
@@ -27,6 +27,12 @@ This directory belongs to the GFLO EngineeringAgent (see `docs/DESIGN-006-engine
 | `test/conformance.test.cjs` | schema ↔ scorer agreement: runs the scorer over the shared corpus and checks the numbers both sides hard-code |
 | `test/fixtures/conformance-v0.1.json` | the shared corpus: 81 synthetic records with the verdict both the schema and the scorer must give |
 | `test/isolation.test.cjs` | the I11 guard: a repository-wide scan, with two negative controls (the detector, and the scanner on a temporary tree) |
+| `schema/forecast-record-v0.2.schema.json` | v0.2: forecast, witness and resolution records |
+| `src/scorer-v2.cjs` | v0.2 validation, `commitmentHashV2` and `scoreV2` |
+| `src/git-witness.cjs` | the GIT_MERGE witness: the first-parent commit that added a record to `main` |
+| `policy/forecast-policy-v0.1.json` | the pinned, human-reviewed policy; `mainProtected: false` |
+| `test/scorer-v2.test.cjs`, `test/git-witness.test.cjs` | v0.2 synthetic tests; the witness test uses a temporary local repository |
+| `test/conformance-v0.2.test.cjs`, `test/fixtures/conformance-v0.2.json` | schema v0.2 ↔ scorer v0.2 agreement: 64 cases |
 
 ## Records
 
@@ -77,9 +83,53 @@ Out of scope for v0.1:
 
 The 30 / 100 / 300 resolved-case checkpoints are informative only, not statistical guarantees.
 
+## v0.2 (EA-FL-001-B)
+
+v0.2 answers limitations A–C below as far as code can. What it cannot do is said in each part.
+
+**Records** (`schema/forecast-record-v0.2.schema.json`). Same rules as v0.1 for IDs, timestamps, limits and probabilities, plus:
+- forecast:
+  - `forecaster: { type, id, operator }`, where `type` is an EAR actor type and `operator` is the party that runs an agent, or `null`;
+  - `resolutionRule: { kind, text, check }`. `MECHANICAL` needs `check: { type: TAP_SUMMARY | MOCHA_SUMMARY, expectedPass }`; `JUDGMENT` has `check: null`.
+- witness: `{ commitment, type: GIT_MERGE | REKOR | RFC3161, ref, witnessedAt }`. An outside party saw this commitment at this time.
+- resolution: `forecastCommitment` (the chain head it resolved), `outcomeKnownAt` (when the outcome became knowable), `evidence: { uri, sha256 }` and `resolver: { type, id, operator }`.
+
+**C, the version chain.** `scoreV2` keeps every version and throws on:
+- `ORPHAN_VERSION`, `VERSION_GAP`, `VERSION_FORK`: versions start at 1 and are contiguous;
+- `BROKEN_CHAIN`: a version must name the commitment of the one before;
+- `IMMUTABLE_FIELD_CHANGED`: `event`, `scope`, `deadlineUtc`, `baselineP`, `resolutionRule`, `dependencyGroup` and `forecaster` never change. Only `p`, `sources`, `model` and `counterArguments` may. A changed question is a new forecast, and the baseline cannot be moved afterwards.
+- `VERSION_AFTER_RESOLUTION`, `UNKNOWN_COMMITMENT`: a resolution names the chain head, so a version added later is rejected.
+
+**A, time.**
+- The scored version is the latest one with a witness before `outcomeKnownAt` (strictly) and no later than the deadline. The earliest witness of a commitment counts; at the same instant the stronger grade wins, then type and ref in text order, so the input order never changes the result.
+- Without such a version the forecast is `UNWITNESSED` or `LATE`. It is counted and excluded, never scored.
+- `src/git-witness.cjs` derives a GIT_MERGE witness from a local clone: the first-parent commit on `main` that added the record. It reads the record from that commit, so a later edit does not change what was witnessed. Use a full clone: CI checkouts are shallow unless `fetch-depth: 0`.
+  - **Main only:** the ref must be `main` or `origin/main` (the default is `main`, not the checkout's `HEAD`). A feature branch's commit carries a date its author sets.
+  - **A merge commit only:** the commit that added the record must have at least two parents (`NOT_A_MERGE` otherwise). A commit pushed straight to `main` carries a date its pusher sets.
+- **Grade.** While `policy/forecast-policy-v0.1.json` says `mainProtected: false`, a GIT_MERGE witness is graded `REPORTED_ONLY`: main could be rewritten, and a merge commit with any date could be crafted and pushed. Set it to `true` only when a ruleset on `main` forbids deletion and force-push and allows changes only through pull requests, so that GitHub creates the merge commits. REKOR and RFC3161 witnesses are also `REPORTED_ONLY`, because v0.2 does not verify their signatures. The policy changes only through a reviewed pull request.
+- **Cannot do:** a witness shows that a forecast existed by a time. It does not show that the forecaster could not see the outcome earlier. The rule must name an outcome the forecaster cannot observe, for example a run on a qualified runner it has no access to.
+
+**B, the resolver.**
+- `MECHANICAL`: the scorer recomputes the outcome from the evidence log. The caller passes the log bytes in `options.evidence`, keyed by sha256.
+  - The log must hash to the pinned sha256, and each summary counter must appear exactly once. A log with two runs in it proves nothing.
+  - `VERIFIED` when the recomputed outcome matches the resolution; `MISMATCH` when it differs or the bytes do not match the hash; `UNVERIFIABLE` when the log is missing or ambiguous.
+  - The resolver need not be trusted.
+- `JUDGMENT`: reported as `JUDGMENT_UNVERIFIED` and never part of the headline score (owner decision, 2026-11-30).
+- Every resolution gets `independence`: `CONFLICT` for the same party, the forecaster's operator, a sibling agent of the same operator, or an agent the forecaster operates; otherwise `NO_OBVIOUS_CONFLICT`.
+- **Cannot do:** real-world independence (Sybil, collusion). The forecaster's operator, the owner, is not an independent resolver of its judgment forecasts either (DESIGN-003). Signed resolutions and a resolver registry are deferred until an independent party is named.
+
+**Headline score.** `brier`, `brierBaseline`, `bss` and `calibration` cover only forecasts that are `MECHANICAL`, `VERIFIED`, witnessed in time and not abstained (`status: SCORED`). Every exclusion is counted:
+- `nPending`, `nUnresolved`, `nUnwitnessed`, `nLate`, `nAbstained`;
+- `nVerified`, `nUnverifiable`, `nMismatch`, `nJudgment`, `nConflicts`.
+
+Also reported:
+- `nVersions`, `nRevised` and `brierFirstVersion`, which show whether revising helped;
+- `witnessGrade`;
+- per-forecast `forecasts[]` with `scoredVersion`, `timing`, `verification`, `independence`, `witnessGrade` and `status`.
+
 ## Known limitations (v0.1)
 
-Read these before relying on a score. EA-FL-001-B addresses A–C; D is an owner decision.
+Read these before relying on a v0.1 score. They still describe `score()`, which is unchanged. v0.2 (`scoreV2`, above) addresses A–C as far as code can; D is an owner decision.
 
 - **A. A commitment is not a timestamp.**
   - `commitmentHash` binds the content of a record, not its time. It does not show that the forecast was made before the outcome was known.
@@ -113,7 +163,7 @@ cd ea/forecast-calibration
 node --test
 ```
 
-**Schema ↔ scorer.** The schema and the scorer are two implementations of one rule set, so they are tested against one corpus. CI runs the scorer over `test/fixtures/conformance-v0.1.json`. The schema side needs a validator library, which this package does not install, so it is checked outside CI: on 2026-11-30 all 81 cases matched with Ajv 8.17.1 (draft 2020-12) and ajv-formats 3.0.1. On a schema change, re-run that cross-check and add the case that motivated the change to the corpus.
+**Schema ↔ scorer.** The schema and the scorer are two implementations of one rule set, so they are tested against one corpus per version. CI runs the scorers over `test/fixtures/conformance-v0.1.json` and `conformance-v0.2.json`. The schema side needs a validator library, which this package does not install, so it is checked outside CI: on 2026-11-30 all 81 v0.1 cases and all 64 v0.2 cases matched with Ajv 8.17.1 (draft 2020-12) and ajv-formats 3.0.1. Rules across records (chain, witness timing, time order) are not schema rules; `test/scorer-v2.test.cjs` covers them. On a schema change, re-run that cross-check and add the case that motivated the change to the corpus.
 
 CI:
 - `.github/workflows/ea-forecast-calibration.yml` runs all tests on Node 22.23.3 and 24.22.3. It triggers only when `ea/**`, that workflow or `tests-redteam5b/pilot/evidence-checker.cjs` changes.

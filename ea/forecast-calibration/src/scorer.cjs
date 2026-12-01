@@ -225,4 +225,9 @@ module.exports = {
   canonicalJson,
   commitmentHash,
   score,
+  // Shared with src/scorer-v2.cjs; not part of the v0.1 API.
+  internal: Object.freeze({
+    fail, isPlainObject, isProbability, isText, isTextMax, matches, isUtc,
+    checkFields, checkTextList, ID_RE, HASH_RE, REPO_RE, COMMIT_RE, BIN_COUNT, OUTCOMES,
+  }),
 };
