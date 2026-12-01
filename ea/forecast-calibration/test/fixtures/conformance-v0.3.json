@@ -1,0 +1,2641 @@
+{
+  "description": "EA-FL-001-C conformance corpus v0.3. Synthetic records; each case changes one field of a valid base record. `valid` is the verdict both the JSON Schema v0.3 and src/scorer-v3.cjs must give; `code` is the scorer's error code for an invalid case. Record-level rules only: rules across records are tested in test/scorer-v3.test.cjs and test/score-ledger.test.cjs. test/conformance-v0.3.test.cjs runs the scorer over it in CI; the schema side was cross-checked locally with a JSON Schema 2020-12 validator.",
+  "schema": "urn:gflo:schema:ea-forecast-record:v0.3",
+  "cases": [
+    {
+      "name": "forecast: base record (onCrash FAIL)",
+      "kind": "forecast",
+      "valid": true,
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.3,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v3"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": {
+          "kind": "MECHANICAL",
+          "text": "PASS iff 56 passing and 0 failing",
+          "check": {
+            "type": "MOCHA_SUMMARY",
+            "expectedPass": 56,
+            "onCrash": "FAIL"
+          }
+        },
+        "dependencyGroup": "conf-group",
+        "forecaster": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        },
+        "referenceClass": "first-run/never-executed/regression-suite"
+      }
+    },
+    {
+      "name": "forecast: onCrash UNVERIFIABLE",
+      "kind": "forecast",
+      "valid": true,
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.3,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v3"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": {
+          "kind": "MECHANICAL",
+          "text": "PASS iff 56 passing and 0 failing",
+          "check": {
+            "type": "MOCHA_SUMMARY",
+            "expectedPass": 56,
+            "onCrash": "UNVERIFIABLE"
+          }
+        },
+        "dependencyGroup": "conf-group",
+        "forecaster": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        },
+        "referenceClass": "first-run/never-executed/regression-suite"
+      }
+    },
+    {
+      "name": "forecast: TAP_SUMMARY check",
+      "kind": "forecast",
+      "valid": true,
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.3,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v3"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": {
+          "kind": "MECHANICAL",
+          "text": "PASS iff 56 passing and 0 failing",
+          "check": {
+            "type": "TAP_SUMMARY",
+            "expectedPass": 56,
+            "onCrash": "FAIL"
+          }
+        },
+        "dependencyGroup": "conf-group",
+        "forecaster": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        },
+        "referenceClass": "first-run/never-executed/regression-suite"
+      }
+    },
+    {
+      "name": "forecast: JUDGMENT rule with check null",
+      "kind": "forecast",
+      "valid": true,
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.3,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v3"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": {
+          "kind": "JUDGMENT",
+          "text": "PASS iff 56 passing and 0 failing",
+          "check": null
+        },
+        "dependencyGroup": "conf-group",
+        "forecaster": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        },
+        "referenceClass": "first-run/never-executed/regression-suite"
+      }
+    },
+    {
+      "name": "forecast: another class id",
+      "kind": "forecast",
+      "valid": true,
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.3,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v3"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": {
+          "kind": "MECHANICAL",
+          "text": "PASS iff 56 passing and 0 failing",
+          "check": {
+            "type": "MOCHA_SUMMARY",
+            "expectedPass": 56,
+            "onCrash": "FAIL"
+          }
+        },
+        "dependencyGroup": "conf-group",
+        "forecaster": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        },
+        "referenceClass": "static/hash-or-tree-match"
+      }
+    },
+    {
+      "name": "forecast: version 2 names a hash",
+      "kind": "forecast",
+      "valid": true,
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 2,
+        "supersedes": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.3,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v3"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": {
+          "kind": "MECHANICAL",
+          "text": "PASS iff 56 passing and 0 failing",
+          "check": {
+            "type": "MOCHA_SUMMARY",
+            "expectedPass": 56,
+            "onCrash": "FAIL"
+          }
+        },
+        "dependencyGroup": "conf-group",
+        "forecaster": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        },
+        "referenceClass": "first-run/never-executed/regression-suite"
+      }
+    },
+    {
+      "name": "forecast: v0.2 record without referenceClass",
+      "kind": "forecast",
+      "valid": false,
+      "code": "MISSING_FIELD",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.3,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v3"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": {
+          "kind": "MECHANICAL",
+          "text": "PASS iff 56 passing and 0 failing",
+          "check": {
+            "type": "MOCHA_SUMMARY",
+            "expectedPass": 56,
+            "onCrash": "FAIL"
+          }
+        },
+        "dependencyGroup": "conf-group",
+        "forecaster": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "forecast: class id in upper case",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_REFERENCE_CLASS",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.3,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v3"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": {
+          "kind": "MECHANICAL",
+          "text": "PASS iff 56 passing and 0 failing",
+          "check": {
+            "type": "MOCHA_SUMMARY",
+            "expectedPass": 56,
+            "onCrash": "FAIL"
+          }
+        },
+        "dependencyGroup": "conf-group",
+        "forecaster": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        },
+        "referenceClass": "First-Run/never-executed"
+      }
+    },
+    {
+      "name": "forecast: class id too short",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_REFERENCE_CLASS",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.3,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v3"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": {
+          "kind": "MECHANICAL",
+          "text": "PASS iff 56 passing and 0 failing",
+          "check": {
+            "type": "MOCHA_SUMMARY",
+            "expectedPass": 56,
+            "onCrash": "FAIL"
+          }
+        },
+        "dependencyGroup": "conf-group",
+        "forecaster": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        },
+        "referenceClass": "ab"
+      }
+    },
+    {
+      "name": "forecast: class id as an array",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_REFERENCE_CLASS",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.3,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v3"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": {
+          "kind": "MECHANICAL",
+          "text": "PASS iff 56 passing and 0 failing",
+          "check": {
+            "type": "MOCHA_SUMMARY",
+            "expectedPass": 56,
+            "onCrash": "FAIL"
+          }
+        },
+        "dependencyGroup": "conf-group",
+        "forecaster": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        },
+        "referenceClass": [
+          "static/hash-or-tree-match"
+        ]
+      }
+    },
+    {
+      "name": "forecast: MECHANICAL check without onCrash",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_RULE",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.3,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v3"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": {
+          "kind": "MECHANICAL",
+          "text": "PASS iff 56 passing and 0 failing",
+          "check": {
+            "type": "MOCHA_SUMMARY",
+            "expectedPass": 56
+          }
+        },
+        "dependencyGroup": "conf-group",
+        "forecaster": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        },
+        "referenceClass": "first-run/never-executed/regression-suite"
+      }
+    },
+    {
+      "name": "forecast: onCrash PASS",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_RULE",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.3,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v3"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": {
+          "kind": "MECHANICAL",
+          "text": "PASS iff 56 passing and 0 failing",
+          "check": {
+            "type": "MOCHA_SUMMARY",
+            "expectedPass": 56,
+            "onCrash": "PASS"
+          }
+        },
+        "dependencyGroup": "conf-group",
+        "forecaster": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        },
+        "referenceClass": "first-run/never-executed/regression-suite"
+      }
+    },
+    {
+      "name": "forecast: onCrash as an array",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_RULE",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.3,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v3"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": {
+          "kind": "MECHANICAL",
+          "text": "PASS iff 56 passing and 0 failing",
+          "check": {
+            "type": "MOCHA_SUMMARY",
+            "expectedPass": 56,
+            "onCrash": [
+              "FAIL"
+            ]
+          }
+        },
+        "dependencyGroup": "conf-group",
+        "forecaster": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        },
+        "referenceClass": "first-run/never-executed/regression-suite"
+      }
+    },
+    {
+      "name": "forecast: JUDGMENT rule with a check",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_RULE",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.3,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v3"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": {
+          "kind": "JUDGMENT",
+          "text": "PASS iff 56 passing and 0 failing",
+          "check": {
+            "type": "MOCHA_SUMMARY",
+            "expectedPass": 56,
+            "onCrash": "FAIL"
+          }
+        },
+        "dependencyGroup": "conf-group",
+        "forecaster": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        },
+        "referenceClass": "first-run/never-executed/regression-suite"
+      }
+    },
+    {
+      "name": "forecast: check with an extra key",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_RULE",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.3,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v3"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": {
+          "kind": "MECHANICAL",
+          "text": "PASS iff 56 passing and 0 failing",
+          "check": {
+            "type": "MOCHA_SUMMARY",
+            "expectedPass": 56,
+            "onCrash": "FAIL",
+            "extra": 1
+          }
+        },
+        "dependencyGroup": "conf-group",
+        "forecaster": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        },
+        "referenceClass": "first-run/never-executed/regression-suite"
+      }
+    },
+    {
+      "name": "forecast: version 2 with supersedes null",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_SUPERSEDES",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 2,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.3,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v3"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": {
+          "kind": "MECHANICAL",
+          "text": "PASS iff 56 passing and 0 failing",
+          "check": {
+            "type": "MOCHA_SUMMARY",
+            "expectedPass": 56,
+            "onCrash": "FAIL"
+          }
+        },
+        "dependencyGroup": "conf-group",
+        "forecaster": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        },
+        "referenceClass": "first-run/never-executed/regression-suite"
+      }
+    },
+    {
+      "name": "forecast: 30 February deadline",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_FIELD",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2028-02-30T00:00:00Z",
+        "p": 0.3,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v3"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": {
+          "kind": "MECHANICAL",
+          "text": "PASS iff 56 passing and 0 failing",
+          "check": {
+            "type": "MOCHA_SUMMARY",
+            "expectedPass": 56,
+            "onCrash": "FAIL"
+          }
+        },
+        "dependencyGroup": "conf-group",
+        "forecaster": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        },
+        "referenceClass": "first-run/never-executed/regression-suite"
+      }
+    },
+    {
+      "name": "forecast: p above 1",
+      "kind": "forecast",
+      "valid": false,
+      "code": "INVALID_P",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 1.5,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v3"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": {
+          "kind": "MECHANICAL",
+          "text": "PASS iff 56 passing and 0 failing",
+          "check": {
+            "type": "MOCHA_SUMMARY",
+            "expectedPass": 56,
+            "onCrash": "FAIL"
+          }
+        },
+        "dependencyGroup": "conf-group",
+        "forecaster": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        },
+        "referenceClass": "first-run/never-executed/regression-suite"
+      }
+    },
+    {
+      "name": "forecast: unknown field",
+      "kind": "forecast",
+      "valid": false,
+      "code": "UNKNOWN_FIELD",
+      "record": {
+        "kind": "forecast",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "event": "synthetic conformance event",
+        "scope": {
+          "repository": "elanmust-GFLOer/gflo-pie",
+          "commit": "8d2a9cb68789ecbae2dbed78668d204869ff97e5"
+        },
+        "deadlineUtc": "2027-06-30T12:00:00Z",
+        "p": 0.3,
+        "baselineP": 0.5,
+        "sources": [
+          "synthetic"
+        ],
+        "model": {
+          "product": "synthetic",
+          "promptVersion": "conf-v3"
+        },
+        "counterArguments": [
+          "synthetic counter-argument"
+        ],
+        "resolutionRule": {
+          "kind": "MECHANICAL",
+          "text": "PASS iff 56 passing and 0 failing",
+          "check": {
+            "type": "MOCHA_SUMMARY",
+            "expectedPass": 56,
+            "onCrash": "FAIL"
+          }
+        },
+        "dependencyGroup": "conf-group",
+        "forecaster": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        },
+        "referenceClass": "first-run/never-executed/regression-suite",
+        "note": "x"
+      }
+    },
+    {
+      "name": "witness: base record",
+      "kind": "witness",
+      "valid": true,
+      "record": {
+        "kind": "witness",
+        "commitment": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "type": "GIT_MERGE",
+        "ref": "0378a40038e0b92a9e7f2bec77286ef30a7d1e44",
+        "witnessedAt": "2027-06-01T10:00:00Z"
+      }
+    },
+    {
+      "name": "witness: unknown type",
+      "kind": "witness",
+      "valid": false,
+      "code": "INVALID_WITNESS",
+      "record": {
+        "kind": "witness",
+        "commitment": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "type": "EMAIL",
+        "ref": "0378a40038e0b92a9e7f2bec77286ef30a7d1e44",
+        "witnessedAt": "2027-06-01T10:00:00Z"
+      }
+    },
+    {
+      "name": "resolution: FAIL with reason null",
+      "kind": "resolution",
+      "valid": true,
+      "record": {
+        "kind": "resolution",
+        "forecastId": "conf-forecast",
+        "forecastCommitment": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "outcome": "FAIL",
+        "outcomeKnownAt": "2027-06-15T09:00:00Z",
+        "evidence": {
+          "uri": "synthetic://ci/run/1/tests.log",
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        "resolver": {
+          "type": "CI_SYSTEM",
+          "id": "github-actions",
+          "operator": null
+        },
+        "resolvedAt": "2027-06-15T10:00:00Z",
+        "unresolvedReason": null
+      }
+    },
+    {
+      "name": "resolution: PASS with reason null",
+      "kind": "resolution",
+      "valid": true,
+      "record": {
+        "kind": "resolution",
+        "forecastId": "conf-forecast",
+        "forecastCommitment": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "outcome": "PASS",
+        "outcomeKnownAt": "2027-06-15T09:00:00Z",
+        "evidence": {
+          "uri": "synthetic://ci/run/1/tests.log",
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        "resolver": {
+          "type": "CI_SYSTEM",
+          "id": "github-actions",
+          "operator": null
+        },
+        "resolvedAt": "2027-06-15T10:00:00Z",
+        "unresolvedReason": null
+      }
+    },
+    {
+      "name": "resolution: UNRESOLVED, RUN_NOT_STARTED",
+      "kind": "resolution",
+      "valid": true,
+      "record": {
+        "kind": "resolution",
+        "forecastId": "conf-forecast",
+        "forecastCommitment": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "outcome": "UNRESOLVED",
+        "outcomeKnownAt": "2027-06-15T09:00:00Z",
+        "evidence": {
+          "uri": "synthetic://ci/run/1/tests.log",
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        "resolver": {
+          "type": "CI_SYSTEM",
+          "id": "github-actions",
+          "operator": null
+        },
+        "resolvedAt": "2027-06-15T10:00:00Z",
+        "unresolvedReason": "RUN_NOT_STARTED"
+      }
+    },
+    {
+      "name": "resolution: UNRESOLVED, RUNNER_NOT_QUALIFIED",
+      "kind": "resolution",
+      "valid": true,
+      "record": {
+        "kind": "resolution",
+        "forecastId": "conf-forecast",
+        "forecastCommitment": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "outcome": "UNRESOLVED",
+        "outcomeKnownAt": "2027-06-15T09:00:00Z",
+        "evidence": {
+          "uri": "synthetic://ci/run/1/tests.log",
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        "resolver": {
+          "type": "CI_SYSTEM",
+          "id": "github-actions",
+          "operator": null
+        },
+        "resolvedAt": "2027-06-15T10:00:00Z",
+        "unresolvedReason": "RUNNER_NOT_QUALIFIED"
+      }
+    },
+    {
+      "name": "resolution: UNRESOLVED, DEADLINE_PASSED",
+      "kind": "resolution",
+      "valid": true,
+      "record": {
+        "kind": "resolution",
+        "forecastId": "conf-forecast",
+        "forecastCommitment": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "outcome": "UNRESOLVED",
+        "outcomeKnownAt": "2027-06-15T09:00:00Z",
+        "evidence": {
+          "uri": "synthetic://ci/run/1/tests.log",
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        "resolver": {
+          "type": "CI_SYSTEM",
+          "id": "github-actions",
+          "operator": null
+        },
+        "resolvedAt": "2027-06-15T10:00:00Z",
+        "unresolvedReason": "DEADLINE_PASSED"
+      }
+    },
+    {
+      "name": "resolution: UNRESOLVED, OTHER",
+      "kind": "resolution",
+      "valid": true,
+      "record": {
+        "kind": "resolution",
+        "forecastId": "conf-forecast",
+        "forecastCommitment": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "outcome": "UNRESOLVED",
+        "outcomeKnownAt": "2027-06-15T09:00:00Z",
+        "evidence": {
+          "uri": "synthetic://ci/run/1/tests.log",
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        "resolver": {
+          "type": "CI_SYSTEM",
+          "id": "github-actions",
+          "operator": null
+        },
+        "resolvedAt": "2027-06-15T10:00:00Z",
+        "unresolvedReason": "OTHER"
+      }
+    },
+    {
+      "name": "resolution: UNRESOLVED without a reason",
+      "kind": "resolution",
+      "valid": false,
+      "code": "INVALID_UNRESOLVED_REASON",
+      "record": {
+        "kind": "resolution",
+        "forecastId": "conf-forecast",
+        "forecastCommitment": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "outcome": "UNRESOLVED",
+        "outcomeKnownAt": "2027-06-15T09:00:00Z",
+        "evidence": {
+          "uri": "synthetic://ci/run/1/tests.log",
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        "resolver": {
+          "type": "CI_SYSTEM",
+          "id": "github-actions",
+          "operator": null
+        },
+        "resolvedAt": "2027-06-15T10:00:00Z",
+        "unresolvedReason": null
+      }
+    },
+    {
+      "name": "resolution: PASS with a reason",
+      "kind": "resolution",
+      "valid": false,
+      "code": "INVALID_UNRESOLVED_REASON",
+      "record": {
+        "kind": "resolution",
+        "forecastId": "conf-forecast",
+        "forecastCommitment": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "outcome": "PASS",
+        "outcomeKnownAt": "2027-06-15T09:00:00Z",
+        "evidence": {
+          "uri": "synthetic://ci/run/1/tests.log",
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        "resolver": {
+          "type": "CI_SYSTEM",
+          "id": "github-actions",
+          "operator": null
+        },
+        "resolvedAt": "2027-06-15T10:00:00Z",
+        "unresolvedReason": "OTHER"
+      }
+    },
+    {
+      "name": "resolution: unknown reason",
+      "kind": "resolution",
+      "valid": false,
+      "code": "INVALID_UNRESOLVED_REASON",
+      "record": {
+        "kind": "resolution",
+        "forecastId": "conf-forecast",
+        "forecastCommitment": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "outcome": "UNRESOLVED",
+        "outcomeKnownAt": "2027-06-15T09:00:00Z",
+        "evidence": {
+          "uri": "synthetic://ci/run/1/tests.log",
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        "resolver": {
+          "type": "CI_SYSTEM",
+          "id": "github-actions",
+          "operator": null
+        },
+        "resolvedAt": "2027-06-15T10:00:00Z",
+        "unresolvedReason": "TIRED"
+      }
+    },
+    {
+      "name": "resolution: reason as an array",
+      "kind": "resolution",
+      "valid": false,
+      "code": "INVALID_UNRESOLVED_REASON",
+      "record": {
+        "kind": "resolution",
+        "forecastId": "conf-forecast",
+        "forecastCommitment": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "outcome": "UNRESOLVED",
+        "outcomeKnownAt": "2027-06-15T09:00:00Z",
+        "evidence": {
+          "uri": "synthetic://ci/run/1/tests.log",
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        "resolver": {
+          "type": "CI_SYSTEM",
+          "id": "github-actions",
+          "operator": null
+        },
+        "resolvedAt": "2027-06-15T10:00:00Z",
+        "unresolvedReason": [
+          "OTHER"
+        ]
+      }
+    },
+    {
+      "name": "resolution: v0.2 record without unresolvedReason",
+      "kind": "resolution",
+      "valid": false,
+      "code": "MISSING_FIELD",
+      "record": {
+        "kind": "resolution",
+        "forecastId": "conf-forecast",
+        "forecastCommitment": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "outcome": "FAIL",
+        "outcomeKnownAt": "2027-06-15T09:00:00Z",
+        "evidence": {
+          "uri": "synthetic://ci/run/1/tests.log",
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        "resolver": {
+          "type": "CI_SYSTEM",
+          "id": "github-actions",
+          "operator": null
+        },
+        "resolvedAt": "2027-06-15T10:00:00Z"
+      }
+    },
+    {
+      "name": "resolution: outcome as an array",
+      "kind": "resolution",
+      "valid": false,
+      "code": "INVALID_OUTCOME",
+      "record": {
+        "kind": "resolution",
+        "forecastId": "conf-forecast",
+        "forecastCommitment": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "outcome": [
+          "FAIL"
+        ],
+        "outcomeKnownAt": "2027-06-15T09:00:00Z",
+        "evidence": {
+          "uri": "synthetic://ci/run/1/tests.log",
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        "resolver": {
+          "type": "CI_SYSTEM",
+          "id": "github-actions",
+          "operator": null
+        },
+        "resolvedAt": "2027-06-15T10:00:00Z",
+        "unresolvedReason": null
+      }
+    },
+    {
+      "name": "lesson: base record",
+      "kind": "lesson",
+      "valid": true,
+      "record": {
+        "kind": "lesson",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "resolutionCommitment": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "digestCommitment": "0xdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "findings": [
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          }
+        ],
+        "proposals": [
+          {
+            "kind": "TEST_GAP",
+            "text": "Add a unit test for the lease-token header."
+          }
+        ],
+        "author": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "lesson: version 2 names a hash",
+      "kind": "lesson",
+      "valid": true,
+      "record": {
+        "kind": "lesson",
+        "forecastId": "conf-forecast",
+        "version": 2,
+        "supersedes": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "resolutionCommitment": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "digestCommitment": "0xdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "findings": [
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          }
+        ],
+        "proposals": [
+          {
+            "kind": "TEST_GAP",
+            "text": "Add a unit test for the lease-token header."
+          }
+        ],
+        "author": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "lesson: no proposals",
+      "kind": "lesson",
+      "valid": true,
+      "record": {
+        "kind": "lesson",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "resolutionCommitment": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "digestCommitment": "0xdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "findings": [
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          }
+        ],
+        "proposals": [],
+        "author": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "lesson: 20 findings",
+      "kind": "lesson",
+      "valid": true,
+      "record": {
+        "kind": "lesson",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "resolutionCommitment": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "digestCommitment": "0xdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "findings": [
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          },
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          },
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          },
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          },
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          },
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          },
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          },
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          },
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          },
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          },
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          },
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          },
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          },
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          },
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          },
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          },
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          },
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          },
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          },
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          }
+        ],
+        "proposals": [
+          {
+            "kind": "TEST_GAP",
+            "text": "Add a unit test for the lease-token header."
+          }
+        ],
+        "author": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "lesson: 10 proposals",
+      "kind": "lesson",
+      "valid": true,
+      "record": {
+        "kind": "lesson",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "resolutionCommitment": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "digestCommitment": "0xdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "findings": [
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          }
+        ],
+        "proposals": [
+          {
+            "kind": "TEST_GAP",
+            "text": "Add a unit test for the lease-token header."
+          },
+          {
+            "kind": "TEST_GAP",
+            "text": "Add a unit test for the lease-token header."
+          },
+          {
+            "kind": "TEST_GAP",
+            "text": "Add a unit test for the lease-token header."
+          },
+          {
+            "kind": "TEST_GAP",
+            "text": "Add a unit test for the lease-token header."
+          },
+          {
+            "kind": "TEST_GAP",
+            "text": "Add a unit test for the lease-token header."
+          },
+          {
+            "kind": "TEST_GAP",
+            "text": "Add a unit test for the lease-token header."
+          },
+          {
+            "kind": "TEST_GAP",
+            "text": "Add a unit test for the lease-token header."
+          },
+          {
+            "kind": "TEST_GAP",
+            "text": "Add a unit test for the lease-token header."
+          },
+          {
+            "kind": "TEST_GAP",
+            "text": "Add a unit test for the lease-token header."
+          },
+          {
+            "kind": "TEST_GAP",
+            "text": "Add a unit test for the lease-token header."
+          }
+        ],
+        "author": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "lesson: finding text at 1000 characters",
+      "kind": "lesson",
+      "valid": true,
+      "record": {
+        "kind": "lesson",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "resolutionCommitment": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "digestCommitment": "0xdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "findings": [
+          {
+            "kind": "DEFECT",
+            "text": "tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt",
+            "evidence": null
+          }
+        ],
+        "proposals": [
+          {
+            "kind": "TEST_GAP",
+            "text": "Add a unit test for the lease-token header."
+          }
+        ],
+        "author": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "lesson: finding with evidence",
+      "kind": "lesson",
+      "valid": true,
+      "record": {
+        "kind": "lesson",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "resolutionCommitment": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "digestCommitment": "0xdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "findings": [
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": {
+              "uri": "synthetic://ci/run/1/tests.log",
+              "sha256": "9999999999999999999999999999999999999999999999999999999999999999"
+            }
+          }
+        ],
+        "proposals": [
+          {
+            "kind": "TEST_GAP",
+            "text": "Add a unit test for the lease-token header."
+          }
+        ],
+        "author": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "lesson: finding kind ASSUMPTION_HELD",
+      "kind": "lesson",
+      "valid": true,
+      "record": {
+        "kind": "lesson",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "resolutionCommitment": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "digestCommitment": "0xdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "findings": [
+          {
+            "kind": "ASSUMPTION_HELD",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          }
+        ],
+        "proposals": [
+          {
+            "kind": "TEST_GAP",
+            "text": "Add a unit test for the lease-token header."
+          }
+        ],
+        "author": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "lesson: finding kind ASSUMPTION_FAILED",
+      "kind": "lesson",
+      "valid": true,
+      "record": {
+        "kind": "lesson",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "resolutionCommitment": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "digestCommitment": "0xdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "findings": [
+          {
+            "kind": "ASSUMPTION_FAILED",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          }
+        ],
+        "proposals": [
+          {
+            "kind": "TEST_GAP",
+            "text": "Add a unit test for the lease-token header."
+          }
+        ],
+        "author": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "lesson: finding kind ENVIRONMENT",
+      "kind": "lesson",
+      "valid": true,
+      "record": {
+        "kind": "lesson",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "resolutionCommitment": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "digestCommitment": "0xdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "findings": [
+          {
+            "kind": "ENVIRONMENT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          }
+        ],
+        "proposals": [
+          {
+            "kind": "TEST_GAP",
+            "text": "Add a unit test for the lease-token header."
+          }
+        ],
+        "author": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "lesson: finding kind EVIDENCE_PROCESS",
+      "kind": "lesson",
+      "valid": true,
+      "record": {
+        "kind": "lesson",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "resolutionCommitment": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "digestCommitment": "0xdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "findings": [
+          {
+            "kind": "EVIDENCE_PROCESS",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          }
+        ],
+        "proposals": [
+          {
+            "kind": "TEST_GAP",
+            "text": "Add a unit test for the lease-token header."
+          }
+        ],
+        "author": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "lesson: finding kind RESOLVER",
+      "kind": "lesson",
+      "valid": true,
+      "record": {
+        "kind": "lesson",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "resolutionCommitment": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "digestCommitment": "0xdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "findings": [
+          {
+            "kind": "RESOLVER",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          }
+        ],
+        "proposals": [
+          {
+            "kind": "TEST_GAP",
+            "text": "Add a unit test for the lease-token header."
+          }
+        ],
+        "author": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "lesson: finding kind FORECAST_REASONING",
+      "kind": "lesson",
+      "valid": true,
+      "record": {
+        "kind": "lesson",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "resolutionCommitment": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "digestCommitment": "0xdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "findings": [
+          {
+            "kind": "FORECAST_REASONING",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          }
+        ],
+        "proposals": [
+          {
+            "kind": "TEST_GAP",
+            "text": "Add a unit test for the lease-token header."
+          }
+        ],
+        "author": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "lesson: proposal kind KNOWN_ERROR_CASE",
+      "kind": "lesson",
+      "valid": true,
+      "record": {
+        "kind": "lesson",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "resolutionCommitment": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "digestCommitment": "0xdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "findings": [
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          }
+        ],
+        "proposals": [
+          {
+            "kind": "KNOWN_ERROR_CASE",
+            "text": "Add a unit test for the lease-token header."
+          }
+        ],
+        "author": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "lesson: proposal kind CHECK_RULE",
+      "kind": "lesson",
+      "valid": true,
+      "record": {
+        "kind": "lesson",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "resolutionCommitment": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "digestCommitment": "0xdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "findings": [
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          }
+        ],
+        "proposals": [
+          {
+            "kind": "CHECK_RULE",
+            "text": "Add a unit test for the lease-token header."
+          }
+        ],
+        "author": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "lesson: proposal kind CAPABILITY",
+      "kind": "lesson",
+      "valid": true,
+      "record": {
+        "kind": "lesson",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "resolutionCommitment": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "digestCommitment": "0xdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "findings": [
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          }
+        ],
+        "proposals": [
+          {
+            "kind": "CAPABILITY",
+            "text": "Add a unit test for the lease-token header."
+          }
+        ],
+        "author": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "lesson: proposal kind BASELINE",
+      "kind": "lesson",
+      "valid": true,
+      "record": {
+        "kind": "lesson",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "resolutionCommitment": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "digestCommitment": "0xdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "findings": [
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          }
+        ],
+        "proposals": [
+          {
+            "kind": "BASELINE",
+            "text": "Add a unit test for the lease-token header."
+          }
+        ],
+        "author": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "lesson: human author",
+      "kind": "lesson",
+      "valid": true,
+      "record": {
+        "kind": "lesson",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "resolutionCommitment": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "digestCommitment": "0xdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "findings": [
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          }
+        ],
+        "proposals": [
+          {
+            "kind": "TEST_GAP",
+            "text": "Add a unit test for the lease-token header."
+          }
+        ],
+        "author": {
+          "type": "HUMAN",
+          "id": "github:owner",
+          "operator": null
+        }
+      }
+    },
+    {
+      "name": "lesson: version 2 with supersedes null",
+      "kind": "lesson",
+      "valid": false,
+      "code": "INVALID_SUPERSEDES",
+      "record": {
+        "kind": "lesson",
+        "forecastId": "conf-forecast",
+        "version": 2,
+        "supersedes": null,
+        "resolutionCommitment": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "digestCommitment": "0xdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "findings": [
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          }
+        ],
+        "proposals": [
+          {
+            "kind": "TEST_GAP",
+            "text": "Add a unit test for the lease-token header."
+          }
+        ],
+        "author": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "lesson: version 1 with a hash",
+      "kind": "lesson",
+      "valid": false,
+      "code": "INVALID_SUPERSEDES",
+      "record": {
+        "kind": "lesson",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": "0x1111111111111111111111111111111111111111111111111111111111111111",
+        "resolutionCommitment": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "digestCommitment": "0xdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "findings": [
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          }
+        ],
+        "proposals": [
+          {
+            "kind": "TEST_GAP",
+            "text": "Add a unit test for the lease-token header."
+          }
+        ],
+        "author": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "lesson: version 0",
+      "kind": "lesson",
+      "valid": false,
+      "code": "INVALID_VERSION",
+      "record": {
+        "kind": "lesson",
+        "forecastId": "conf-forecast",
+        "version": 0,
+        "supersedes": null,
+        "resolutionCommitment": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "digestCommitment": "0xdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "findings": [
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          }
+        ],
+        "proposals": [
+          {
+            "kind": "TEST_GAP",
+            "text": "Add a unit test for the lease-token header."
+          }
+        ],
+        "author": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "lesson: malformed digestCommitment",
+      "kind": "lesson",
+      "valid": false,
+      "code": "INVALID_LESSON",
+      "record": {
+        "kind": "lesson",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "resolutionCommitment": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "digestCommitment": "0xabc",
+        "findings": [
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          }
+        ],
+        "proposals": [
+          {
+            "kind": "TEST_GAP",
+            "text": "Add a unit test for the lease-token header."
+          }
+        ],
+        "author": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "lesson: malformed resolutionCommitment",
+      "kind": "lesson",
+      "valid": false,
+      "code": "INVALID_LESSON",
+      "record": {
+        "kind": "lesson",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "resolutionCommitment": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "digestCommitment": "0xdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "findings": [
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          }
+        ],
+        "proposals": [
+          {
+            "kind": "TEST_GAP",
+            "text": "Add a unit test for the lease-token header."
+          }
+        ],
+        "author": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "lesson: no findings",
+      "kind": "lesson",
+      "valid": false,
+      "code": "INVALID_FINDING",
+      "record": {
+        "kind": "lesson",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "resolutionCommitment": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "digestCommitment": "0xdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "findings": [],
+        "proposals": [
+          {
+            "kind": "TEST_GAP",
+            "text": "Add a unit test for the lease-token header."
+          }
+        ],
+        "author": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "lesson: 21 findings",
+      "kind": "lesson",
+      "valid": false,
+      "code": "INVALID_FINDING",
+      "record": {
+        "kind": "lesson",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "resolutionCommitment": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "digestCommitment": "0xdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "findings": [
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          },
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          },
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          },
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          },
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          },
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          },
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          },
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          },
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          },
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          },
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          },
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          },
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          },
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          },
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          },
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          },
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          },
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          },
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          },
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          },
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          }
+        ],
+        "proposals": [
+          {
+            "kind": "TEST_GAP",
+            "text": "Add a unit test for the lease-token header."
+          }
+        ],
+        "author": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "lesson: unknown finding kind",
+      "kind": "lesson",
+      "valid": false,
+      "code": "INVALID_FINDING",
+      "record": {
+        "kind": "lesson",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "resolutionCommitment": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "digestCommitment": "0xdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "findings": [
+          {
+            "kind": "OPINION",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          }
+        ],
+        "proposals": [
+          {
+            "kind": "TEST_GAP",
+            "text": "Add a unit test for the lease-token header."
+          }
+        ],
+        "author": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "lesson: finding text at 1001 characters",
+      "kind": "lesson",
+      "valid": false,
+      "code": "INVALID_FINDING",
+      "record": {
+        "kind": "lesson",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "resolutionCommitment": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "digestCommitment": "0xdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "findings": [
+          {
+            "kind": "DEFECT",
+            "text": "ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt",
+            "evidence": null
+          }
+        ],
+        "proposals": [
+          {
+            "kind": "TEST_GAP",
+            "text": "Add a unit test for the lease-token header."
+          }
+        ],
+        "author": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "lesson: empty finding text",
+      "kind": "lesson",
+      "valid": false,
+      "code": "INVALID_FINDING",
+      "record": {
+        "kind": "lesson",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "resolutionCommitment": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "digestCommitment": "0xdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "findings": [
+          {
+            "kind": "DEFECT",
+            "text": "",
+            "evidence": null
+          }
+        ],
+        "proposals": [
+          {
+            "kind": "TEST_GAP",
+            "text": "Add a unit test for the lease-token header."
+          }
+        ],
+        "author": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "lesson: finding without evidence key",
+      "kind": "lesson",
+      "valid": false,
+      "code": "INVALID_FINDING",
+      "record": {
+        "kind": "lesson",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "resolutionCommitment": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "digestCommitment": "0xdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "findings": [
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header."
+          }
+        ],
+        "proposals": [
+          {
+            "kind": "TEST_GAP",
+            "text": "Add a unit test for the lease-token header."
+          }
+        ],
+        "author": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "lesson: finding evidence with a 0x hash",
+      "kind": "lesson",
+      "valid": false,
+      "code": "INVALID_FINDING",
+      "record": {
+        "kind": "lesson",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "resolutionCommitment": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "digestCommitment": "0xdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "findings": [
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": {
+              "uri": "u",
+              "sha256": "0x9999999999999999999999999999999999999999999999999999999999999999"
+            }
+          }
+        ],
+        "proposals": [
+          {
+            "kind": "TEST_GAP",
+            "text": "Add a unit test for the lease-token header."
+          }
+        ],
+        "author": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "lesson: 11 proposals",
+      "kind": "lesson",
+      "valid": false,
+      "code": "INVALID_PROPOSAL",
+      "record": {
+        "kind": "lesson",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "resolutionCommitment": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "digestCommitment": "0xdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "findings": [
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          }
+        ],
+        "proposals": [
+          {
+            "kind": "TEST_GAP",
+            "text": "Add a unit test for the lease-token header."
+          },
+          {
+            "kind": "TEST_GAP",
+            "text": "Add a unit test for the lease-token header."
+          },
+          {
+            "kind": "TEST_GAP",
+            "text": "Add a unit test for the lease-token header."
+          },
+          {
+            "kind": "TEST_GAP",
+            "text": "Add a unit test for the lease-token header."
+          },
+          {
+            "kind": "TEST_GAP",
+            "text": "Add a unit test for the lease-token header."
+          },
+          {
+            "kind": "TEST_GAP",
+            "text": "Add a unit test for the lease-token header."
+          },
+          {
+            "kind": "TEST_GAP",
+            "text": "Add a unit test for the lease-token header."
+          },
+          {
+            "kind": "TEST_GAP",
+            "text": "Add a unit test for the lease-token header."
+          },
+          {
+            "kind": "TEST_GAP",
+            "text": "Add a unit test for the lease-token header."
+          },
+          {
+            "kind": "TEST_GAP",
+            "text": "Add a unit test for the lease-token header."
+          },
+          {
+            "kind": "TEST_GAP",
+            "text": "Add a unit test for the lease-token header."
+          }
+        ],
+        "author": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "lesson: unknown proposal kind",
+      "kind": "lesson",
+      "valid": false,
+      "code": "INVALID_PROPOSAL",
+      "record": {
+        "kind": "lesson",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "resolutionCommitment": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "digestCommitment": "0xdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "findings": [
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          }
+        ],
+        "proposals": [
+          {
+            "kind": "MERGE_IT",
+            "text": "Add a unit test for the lease-token header."
+          }
+        ],
+        "author": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "lesson: proposals as an object",
+      "kind": "lesson",
+      "valid": false,
+      "code": "INVALID_PROPOSAL",
+      "record": {
+        "kind": "lesson",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "resolutionCommitment": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "digestCommitment": "0xdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "findings": [
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          }
+        ],
+        "proposals": {
+          "kind": "TEST_GAP",
+          "text": "Add a unit test for the lease-token header."
+        },
+        "author": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "lesson: proposal with an extra key",
+      "kind": "lesson",
+      "valid": false,
+      "code": "INVALID_PROPOSAL",
+      "record": {
+        "kind": "lesson",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "resolutionCommitment": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "digestCommitment": "0xdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "findings": [
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          }
+        ],
+        "proposals": [
+          {
+            "kind": "TEST_GAP",
+            "text": "Add a unit test for the lease-token header.",
+            "apply": true
+          }
+        ],
+        "author": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "lesson: author without operator",
+      "kind": "lesson",
+      "valid": false,
+      "code": "INVALID_ACTOR",
+      "record": {
+        "kind": "lesson",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "resolutionCommitment": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "digestCommitment": "0xdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "findings": [
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          }
+        ],
+        "proposals": [
+          {
+            "kind": "TEST_GAP",
+            "text": "Add a unit test for the lease-token header."
+          }
+        ],
+        "author": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea"
+        }
+      }
+    },
+    {
+      "name": "lesson: forecastId too short",
+      "kind": "lesson",
+      "valid": false,
+      "code": "INVALID_ID",
+      "record": {
+        "kind": "lesson",
+        "forecastId": "ab",
+        "version": 1,
+        "supersedes": null,
+        "resolutionCommitment": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "digestCommitment": "0xdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "findings": [
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          }
+        ],
+        "proposals": [
+          {
+            "kind": "TEST_GAP",
+            "text": "Add a unit test for the lease-token header."
+          }
+        ],
+        "author": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        }
+      }
+    },
+    {
+      "name": "lesson: unknown field",
+      "kind": "lesson",
+      "valid": false,
+      "code": "UNKNOWN_FIELD",
+      "record": {
+        "kind": "lesson",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "resolutionCommitment": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "digestCommitment": "0xdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "findings": [
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          }
+        ],
+        "proposals": [
+          {
+            "kind": "TEST_GAP",
+            "text": "Add a unit test for the lease-token header."
+          }
+        ],
+        "author": {
+          "type": "ENGINEERING_AGENT",
+          "id": "gflo-ea",
+          "operator": "github:owner"
+        },
+        "note": "x"
+      }
+    },
+    {
+      "name": "lesson: missing author",
+      "kind": "lesson",
+      "valid": false,
+      "code": "MISSING_FIELD",
+      "record": {
+        "kind": "lesson",
+        "forecastId": "conf-forecast",
+        "version": 1,
+        "supersedes": null,
+        "resolutionCommitment": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "digestCommitment": "0xdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "findings": [
+          {
+            "kind": "DEFECT",
+            "text": "The worker sends the lease token in the wrong header.",
+            "evidence": null
+          }
+        ],
+        "proposals": [
+          {
+            "kind": "TEST_GAP",
+            "text": "Add a unit test for the lease-token header."
+          }
+        ]
+      }
+    }
+  ]
+}

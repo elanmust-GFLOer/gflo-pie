@@ -7,8 +7,9 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { execFileSync } = require("node:child_process");
-const { scoreLedger, DEFAULT_LEDGER, DEFAULT_POLICY } = require("../src/score-ledger.cjs");
-const v2 = require("../src/scorer-v2.cjs");
+const { scoreLedger, DEFAULT_LEDGER, DEFAULT_POLICY, DEFAULT_CLASSES } = require("../src/score-ledger.cjs");
+const v3 = require("../src/scorer-v3.cjs");
+const CLASSES = fs.readFileSync(path.join(__dirname, "..", "policy", "reference-classes-v0.1.json"), "utf8");
 
 const IDENTITY = ["-c", "user.name=synthetic", "-c", "user.email=synthetic@example.invalid", "-c", "commit.gpgsign=false", "-c", "init.defaultBranch=main"];
 const POLICY = { policy: "ea-forecast-policy/v0.1", mainProtected: false, note: "synthetic test policy" };
@@ -25,6 +26,7 @@ function repo() {
   };
   git(["init", "-q"]);
   write(DEFAULT_POLICY, JSON.stringify(POLICY));
+  write(DEFAULT_CLASSES, CLASSES);
   write(`${DEFAULT_LEDGER}/README.md`, "synthetic ledger\n");
   git(["add", "-A"]);
   git(["commit", "-q", "-m", "init"]);
@@ -50,13 +52,14 @@ function forecast(id, p, over = {}) {
     kind: "forecast", forecastId: id, version: 1, supersedes: null,
     event: "all 56 synthetic cases pass", scope: { repository: "elanmust-GFLOer/gflo-pie", commit: "8d2a9cb68789ecbae2dbed78668d204869ff97e5" },
     deadlineUtc: "2027-06-30T12:00:00Z", p, baselineP: 0.5, sources: ["synthetic"], model: { product: "synthetic", promptVersion: "t" },
-    counterArguments: ["synthetic"], resolutionRule: { kind: "MECHANICAL", text: "56 passing, 0 failing", check: { type: "MOCHA_SUMMARY", expectedPass: 56 } },
-    dependencyGroup: "g", forecaster: { type: "ENGINEERING_AGENT", id: "gflo-ea", operator: "github:owner" }, ...over,
+    counterArguments: ["synthetic"], resolutionRule: { kind: "MECHANICAL", text: "56 passing, 0 failing", check: { type: "MOCHA_SUMMARY", expectedPass: 56, onCrash: "FAIL" } },
+    dependencyGroup: "g", forecaster: { type: "ENGINEERING_AGENT", id: "gflo-ea", operator: "github:owner" },
+    referenceClass: "first-run/never-executed/regression-suite", ...over,
   };
 }
 function resolution(head, over = {}) {
   return {
-    kind: "resolution", forecastId: head.forecastId, forecastCommitment: v2.commitmentHashV2(head), outcome: "PASS",
+    kind: "resolution", forecastId: head.forecastId, forecastCommitment: v3.commitmentHashV3(head), outcome: "PASS", unresolvedReason: null,
     outcomeKnownAt: "2027-06-15T09:00:00Z", evidence: { uri: "synthetic://run/1/tests.log", sha256: sha(LOG) },
     resolver: { type: "CI_SYSTEM", id: "github-actions", operator: null }, resolvedAt: "2027-06-15T10:00:00Z", ...over,
   };
@@ -126,6 +129,126 @@ test("deleting a recorded forecast, resolution or evidence stops the scoring", (
   try {
     r.merge("notes", [[`${DEFAULT_LEDGER}/README.md`, "edited notes\n"]], "2027-06-01T10:00:00Z");
     assert.equal(scoreLedger({ repoDir: r.dir }).issues.length, 0, "top-level notes such as README.md may change");
+  } finally {
+    r.cleanup();
+  }
+});
+
+test("a run that stops before its summary is a FAIL, and its error becomes knowledge", () => {
+  const r = repo();
+  try {
+    const CRASH = "Compiling 5 files\nError HH600: Compilation failed\n    at compile (hardhat/builtin-tasks.js:1:1)\nEA_RUN_EXIT_CODE=1\n";
+    const f = forecast("led-12", 0.3);
+    r.merge("forecast", [[at("led-12", "v1.json"), json(f)]], "2027-06-01T10:00:00Z");
+    r.merge("resolution", [[at("led-12", "resolution.json"), json(resolution(f, { outcome: "FAIL", evidence: { uri: "synthetic://run/2/tests.log", sha256: sha(CRASH) } }))],
+      [at("led-12", `evidence/${sha(CRASH)}.log`), CRASH]], "2027-06-20T00:00:00Z");
+    const out = scoreLedger({ repoDir: r.dir });
+    assert.equal(out.report.nScored, 1, "the crash counts as FAIL, not as unknowable");
+    assert.ok(Math.abs(out.report.brier - 0.09) < 1e-12);
+    const d = out.report.digests[0];
+    assert.equal(d.category, "CRASH_BEFORE_SUMMARY");
+    assert.equal(d.evidence.exitCode, 1);
+    assert.equal(d.evidence.firstErrorLine, "Error HH600: Compilation failed");
+    assert.equal(d.errorDirection, "TOO_HIGH");
+    assert.deepEqual(out.report.knowledgeDebt, ["led-12"], "a resolved forecast without a lesson is listed");
+  } finally {
+    r.cleanup();
+  }
+});
+
+test("a merged lesson must match the facts, and it clears the knowledge debt", () => {
+  const FAIL_LOG = "  55 passing (3s)\n  1 failing\n\n  1) BridgeWorker\n       reports results with the lease token:\n     AssertionError: expected 409 to equal 200\n";
+  const setup = () => {
+    const r = repo();
+    const f = forecast("led-13", 0.7);
+    r.merge("forecast", [[at("led-13", "v1.json"), json(f)]], "2027-06-01T10:00:00Z");
+    r.merge("resolution", [[at("led-13", "resolution.json"), json(resolution(f, { outcome: "FAIL", evidence: { uri: "synthetic://run/3/tests.log", sha256: sha(FAIL_LOG) } }))],
+      [at("led-13", `evidence/${sha(FAIL_LOG)}.log`), FAIL_LOG]], "2027-06-20T00:00:00Z");
+    const facts = scoreLedger({ repoDir: r.dir }).report.digests[0];
+    const lesson = (over = {}) => ({
+      kind: "lesson", forecastId: "led-13", version: 1, supersedes: null,
+      resolutionCommitment: facts.resolutionCommitment, digestCommitment: facts.digestCommitment,
+      findings: [{ kind: "DEFECT", text: "The worker sends the lease token in the wrong header; the mock API answers 409.", evidence: null }],
+      proposals: [{ kind: "TEST_GAP", text: "Add a unit test for the lease-token header before the next run." }],
+      author: { type: "ENGINEERING_AGENT", id: "gflo-ea", operator: "github:owner" }, ...over,
+    });
+    return { r, facts, lesson };
+  };
+  {
+    const { r, facts, lesson } = setup();
+    try {
+      assert.equal(facts.category, "DEFECT_SIGNAL");
+      assert.deepEqual(facts.evidence.failingCases, [{ title: "BridgeWorker › reports results with the lease token", firstErrorLine: "AssertionError: expected 409 to equal 200" }]);
+      r.merge("lesson", [[at("led-13", "lesson-v1.json"), json(lesson())]], "2027-06-21T00:00:00Z");
+      const out = scoreLedger({ repoDir: r.dir });
+      assert.deepEqual(out.report.knowledgeDebt, []);
+      assert.deepEqual(out.report.lessons, [{ forecastId: "led-13", versions: 1, category: "DEFECT_SIGNAL", findings: ["DEFECT"], proposals: 1 }]);
+      assert.deepEqual(out.report.proposals.map((p) => p.kind), ["TEST_GAP"]);
+      assert.equal(out.report.referenceClasses.find((c) => c.referenceClass === "first-run/never-executed/regression-suite").nLessons, 1);
+      r.git(["checkout", "-q", "-b", "remove"], "2027-06-23T00:00:00Z");
+      fs.rmSync(path.join(r.dir, at("led-13", "lesson-v1.json")));
+      r.git(["add", "-A"], "2027-06-23T00:00:00Z");
+      r.git(["commit", "-q", "-m", "remove lesson"], "2027-06-23T00:00:00Z");
+      r.git(["checkout", "-q", "main"], "2027-06-23T00:00:00Z");
+      r.git(["merge", "-q", "--no-ff", "-m", "merge remove", "remove"], "2027-06-23T00:00:00Z");
+      assert.throws(() => scoreLedger({ repoDir: r.dir }), (e) => e.code === "LEDGER_TAMPERED", "a lesson cannot be deleted either");
+    } finally {
+      r.cleanup();
+    }
+  }
+  {
+    const { r, lesson } = setup();
+    try {
+      r.merge("lesson", [[at("led-13", "lesson-v1.json"), json(lesson({ digestCommitment: "0x" + "a".repeat(64) }))]], "2027-06-21T00:00:00Z");
+      assert.throws(() => scoreLedger({ repoDir: r.dir }), (e) => e.code === "LESSON_INCONSISTENT", "a lesson cannot claim other facts");
+    } finally {
+      r.cleanup();
+    }
+  }
+  {
+    const { r, lesson } = setup();
+    try {
+      r.direct([[at("led-13", "lesson-v1.json"), json(lesson())]], "2027-06-21T00:00:00Z");
+      const out = scoreLedger({ repoDir: r.dir });
+      assert.deepEqual(out.issues.map((i) => i.code), ["LESSON_NOT_MERGED"]);
+      assert.deepEqual(out.report.knowledgeDebt, ["led-13"], "an unapproved lesson does not count");
+    } finally {
+      r.cleanup();
+    }
+  }
+});
+
+test("a lesson added before its resolution stops the scoring", () => {
+  const r = repo();
+  try {
+    const LOG2 = "  56 passing (3s)\n";
+    const f = forecast("led-14", 0.6);
+    const res = resolution(f, { evidence: { uri: "synthetic://run/4/tests.log", sha256: sha(LOG2) } });
+    r.merge("forecast", [[at("led-14", "v1.json"), json(f)]], "2027-06-01T10:00:00Z");
+    r.merge("early-lesson", [[at("led-14", "lesson-v1.json"), json({
+      kind: "lesson", forecastId: "led-14", version: 1, supersedes: null,
+      resolutionCommitment: v3.commitmentHashV3(res), digestCommitment: "0x" + "b".repeat(64),
+      findings: [{ kind: "ASSUMPTION_HELD", text: "Written before the outcome.", evidence: null }], proposals: [],
+      author: { type: "ENGINEERING_AGENT", id: "gflo-ea", operator: "github:owner" },
+    })]], "2027-06-10T00:00:00Z");
+    r.merge("resolution", [[at("led-14", "resolution.json"), json(res)], [at("led-14", `evidence/${sha(LOG2)}.log`), LOG2]], "2027-06-20T00:00:00Z");
+    assert.throws(() => scoreLedger({ repoDir: r.dir }), (e) => e.code === "LESSON_BEFORE_RESOLUTION");
+  } finally {
+    r.cleanup();
+  }
+});
+
+test("an UNRESOLVED outcome keeps its reason as knowledge", () => {
+  const r = repo();
+  try {
+    const f = forecast("led-15", 0.4);
+    r.merge("forecast", [[at("led-15", "v1.json"), json(f)]], "2027-06-01T10:00:00Z");
+    r.merge("resolution", [[at("led-15", "resolution.json"), json(resolution(f, { outcome: "UNRESOLVED", unresolvedReason: "RUNNER_NOT_QUALIFIED" }))]], "2027-06-20T00:00:00Z");
+    const out = scoreLedger({ repoDir: r.dir });
+    assert.equal(out.report.nUnresolved, 1);
+    assert.equal(out.report.digests[0].category, "RUN_NOT_POSSIBLE");
+    assert.equal(out.report.digests[0].unresolvedReason, "RUNNER_NOT_QUALIFIED");
+    assert.equal(out.report.digests[0].evidence, null, "no log was pinned in the ledger");
   } finally {
     r.cleanup();
   }

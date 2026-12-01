@@ -17,7 +17,8 @@
 // locally and pushed while main accepts direct pushes or force-pushes. So the scorer grades
 // it REPORTED_ONLY until the pinned policy says main is protected (mainProtected).
 const { execFileSync } = require("node:child_process");
-const { commitmentHashV2 } = require("./scorer-v2.cjs");
+// The ledger holds v0.3 records (src/scorer-v3.cjs); a caller can pass another commitment function.
+const { commitmentHashV3 } = require("./scorer-v3.cjs");
 
 const MAIN_REFS = Object.freeze(["main", "origin/main", "refs/heads/main", "refs/remotes/origin/main"]);
 
@@ -29,7 +30,7 @@ function fail(code, detail) {
 
 const git = (repoDir, args) => execFileSync("git", args, { cwd: repoDir, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
 
-function gitMergeWitness({ repoDir, file, ref = "main" }) {
+function gitMergeWitness({ repoDir, file, ref = "main", commitmentHash = commitmentHashV3 }) {
   if (typeof file !== "string" || file.length === 0 || file.startsWith("/") || file.split("/").includes("..")) {
     fail("INVALID_PATH", "file must be a relative path inside the repository");
   }
@@ -43,7 +44,7 @@ function gitMergeWitness({ repoDir, file, ref = "main" }) {
   const record = JSON.parse(git(repoDir, ["show", `${sha}:${file}`]));
   return {
     kind: "witness",
-    commitment: commitmentHashV2(record),
+    commitment: commitmentHash(record),
     type: "GIT_MERGE",
     ref: sha,
     witnessedAt: new Date(committedAt).toISOString().replace(".000Z", "Z"),

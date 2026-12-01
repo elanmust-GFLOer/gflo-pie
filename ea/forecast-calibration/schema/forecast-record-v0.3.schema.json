@@ -1,0 +1,629 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gflo:schema:ea-forecast-record:v0.3",
+  "title": "GFLO EngineeringAgent forecast, witness, resolution and lesson records v0.3 (EA-FL-001-C)",
+  "description": "v0.3 adds what makes outcomes usable as knowledge: a forecast names its reference class before the outcome is known; a MECHANICAL check states what a run that stops before its summary means (onCrash); an UNRESOLVED resolution says why (unresolvedReason); and a lesson record interprets one resolved forecast, naming the commitments of its resolution and of the machine-computed outcome digest. Rules across records (version chains, witness timing, lesson facts and order) are enforced by src/scorer-v3.cjs and src/score-ledger.cjs, not by this schema. v0.1 and v0.2 records keep their own schemas.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/forecast"
+    },
+    {
+      "$ref": "#/$defs/witness"
+    },
+    {
+      "$ref": "#/$defs/resolution"
+    },
+    {
+      "$ref": "#/$defs/lesson"
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{2,120}$"
+    },
+    "hash": {
+      "type": "string",
+      "pattern": "^0x[0-9a-f]{64}$"
+    },
+    "dateTime": {
+      "description": "UTC with a literal Z only, hours 00–23, seconds 00–59 (no leap second), and a real calendar date (date-time format). Same rule as v0.1.",
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d{1,9})?Z$"
+    },
+    "actor": {
+      "description": "Who forecast or resolved. type is the Engineering Activity Receipt actor type. operator is the party that runs an agent, or null. The scorer flags obvious conflicts (same party, the forecaster's operator, a sibling agent); it cannot prove real independence.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "id",
+        "operator"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "HUMAN",
+            "CODING_AGENT",
+            "ENGINEERING_AGENT",
+            "CI_SYSTEM",
+            "INDEPENDENT_VERIFIER"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "operator": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "resolutionRule": {
+      "description": "MECHANICAL: the outcome is recomputed from the evidence by check, so the resolver need not be trusted. JUDGMENT: check is null, and the outcome is reported apart from the headline score. In v0.3 a MECHANICAL check also names onCrash.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "text",
+        "check"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "MECHANICAL",
+            "JUDGMENT"
+          ]
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "check": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type",
+                "expectedPass",
+                "onCrash"
+              ],
+              "properties": {
+                "type": {
+                  "enum": [
+                    "TAP_SUMMARY",
+                    "MOCHA_SUMMARY"
+                  ]
+                },
+                "expectedPass": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "onCrash": {
+                  "description": "FAIL: a log without a summary but with exactly one EA_RUN_EXIT_CODE=<n>, n not 0, is FAIL. UNVERIFIABLE: such a log stays unknowable.",
+                  "enum": [
+                    "FAIL",
+                    "UNVERIFIABLE"
+                  ]
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "MECHANICAL"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "check": {
+                "type": "object"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "check": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "forecast": {
+      "type": "object",
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "description": "Version 1 supersedes nothing (null); every later version names the commitmentHash it replaces.",
+          "if": {
+            "properties": {
+              "version": {
+                "const": 1
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "supersedes": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "supersedes": {
+                "type": "string",
+                "pattern": "^0x[0-9a-f]{64}$"
+              }
+            }
+          }
+        }
+      ],
+      "required": [
+        "kind",
+        "forecastId",
+        "version",
+        "supersedes",
+        "event",
+        "scope",
+        "deadlineUtc",
+        "p",
+        "baselineP",
+        "sources",
+        "model",
+        "counterArguments",
+        "resolutionRule",
+        "dependencyGroup",
+        "forecaster",
+        "referenceClass"
+      ],
+      "properties": {
+        "kind": {
+          "const": "forecast"
+        },
+        "forecastId": {
+          "$ref": "#/$defs/id"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "supersedes": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "event": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "repository",
+            "commit"
+          ],
+          "properties": {
+            "repository": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+            },
+            "commit": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$"
+            }
+          }
+        },
+        "deadlineUtc": {
+          "$ref": "#/$defs/dateTime"
+        },
+        "p": {
+          "oneOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "baselineP": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "model": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "product",
+            "promptVersion"
+          ],
+          "properties": {
+            "product": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "promptVersion": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            }
+          }
+        },
+        "counterArguments": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "resolutionRule": {
+          "$ref": "#/$defs/resolutionRule"
+        },
+        "dependencyGroup": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "forecaster": {
+          "$ref": "#/$defs/actor"
+        },
+        "referenceClass": {
+          "$ref": "#/$defs/referenceClass"
+        }
+      }
+    },
+    "witness": {
+      "description": "An outside party saw this commitment at this time. GIT_MERGE: the first-parent commit on main that added the record (src/git-witness.cjs).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "commitment",
+        "type",
+        "ref",
+        "witnessedAt"
+      ],
+      "properties": {
+        "kind": {
+          "const": "witness"
+        },
+        "commitment": {
+          "$ref": "#/$defs/hash"
+        },
+        "type": {
+          "enum": [
+            "GIT_MERGE",
+            "REKOR",
+            "RFC3161"
+          ]
+        },
+        "ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "witnessedAt": {
+          "$ref": "#/$defs/dateTime"
+        }
+      }
+    },
+    "resolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "forecastId",
+        "forecastCommitment",
+        "outcome",
+        "outcomeKnownAt",
+        "evidence",
+        "resolver",
+        "resolvedAt",
+        "unresolvedReason"
+      ],
+      "properties": {
+        "kind": {
+          "const": "resolution"
+        },
+        "forecastId": {
+          "$ref": "#/$defs/id"
+        },
+        "forecastCommitment": {
+          "description": "The commitment of the chain head this resolution resolved. A version added later is a protocol violation.",
+          "$ref": "#/$defs/hash"
+        },
+        "outcome": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "UNRESOLVED"
+          ]
+        },
+        "outcomeKnownAt": {
+          "description": "When the outcome became knowable, for example when the qualifying run started. Only versions witnessed before this time are scored.",
+          "$ref": "#/$defs/dateTime"
+        },
+        "evidence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "uri",
+            "sha256"
+          ],
+          "properties": {
+            "uri": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "resolver": {
+          "$ref": "#/$defs/actor"
+        },
+        "resolvedAt": {
+          "$ref": "#/$defs/dateTime"
+        },
+        "unresolvedReason": {
+          "description": "Why the outcome is UNRESOLVED; null for PASS and FAIL.",
+          "oneOf": [
+            {
+              "enum": [
+                "RUN_NOT_STARTED",
+                "RUNNER_NOT_QUALIFIED",
+                "DEADLINE_PASSED",
+                "OTHER"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "outcome": {
+                "const": "UNRESOLVED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "unresolvedReason": {
+                "type": "string"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "unresolvedReason": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "referenceClass": {
+      "description": "An id from policy/reference-classes-v0.1.json. Membership in the pinned list is checked by the scorer.",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9./-]{2,120}$"
+    },
+    "evidenceRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "uri",
+        "sha256"
+      ],
+      "properties": {
+        "uri": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "lesson": {
+      "description": "What one resolved forecast taught. The facts are referenced, not restated: digestCommitment is the commitment of the machine-computed outcome digest (src/outcome-digest.cjs). Findings and proposals are the EA's interpretation; the owner's merge approves them, and a proposal changes nothing by itself.",
+      "type": "object",
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "description": "Lesson version 1 supersedes nothing (null); every later version names the commitment of the lesson it replaces.",
+          "if": {
+            "properties": {
+              "version": {
+                "const": 1
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "supersedes": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "supersedes": {
+                "type": "string",
+                "pattern": "^0x[0-9a-f]{64}$"
+              }
+            }
+          }
+        }
+      ],
+      "required": [
+        "kind",
+        "forecastId",
+        "version",
+        "supersedes",
+        "resolutionCommitment",
+        "digestCommitment",
+        "findings",
+        "proposals",
+        "author"
+      ],
+      "properties": {
+        "kind": {
+          "const": "lesson"
+        },
+        "forecastId": {
+          "$ref": "#/$defs/id"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "supersedes": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "resolutionCommitment": {
+          "$ref": "#/$defs/hash"
+        },
+        "digestCommitment": {
+          "$ref": "#/$defs/hash"
+        },
+        "findings": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "text",
+              "evidence"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "ASSUMPTION_HELD",
+                  "ASSUMPTION_FAILED",
+                  "DEFECT",
+                  "ENVIRONMENT",
+                  "EVIDENCE_PROCESS",
+                  "RESOLVER",
+                  "FORECAST_REASONING"
+                ]
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "evidence": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/evidenceRef"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "proposals": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "text"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "KNOWN_ERROR_CASE",
+                  "CHECK_RULE",
+                  "CAPABILITY",
+                  "TEST_GAP",
+                  "BASELINE"
+                ]
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              }
+            }
+          }
+        },
+        "author": {
+          "$ref": "#/$defs/actor"
+        }
+      }
+    }
+  }
+}

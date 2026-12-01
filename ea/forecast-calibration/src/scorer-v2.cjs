@@ -183,7 +183,8 @@ const TAP_LINE = /^(?:\S+Z\s+)?[#ℹ] (tests|pass|fail) (\d+)\s*$/;
 const MOCHA_PASSING = /^(?:\S+Z\s+)?\s*(\d+) passing\b/;
 const MOCHA_FAILING = /^(?:\S+Z\s+)?\s*(\d+) failing\b/;
 
-function deriveOutcome(check, text) {
+// The counters of the one summary in a log, or null when there is none or more than one.
+function summaryCounts(check, text) {
   const lines = text.split(/\r?\n/);
   if (check.type === "TAP_SUMMARY") {
     const seen = { tests: [], pass: [], fail: [] };
@@ -192,14 +193,21 @@ function deriveOutcome(check, text) {
       if (m) seen[m[1]].push(Number(m[2]));
     }
     if (seen.tests.length !== 1 || seen.pass.length !== 1 || seen.fail.length !== 1) return null;
-    const ok = seen.tests[0] === check.expectedPass && seen.pass[0] === check.expectedPass && seen.fail[0] === 0;
-    return ok ? "PASS" : "FAIL";
+    return { tests: seen.tests[0], pass: seen.pass[0], fail: seen.fail[0] };
   }
   const passing = lines.map((l) => MOCHA_PASSING.exec(l)).filter(Boolean);
   const failing = lines.map((l) => MOCHA_FAILING.exec(l)).filter(Boolean);
   if (passing.length !== 1 || failing.length > 1) return null;
-  const nFailing = failing.length ? Number(failing[0][1]) : 0;
-  return Number(passing[0][1]) === check.expectedPass && nFailing === 0 ? "PASS" : "FAIL";
+  return { passing: Number(passing[0][1]), failing: failing.length ? Number(failing[0][1]) : 0 };
+}
+
+function deriveOutcome(check, text) {
+  const c = summaryCounts(check, text);
+  if (c === null) return null;
+  if (check.type === "TAP_SUMMARY") {
+    return c.tests === check.expectedPass && c.pass === check.expectedPass && c.fail === 0 ? "PASS" : "FAIL";
+  }
+  return c.passing === check.expectedPass && c.failing === 0 ? "PASS" : "FAIL";
 }
 
 function lookupEvidence(evidence, sha256) {
@@ -209,12 +217,12 @@ function lookupEvidence(evidence, sha256) {
 }
 
 // MECHANICAL resolutions are recomputed, not trusted.
-function verifyMechanical(resolution, check, evidence) {
+function verifyMechanical(resolution, check, evidence, derive = deriveOutcome) {
   const content = lookupEvidence(evidence, resolution.evidence.sha256);
   if (content === undefined) return "UNVERIFIABLE";
   const bytes = Buffer.isBuffer(content) ? content : Buffer.from(String(content), "utf8");
   if (crypto.createHash("sha256").update(bytes).digest("hex") !== resolution.evidence.sha256) return "MISMATCH";
-  const derived = deriveOutcome(check, bytes.toString("utf8"));
+  const derived = derive(check, bytes.toString("utf8"));
   if (derived === null) return "UNVERIFIABLE";
   return derived === resolution.outcome ? "VERIFIED" : "MISMATCH";
 }
@@ -232,10 +240,11 @@ function isConflict(forecaster, resolver) {
 const mean = (values) => values.reduce((sum, v) => sum + v, 0) / values.length;
 const ratio = (part, whole) => (whole === 0 ? null : part / whole);
 
-// F04 v0.2. input: { forecasts, witnesses, resolutions }; options: { evidence, policy }.
-// Throws on malformed records and on broken chains (fail-closed). Returns the headline
-// score over MECHANICAL, VERIFIED, in-time forecasts, and every exclusion counted.
-function scoreV2(input, options = {}) {
+// The scoring core shared by v0.2 and v0.3. spec names the record rules of one version:
+// { validateForecast, validateWitness, validateResolution, commitmentHash, immutableFields, derive }.
+// Throws on malformed records and on broken chains (fail-closed). Returns the report and the
+// internals a later version builds on.
+function scoreCore(input, options, spec) {
   if (!isPlainObject(input) || !["forecasts", "witnesses", "resolutions"].every((k) => Array.isArray(input[k]))) {
     fail("INVALID_INPUT", "input needs { forecasts: [], witnesses: [], resolutions: [] }");
   }
@@ -244,7 +253,7 @@ function scoreV2(input, options = {}) {
   // Chains.
   const chains = new Map();
   for (const record of input.forecasts) {
-    validateForecastV2(record);
+    spec.validateForecast(record);
     if (!chains.has(record.forecastId)) chains.set(record.forecastId, []);
     chains.get(record.forecastId).push(record);
   }
@@ -259,13 +268,13 @@ function scoreV2(input, options = {}) {
         if (chain[i].version === chain[i - 1].version) fail("VERSION_FORK", `${id}: two records for version ${chain[i].version}`);
         if (chain[i].version !== chain[i - 1].version + 1) fail("VERSION_GAP", `${id}: version ${chain[i - 1].version + 1} is missing`);
         if (chain[i].supersedes !== list[i - 1]) fail("BROKEN_CHAIN", `${id}: version ${chain[i].version} does not name the commitment of version ${chain[i - 1].version}`);
-        for (const field of IMMUTABLE_FIELDS) {
+        for (const field of spec.immutableFields) {
           if (canonicalJson(chain[i][field]) !== canonicalJson(chain[0][field])) {
             fail("IMMUTABLE_FIELD_CHANGED", `${id}: version ${chain[i].version} changes ${field}; that is a new forecast`);
           }
         }
       }
-      const h = commitmentHashV2(chain[i]);
+      const h = spec.commitmentHash(chain[i]);
       list.push(h);
       owner.set(h, { forecastId: id, index: i });
     }
@@ -284,7 +293,7 @@ function scoreV2(input, options = {}) {
   };
   const witnessed = new Map(); // commitment -> { key, grade, type, ref }
   for (const record of input.witnesses) {
-    validateWitness(record);
+    spec.validateWitness(record);
     if (!owner.has(record.commitment)) fail("UNKNOWN_COMMITMENT", `witness names ${record.commitment}`);
     const candidate = { key: timeKey(record.witnessedAt), grade: witnessGradeOf(record.type), type: record.type, ref: record.ref };
     const prev = witnessed.get(record.commitment);
@@ -294,7 +303,7 @@ function scoreV2(input, options = {}) {
   // Resolutions.
   const resolutionById = new Map();
   for (const record of input.resolutions) {
-    validateResolutionV2(record);
+    spec.validateResolution(record);
     if (!chains.has(record.forecastId)) fail("UNKNOWN_FORECAST_ID", record.forecastId);
     if (resolutionById.has(record.forecastId)) fail("DUPLICATE_RESOLUTION", record.forecastId);
     if (timeKey(record.resolvedAt) < timeKey(record.outcomeKnownAt)) fail("INVALID_TIME_ORDER", `${record.forecastId}: resolvedAt is before outcomeKnownAt`);
@@ -343,7 +352,7 @@ function scoreV2(input, options = {}) {
     // B: MECHANICAL outcomes are recomputed; JUDGMENT outcomes are reported apart.
     if (res.outcome === "UNRESOLVED") detail.verification = null;
     else if (first.resolutionRule.kind === "JUDGMENT") detail.verification = "JUDGMENT_UNVERIFIED";
-    else detail.verification = verifyMechanical(res, first.resolutionRule.check, options.evidence);
+    else detail.verification = verifyMechanical(res, first.resolutionRule.check, options.evidence, spec.derive);
 
     if (res.outcome === "UNRESOLVED") { counts.nUnresolved++; detail.status = "UNRESOLVED"; continue; }
     if (detail.verification === "JUDGMENT_UNVERIFIED") counts.nJudgment++;
@@ -370,7 +379,7 @@ function scoreV2(input, options = {}) {
   }
   const nVersions = [...chains.values()].reduce((sum, c) => sum + c.length, 0);
 
-  return {
+  const report = {
     nForecasts: chains.size,
     nVersions,
     nRevised: [...chains.values()].filter((c) => c.length > 1).length,
@@ -394,6 +403,22 @@ function scoreV2(input, options = {}) {
     })),
     forecasts: details,
   };
+  return { report, internals: { policy, chains, hashes, witnessed, resolutionById, details } };
+}
+
+const V2_SPEC = Object.freeze({
+  validateForecast: validateForecastV2,
+  validateWitness,
+  validateResolution: validateResolutionV2,
+  commitmentHash: commitmentHashV2,
+  immutableFields: IMMUTABLE_FIELDS,
+  derive: deriveOutcome,
+});
+
+// F04 v0.2. input: { forecasts, witnesses, resolutions }; options: { evidence, policy }.
+// Returns the headline score over MECHANICAL, VERIFIED, in-time forecasts, and every exclusion counted.
+function scoreV2(input, options = {}) {
+  return scoreCore(input, options, V2_SPEC).report;
 }
 
 module.exports = {
@@ -413,6 +438,11 @@ module.exports = {
   validatePolicy,
   loadPolicy,
   deriveOutcome,
+  summaryCounts,
+  verifyMechanical,
   timeKey,
+  scoreCore,
   scoreV2,
+  // Shared with src/scorer-v3.cjs; not part of the v0.2 API.
+  internalV2: Object.freeze({ hasKeys, oneOf, checkActor, lookupEvidence, isConflict }),
 };
