@@ -158,10 +158,21 @@ function commitmentHashV2(record) {
 }
 
 // The pinned policy is human-reviewed data, never derived from records (DESIGN-006 I6).
+// v0.1: one switch, mainProtected. v0.2 (EA-FL-001-D): the time main became protected and
+// main's head at that time; only GIT_MERGE witnesses after that head can be VERIFIED.
+const SHA40 = /^[0-9a-f]{40}$/;
 function validatePolicy(policy) {
+  if (isPlainObject(policy) && policy.policy === "ea-forecast-policy/v0.2") {
+    if (!hasKeys(policy, ["policy", "mainProtectedSince", "protectedBaseCommit", "evidence", "note"]) ||
+        !isUtc(policy.mainProtectedSince) || typeof policy.protectedBaseCommit !== "string" || !SHA40.test(policy.protectedBaseCommit) ||
+        !isText(policy.evidence) || !isText(policy.note)) {
+      fail("INVALID_POLICY", "policy v0.2 needs exactly { policy: ea-forecast-policy/v0.2, mainProtectedSince: UTC, protectedBaseCommit: 40 hex, evidence, note }");
+    }
+    return policy;
+  }
   if (!hasKeys(policy, ["policy", "mainProtected", "note"]) || policy.policy !== "ea-forecast-policy/v0.1" ||
       typeof policy.mainProtected !== "boolean" || !isText(policy.note)) {
-    fail("INVALID_POLICY", "policy needs exactly { policy: ea-forecast-policy/v0.1, mainProtected: boolean, note }");
+    fail("INVALID_POLICY", "policy needs exactly { policy: ea-forecast-policy/v0.1, mainProtected: boolean, note } or the v0.2 form");
   }
   return policy;
 }
@@ -283,7 +294,15 @@ function scoreCore(input, options, spec) {
 
   // Witnesses: the earliest witness of each commitment counts. At the same instant the
   // stronger grade wins, then type and ref in text order, so the input order never matters.
-  const witnessGradeOf = (type) => (type === "GIT_MERGE" && policy.mainProtected ? "VERIFIED" : "REPORTED_ONLY");
+  // Under policy v0.2 a GIT_MERGE witness is VERIFIED only when the caller, which reads git,
+  // names its merge commit as one after the protected base (options.protectedWitnessRefs, a
+  // Set) and its date is not before mainProtectedSince. Without that set nothing is VERIFIED.
+  const protectedRefs = options.protectedWitnessRefs instanceof Set ? options.protectedWitnessRefs : new Set();
+  const witnessGradeOf = (record) => {
+    if (record.type !== "GIT_MERGE") return "REPORTED_ONLY";
+    if (policy.policy === "ea-forecast-policy/v0.1") return policy.mainProtected ? "VERIFIED" : "REPORTED_ONLY";
+    return protectedRefs.has(record.ref) && timeKey(record.witnessedAt) >= timeKey(policy.mainProtectedSince) ? "VERIFIED" : "REPORTED_ONLY";
+  };
   const rank = (w) => [w.key, w.grade === "VERIFIED" ? 0 : 1, w.type, w.ref];
   const before = (a, b) => {
     const ra = rank(a);
@@ -295,7 +314,7 @@ function scoreCore(input, options, spec) {
   for (const record of input.witnesses) {
     spec.validateWitness(record);
     if (!owner.has(record.commitment)) fail("UNKNOWN_COMMITMENT", `witness names ${record.commitment}`);
-    const candidate = { key: timeKey(record.witnessedAt), grade: witnessGradeOf(record.type), type: record.type, ref: record.ref };
+    const candidate = { key: timeKey(record.witnessedAt), grade: witnessGradeOf(record), type: record.type, ref: record.ref };
     const prev = witnessed.get(record.commitment);
     if (!prev || before(candidate, prev)) witnessed.set(record.commitment, candidate);
   }
@@ -415,7 +434,7 @@ const V2_SPEC = Object.freeze({
   derive: deriveOutcome,
 });
 
-// F04 v0.2. input: { forecasts, witnesses, resolutions }; options: { evidence, policy }.
+// F04 v0.2. input: { forecasts, witnesses, resolutions }; options: { evidence, policy, protectedWitnessRefs }.
 // Returns the headline score over MECHANICAL, VERIFIED, in-time forecasts, and every exclusion counted.
 function scoreV2(input, options = {}) {
   return scoreCore(input, options, V2_SPEC).report;

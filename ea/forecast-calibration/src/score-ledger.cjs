@@ -22,12 +22,13 @@
 const crypto = require("node:crypto");
 const path = require("node:path");
 const { execFileSync } = require("node:child_process");
-const { gitMergeWitness, MAIN_REFS } = require("./git-witness.cjs");
+const { gitMergeWitness, protectedMerges, MAIN_REFS } = require("./git-witness.cjs");
 const v2 = require("./scorer-v2.cjs");
 const v3 = require("./scorer-v3.cjs");
 
 const DEFAULT_LEDGER = "ea/forecast-calibration/ledger";
-const DEFAULT_POLICY = "ea/forecast-calibration/policy/forecast-policy-v0.1.json";
+// Policy v0.2 (EA-FL-001-D) since main became protected; v0.1 stays on main, unchanged.
+const DEFAULT_POLICY = "ea/forecast-calibration/policy/forecast-policy-v0.2.json";
 const DEFAULT_CLASSES = "ea/forecast-calibration/policy/reference-classes-v0.1.json";
 const VERSION_FILE = /^v([1-9]\d{0,15})\.json$/;
 const LESSON_FILE = /^lesson-v([1-9]\d{0,15})\.json$/;
@@ -143,8 +144,17 @@ function scoreLedger({ repoDir, ref = "main", ledgerDir = DEFAULT_LEDGER, policy
     lessons.push(record);
   }
 
-  const report = v3.scoreV3({ forecasts, witnesses, resolutions, lessons }, { evidence, policy, classes });
-  return { ref, refCommit, ledgerDir, policy: { mainProtected: policy.mainProtected }, witnesses, issues, report };
+  // Policy v0.2: which witness merges came after main's protected base, read from git here,
+  // because the scorer itself reads no history.
+  const protectedWitnessRefs = policy.policy === "ea-forecast-policy/v0.2"
+    ? protectedMerges({ repoDir, ref, baseCommit: policy.protectedBaseCommit })
+    : undefined;
+  const report = v3.scoreV3({ forecasts, witnesses, resolutions, lessons }, { evidence, policy, classes, protectedWitnessRefs });
+  const policySummary = policy.policy === "ea-forecast-policy/v0.2"
+    ? { policy: policy.policy, mainProtectedSince: policy.mainProtectedSince, protectedBaseCommit: policy.protectedBaseCommit,
+      witnessesAfterBase: witnesses.filter((w) => protectedWitnessRefs.has(w.ref)).length }
+    : { policy: policy.policy, mainProtected: policy.mainProtected };
+  return { ref, refCommit, ledgerDir, policy: policySummary, witnesses, issues, report };
 }
 
 function main(argv) {

@@ -318,3 +318,91 @@ test("only main is scored, and the CLI prints the same report", () => {
     r.cleanup();
   }
 });
+
+// EA-FL-001-D: policy v0.2. Only witnesses merged after main's protected base are VERIFIED.
+const v2 = require("../src/scorer-v2.cjs");
+const policyV2 = (base, since) => ({
+  policy: "ea-forecast-policy/v0.2", mainProtectedSince: since, protectedBaseCommit: base,
+  evidence: "docs/evidence/synthetic/README.md", note: "synthetic test policy v0.2",
+});
+const gradeOf = (out, id) => out.report.forecasts.find((f) => f.forecastId === id).witnessGrade;
+
+test("policy v0.2: a witness merged after the protected base is VERIFIED, one before it is not", () => {
+  const r = repo();
+  try {
+    const before = forecast("prot-1", 0.8);
+    const after = forecast("prot-2", 0.7);
+    r.merge("forecast-before", [[at("prot-1", "v1.json"), json(before)]], "2027-05-02T00:00:00Z");
+    const base = r.git(["rev-parse", "HEAD"]).trim();
+    r.merge("forecast-after", [[at("prot-2", "v1.json"), json(after)]], "2027-05-04T00:00:00Z");
+    r.merge("policy", [[DEFAULT_POLICY, JSON.stringify(policyV2(base, "2027-05-03T00:00:00Z"))]], "2027-05-05T00:00:00Z");
+    r.merge("resolutions", [
+      [at("prot-1", "resolution.json"), json(resolution(before))], [at("prot-1", `evidence/${sha(LOG)}.log`), LOG],
+      [at("prot-2", "resolution.json"), json(resolution(after))], [at("prot-2", `evidence/${sha(LOG)}.log`), LOG],
+    ], "2027-06-20T00:00:00Z");
+    const out = scoreLedger({ repoDir: r.dir });
+    assert.deepEqual(out.issues, []);
+    assert.deepEqual(out.policy, { policy: "ea-forecast-policy/v0.2", mainProtectedSince: "2027-05-03T00:00:00Z", protectedBaseCommit: base, witnessesAfterBase: 1 });
+    assert.equal(gradeOf(out, "prot-1"), "REPORTED_ONLY", "merged before the protection");
+    assert.equal(gradeOf(out, "prot-2"), "VERIFIED", "merged after the protected base");
+    assert.equal(out.report.witnessGrade, "REPORTED_ONLY", "the headline is VERIFIED only when every scored witness is");
+    // The scorer itself reads no git: without the caller's set, nothing is VERIFIED under v0.2.
+    const input = { forecasts: [before, after], witnesses: out.witnesses, resolutions: [resolution(before), resolution(after)], lessons: [] };
+    const bare = v3.scoreV3(input, { evidence: { [sha(LOG)]: LOG }, policy: policyV2(base, "2027-05-03T00:00:00Z") });
+    assert.ok(bare.forecasts.every((f) => f.witnessGrade === "REPORTED_ONLY"));
+  } finally {
+    r.cleanup();
+  }
+});
+
+test("policy v0.2: a merge after the base but dated before the protection stays REPORTED_ONLY", () => {
+  const r = repo();
+  try {
+    r.merge("start", [[`${DEFAULT_LEDGER}/notes.md`, "start\n"]], "2027-05-01T00:00:00Z");
+    const base = r.git(["rev-parse", "HEAD"]).trim();
+    const f = forecast("prot-3", 0.8);
+    r.merge("forecast", [[at("prot-3", "v1.json"), json(f)]], "2027-05-02T12:00:00Z");
+    r.merge("policy", [[DEFAULT_POLICY, JSON.stringify(policyV2(base, "2027-05-03T00:00:00Z"))]], "2027-05-05T00:00:00Z");
+    r.merge("resolution", [[at("prot-3", "resolution.json"), json(resolution(f))], [at("prot-3", `evidence/${sha(LOG)}.log`), LOG]], "2027-06-20T00:00:00Z");
+    const out = scoreLedger({ repoDir: r.dir });
+    assert.equal(out.policy.witnessesAfterBase, 1);
+    assert.equal(gradeOf(out, "prot-3"), "REPORTED_ONLY");
+  } finally {
+    r.cleanup();
+  }
+});
+
+test("policy v0.2: a base that is not on main's first-parent line stops the scoring", () => {
+  const r = repo();
+  try {
+    r.merge("side", [[`${DEFAULT_LEDGER}/notes.md`, "side\n"]], "2027-05-01T00:00:00Z");
+    const sideTip = r.git(["rev-parse", "side"]).trim();
+    r.merge("policy", [[DEFAULT_POLICY, JSON.stringify(policyV2(sideTip, "2027-05-03T00:00:00Z"))]], "2027-05-05T00:00:00Z");
+    assert.throws(() => scoreLedger({ repoDir: r.dir }), (e) => e.code === "BASE_NOT_ON_MAIN");
+  } finally {
+    r.cleanup();
+  }
+});
+
+test("policy v0.2: the pinned file is valid, v0.1 stays valid, and malformed policies are refused", () => {
+  const read = (f) => JSON.parse(fs.readFileSync(path.join(__dirname, "..", "policy", f), "utf8"));
+  const pinned = v2.validatePolicy(read("forecast-policy-v0.2.json"));
+  assert.equal(pinned.mainProtectedSince, "2026-12-01T11:50:13Z");
+  assert.equal(pinned.protectedBaseCommit, "eabb01c1c852c81a2556eb80c0fcf33a63ac127e");
+  assert.equal(pinned.evidence, "docs/evidence/gflo-pie-ruleset/2026-12-01/README.md");
+  assert.equal(v2.validatePolicy(read("forecast-policy-v0.1.json")).mainProtected, false, "v0.1 is unchanged");
+  assert.equal(DEFAULT_POLICY, "ea/forecast-calibration/policy/forecast-policy-v0.2.json");
+  const good = policyV2("a".repeat(40), "2026-12-01T11:50:13Z");
+  const bad = {
+    "missing evidence": (({ evidence, ...rest }) => rest)(good),
+    "extra key": { ...good, mainProtected: true },
+    "hour 24": { ...good, mainProtectedSince: "2026-12-01T24:00:00Z" },
+    "30 February": { ...good, mainProtectedSince: "2026-02-30T00:00:00Z" },
+    "no Z": { ...good, mainProtectedSince: "2026-12-01T11:50:13" },
+    "short base": { ...good, protectedBaseCommit: "eabb01c" },
+    "upper-case base": { ...good, protectedBaseCommit: "A".repeat(40) },
+    "empty note": { ...good, note: "" },
+    "v0.1 with a v0.2 field": { policy: "ea-forecast-policy/v0.1", mainProtected: true, note: "x", protectedBaseCommit: "a".repeat(40) },
+  };
+  for (const [name, p] of Object.entries(bad)) assert.throws(() => v2.validatePolicy(p), (e) => e.code === "INVALID_POLICY", name);
+});
