@@ -33,6 +33,8 @@ This directory belongs to the GFLO EngineeringAgent (see `docs/DESIGN-006-engine
 | `policy/forecast-policy-v0.1.json` | the pinned, human-reviewed policy; `mainProtected: false` |
 | `test/scorer-v2.test.cjs`, `test/git-witness.test.cjs` | v0.2 synthetic tests; the witness test uses a temporary local repository |
 | `test/conformance-v0.2.test.cjs`, `test/fixtures/conformance-v0.2.json` | schema v0.2 ↔ scorer v0.2 agreement: 64 cases |
+| `ledger/` | the append-only record of real forecasts, with its protocol (`ledger/README.md`); empty, n = 0 |
+| `src/score-ledger.cjs`, `test/score-ledger.test.cjs` | scores the ledger as it stands on `main`: records, evidence and policy are read from the ref, witnesses from git |
 
 ## Records
 
