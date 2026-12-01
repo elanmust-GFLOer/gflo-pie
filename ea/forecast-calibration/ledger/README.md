@@ -43,6 +43,7 @@ Any other file below a forecast folder stops the scoring (`LEDGER_LAYOUT`).
    - While `policy/forecast-policy-v0.1.json` says `mainProtected: false`, every witness is `REPORTED_ONLY`.
    - The policy changes only through a reviewed pull request, and only when a ruleset on `main` forbids deletion and force-push and allows changes only through pull requests.
    - Since 2026-12-01 `main` is protected in this way (DESIGN-006 K14, resolved). But the v0.1 policy is a single boolean, and setting it to `true` would also upgrade witnesses from before the protection. So it stays `false` until a time-aware policy is decided (DESIGN-006 §13).
+   - Policy v0.2 (`policy/forecast-policy-v0.2.json`, EA-FL-001-D) is that time-aware policy, and `score-ledger` uses it by default. A witness is VERIFIED only if its merge commit is on `main`'s first-parent line after `protectedBaseCommit` (`eabb01c`) and is dated from `mainProtectedSince` (2026-12-01T11:50:13Z). Earlier witnesses stay REPORTED_ONLY. A forecast merged now, such as G02-SF-A1, gets a VERIFIED witness.
 
 ## Run procedure for a MECHANICAL forecast
 

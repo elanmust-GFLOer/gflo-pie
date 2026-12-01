@@ -15,7 +15,9 @@
 // Local and offline: it runs the git binary on a local clone (no network, no credentials).
 // The witness is only as strong as main's history: a merge commit can still be crafted
 // locally and pushed while main accepts direct pushes or force-pushes. So the scorer grades
-// it REPORTED_ONLY until the pinned policy says main is protected (mainProtected).
+// it REPORTED_ONLY unless the pinned policy says main was protected when it was made:
+// policy v0.1 by one switch (mainProtected), policy v0.2 by main's head when the protection
+// took effect (protectedBaseCommit; see protectedMerges below).
 const { execFileSync } = require("node:child_process");
 // The ledger holds v0.3 records (src/scorer-v3.cjs); a caller can pass another commitment function.
 const { commitmentHashV3 } = require("./scorer-v3.cjs");
@@ -51,4 +53,17 @@ function gitMergeWitness({ repoDir, file, ref = "main", commitmentHash = commitm
   };
 }
 
-module.exports = { MAIN_REFS, gitMergeWitness };
+// Policy v0.2: the commits on main's first-parent line strictly after baseCommit. While main
+// is protected (no direct push, no force-push, pull requests only), each of them is a merge
+// that GitHub created, with a committer date GitHub set. baseCommit must itself be on that
+// line; otherwise the policy does not describe this history and nothing is returned as safe.
+function protectedMerges({ repoDir, ref = "main", baseCommit }) {
+  if (!MAIN_REFS.includes(ref)) fail("INVALID_REF", `protected merges are read from main only (${MAIN_REFS.join(", ")}), not ${String(ref)}`);
+  if (typeof baseCommit !== "string" || !/^[0-9a-f]{40}$/.test(baseCommit)) fail("INVALID_BASE", "baseCommit must be 40 lower-case hex");
+  const line = git(repoDir, ["rev-list", "--first-parent", ref]).split("\n").filter(Boolean); // newest first
+  const at = line.indexOf(baseCommit);
+  if (at < 0) fail("BASE_NOT_ON_MAIN", `${baseCommit} is not on the first-parent history of ${ref}`);
+  return new Set(line.slice(0, at));
+}
+
+module.exports = { MAIN_REFS, gitMergeWitness, protectedMerges };

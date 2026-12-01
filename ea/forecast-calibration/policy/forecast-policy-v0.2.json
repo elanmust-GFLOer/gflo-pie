@@ -1,0 +1,7 @@
+{
+  "policy": "ea-forecast-policy/v0.2",
+  "mainProtectedSince": "2026-12-01T11:50:13Z",
+  "protectedBaseCommit": "eabb01c1c852c81a2556eb80c0fcf33a63ac127e",
+  "evidence": "docs/evidence/gflo-pie-ruleset/2026-12-01/README.md",
+  "note": "Human-reviewed policy for the forecast ledger from 2026-12-01; forecast-policy-v0.1.json stays unchanged. Since mainProtectedSince the Gpie ruleset applies to main with no bypass actors: no deletion, no force-push, changes only through pull requests merged by merge commit, and the required, strict ea-isolation-guard check (see evidence). protectedBaseCommit is main's head when that configuration took effect, so every later commit on main's first-parent line is a pull-request merge that GitHub created under those rules, with a committer date GitHub set. A GIT_MERGE witness is VERIFIED only if its merge commit is on that line strictly after protectedBaseCommit and its date is not before mainProtectedSince; every earlier witness stays REPORTED_ONLY. If the protection is weakened or removed, replace this policy through a reviewed pull request before any later witness is scored. Change it only through a reviewed pull request."
+}

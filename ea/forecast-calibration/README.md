@@ -167,6 +167,27 @@ v0.3 keeps every v0.2 rule and makes each outcome usable later. A failure is not
 - The digest reads the log as it is. It cannot prove where the log came from; the evidence URL and review do that, and artifact attestations would be the stronger, owner-decided step.
 - A lesson's interpretation can still be wrong. It is approved by a human and corrected only by a new version.
 
+## Policy v0.2 (EA-FL-001-D): witnesses from a protected main
+
+Since 2026-12-01 the Gpie ruleset protects `main` (DESIGN-006 K14, resolved; [evidence](../../docs/evidence/gflo-pie-ruleset/2026-12-01/README.md)). A GIT_MERGE witness made after that is a merge that GitHub created under the rules, with a committer date GitHub set, so it can be VERIFIED. Witnesses made before it cannot.
+
+- **Why not just switch v0.1.** `policy/forecast-policy-v0.1.json` is a single switch (`mainProtected`). Turning it on would also upgrade every earlier witness, so it stays unchanged and `false`.
+- **What v0.2 records.** `policy/forecast-policy-v0.2.json` has two fields:
+  - `mainProtectedSince: 2026-12-01T11:50:13Z`: the last change to the ruleset, so its current configuration applies from then at the latest;
+  - `protectedBaseCommit: eabb01c`: main's head at that time. The first rule-suite evaluation on `main`, at 13:09:41Z, has `before_sha` `eabb01c`.
+- **The rule.** A GIT_MERGE witness is VERIFIED only if both hold:
+  - its merge commit is on `main`'s first-parent line strictly after `protectedBaseCommit`;
+  - its date is not before `mainProtectedSince`.
+
+  Every other witness stays REPORTED_ONLY.
+- **Who checks what.**
+  - `score-ledger` reads the first-parent line from git (`protectedMerges` in `src/git-witness.cjs`). It stops with `BASE_NOT_ON_MAIN` if the base is not on that line.
+  - The scorer reads no history. It grades a witness VERIFIED only if the caller names it, so a direct `scoreV2` or `scoreV3` call under v0.2 without that set grades nothing VERIFIED.
+- **What is unchanged.** `score-ledger` now uses v0.2 by default. Policy v0.1, and the behaviour of v0.1–v0.3 under it, are unchanged.
+- **If the protection changes.** If it is weakened or removed, the policy must be replaced through a reviewed pull request before any later witness is scored. Nothing detects this automatically; EA-01 (gflo-ea) can check it with a `branchProtected` claim.
+
+On 2026-12-01 the commits after the base are `8417b07` (#41) and `da456f6` (#42). Both were created by GitHub, and both have a passing rule-suite evaluation.
+
 ## Known limitations (v0.1)
 
 Read these before relying on a v0.1 score. They still describe `score()`, which is unchanged. v0.2 (`scoreV2`, above) addresses A–C as far as code can; D is an owner decision.
@@ -175,6 +196,7 @@ Read these before relying on a v0.1 score. They still describe `score()`, which 
   - `commitmentHash` binds the content of a record, not its time. It does not show that the forecast was made before the outcome was known.
   - Showing that needs an outside witness, for example a commit merged into a `main` that cannot be rewritten, or a transparency-log entry. v0.1 has none.
   - A witness only shows that the forecast existed by a given time. It does not show that the forecaster could not see the outcome earlier, so the resolution rule must name an outcome the forecaster cannot observe.
+  - **Status 2026-12-01:** with `main` protected and policy v0.2 (above), a forecast merged after the protected base has a VERIFIED witness. Earlier witnesses stay REPORTED_ONLY.
 - **B. The resolver is not checked.**
   - `resolver` and `evidenceRef` are free text. The scorer does not check that they are authentic, authorised or independent of the forecaster.
   - The planned answer depends on the kind of event:

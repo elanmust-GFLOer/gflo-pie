@@ -189,7 +189,7 @@ function scoreV3(input, options = {}) {
   const classIds = new Set(classes.classes.map((c) => c.id));
   const { report, internals } = v2.scoreCore(
     { forecasts: input.forecasts, witnesses: input.witnesses, resolutions: input.resolutions },
-    { evidence: options.evidence, policy: options.policy },
+    { evidence: options.evidence, policy: options.policy, protectedWitnessRefs: options.protectedWitnessRefs },
     V3_SPEC,
   );
   const { chains, hashes, resolutionById, details } = internals;
