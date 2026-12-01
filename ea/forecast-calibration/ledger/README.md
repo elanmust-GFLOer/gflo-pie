@@ -42,6 +42,7 @@ Any other file below a forecast folder stops the scoring (`LEDGER_LAYOUT`).
 7. **Grade.**
    - While `policy/forecast-policy-v0.1.json` says `mainProtected: false`, every witness is `REPORTED_ONLY`.
    - The policy changes only through a reviewed pull request, and only when a ruleset on `main` forbids deletion and force-push and allows changes only through pull requests.
+   - Since 2026-12-01 `main` is protected in this way (DESIGN-006 K14, resolved). But the v0.1 policy is a single boolean, and setting it to `true` would also upgrade witnesses from before the protection. So it stays `false` until a time-aware policy is decided (DESIGN-006 §13).
 
 ## Run procedure for a MECHANICAL forecast
 
