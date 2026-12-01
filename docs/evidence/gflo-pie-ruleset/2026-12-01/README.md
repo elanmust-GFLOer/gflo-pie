@@ -46,6 +46,7 @@ So the change happened between 10:47:17Z and 11:50:13Z. That fits the owner's ow
   - every pull request must pass `ea-isolation-guard` on a branch that is up to date with `main`;
   - no actor can bypass these rules.
 - **Not tested: a direct push to `main`.** Trying one would be a write; it is the owner's test to run (SA-01).
+  - **Addendum 2026-12-01:** the owner ran it at 17:47:25Z. GitHub rejected the push (rule suite 5491316693): the pull-request rule and the required `ea-isolation-guard` check both failed it. `main` did not change. See [sa-01-direct-push/](./sa-01-direct-push/README.md).
 - **Not shown: anything about the period before 10:47:17Z or after 14:40:53Z.** A later change to the ruleset would update `updated_at`.
 
 Pilot OFF · Base Sepolia BLOCK · Production NO-GO.
