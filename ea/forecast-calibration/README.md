@@ -14,6 +14,7 @@ This directory belongs to the GFLO EngineeringAgent (see `docs/DESIGN-006-engine
   - The scan is deny-by-default: every code file in the repository except `ea/` itself and the two EA workflows, including root-level files and directories that do not exist yet.
   - `.github/workflows/ea-isolation-guard.yml` runs it on every pull request and every push to `main`, with no path filter.
   - Until branch protection makes it a required check, the guard reports a violation but does not block a merge.
+  - Since 2026-12-01 it is a required, strict check on `main` (the Gpie ruleset), so a violation blocks the merge ([evidence](../../docs/evidence/gflo-pie-ruleset/2026-12-01/README.md)).
 - **No authority.** The scorer grants nothing: no XP, tier, permission or signature. It has no network access, no credentials and no model. Its output is advisory data for humans.
 - **No dependencies.** It uses only Node built-ins (`node:test`, `node:crypto`; `node:child_process` for the local git witness). There is no lockfile because there is nothing to lock.
 
@@ -194,6 +195,7 @@ Read these before relying on a v0.1 score. They still describe `score()`, which 
     - add *Require status checks* with `ea-isolation-guard` from GitHub Actions;
     - do not require approvals: every pull request here is opened from the owner's account, and nobody can approve their own pull request.
   - The ruleset's existing rules would then also apply to `main`: no deletion and no force-push.
+  - **Status 2026-12-01: met.** The owner made these changes; the ruleset was last updated at 11:50:13Z. Five rules are in effect on `main`: no deletion, no force-push, pull requests merged by merge commit only, Copilot review, and the required, strict `ea-isolation-guard` check. Nobody is on the bypass list ([evidence](../../docs/evidence/gflo-pie-ruleset/2026-12-01/README.md)). By the owner's record, the SA-TEST-01 controls (PR #39 positive, PR #40 negative, both closed unmerged) saw the check pass and block.
 
 ## Run
 
