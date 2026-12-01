@@ -1,6 +1,6 @@
-# EA-FL-001 — Forecast & Calibration scorer (A: v0.1, B: v0.2)
+# EA-FL-001 — Forecast & Calibration scorer (A: v0.1, B: v0.2, C: v0.3)
 
-Status: **DESIGN / PROTOCOL, offline tooling.** v0.1 (`score`) is unchanged; v0.2 (`scoreV2`, EA-FL-001-B) adds the version chain, witness timing and recomputed mechanical outcomes. New forecasts should use v0.2.
+Status: **DESIGN / PROTOCOL, offline tooling.** v0.1 (`score`) is unchanged; v0.2 (`scoreV2`, EA-FL-001-B) adds the version chain, witness timing and recomputed mechanical outcomes. v0.3 (`scoreV3`, EA-FL-001-C) turns every outcome, positive or negative, into knowledge. The ledger uses v0.3.
 - No real forecast has been recorded yet: n = 0, so the real Brier score is N/A.
 - It does not replace any gate. G02 is still NOT RUN.
 - Pilot OFF · Base Sepolia BLOCK · Production NO-GO.
@@ -33,6 +33,12 @@ This directory belongs to the GFLO EngineeringAgent (see `docs/DESIGN-006-engine
 | `policy/forecast-policy-v0.1.json` | the pinned, human-reviewed policy; `mainProtected: false` |
 | `test/scorer-v2.test.cjs`, `test/git-witness.test.cjs` | v0.2 synthetic tests; the witness test uses a temporary local repository |
 | `test/conformance-v0.2.test.cjs`, `test/fixtures/conformance-v0.2.json` | schema v0.2 ↔ scorer v0.2 agreement: 64 cases |
+| `schema/forecast-record-v0.3.schema.json` | v0.3: forecast, witness, resolution and lesson records |
+| `src/scorer-v3.cjs` | v0.3 validation, `commitmentHashV3` and `scoreV3` (built on the shared v0.2 core) |
+| `src/outcome-digest.cjs` | the machine-computed facts of a resolved forecast and their commitment |
+| `policy/reference-classes-v0.1.json` | the pinned list of reference classes |
+| `test/scorer-v3.test.cjs`, `test/outcome-digest.test.cjs` | v0.3 synthetic tests |
+| `test/conformance-v0.3.test.cjs`, `test/fixtures/conformance-v0.3.json` | schema v0.3 ↔ scorer v0.3 agreement: 71 cases |
 | `ledger/` | the append-only record of real forecasts, with its protocol (`ledger/README.md`); empty, n = 0 |
 | `src/score-ledger.cjs`, `test/score-ledger.test.cjs` | scores the ledger as it stands on `main`: records, evidence and policy are read from the ref, witnesses from git |
 
@@ -129,6 +135,37 @@ Also reported:
 - `witnessGrade`;
 - per-forecast `forecasts[]` with `scoredVersion`, `timing`, `verification`, `independence`, `witnessGrade` and `status`.
 
+## v0.3 (EA-FL-001-C): from outcomes to knowledge
+
+v0.3 keeps every v0.2 rule and makes each outcome usable later. A failure is not only a lower score: it says what broke, where and why. A pass confirms which assumptions held. A run that was not possible says what the runner or the process lacked. This is the F05 learning loop: the facts are computed by machine, the interpretation is the EA's, and the owner's merge approves it.
+
+**New in the records** (`schema/forecast-record-v0.3.schema.json`):
+- forecast: `referenceClass`, from `policy/reference-classes-v0.1.json`. It is fixed before the outcome and never changes, so per-class counts are not chosen afterwards.
+- MECHANICAL check: `onCrash`. With `FAIL`, a log without a summary but with exactly one `EA_RUN_EXIT_CODE=<n>`, n not 0, is a FAIL. The most likely failure of code that never ran, a compile or load error, is then counted and described instead of being dropped as UNVERIFIABLE.
+- resolution: `unresolvedReason` (`RUN_NOT_STARTED`, `RUNNER_NOT_QUALIFIED`, `DEADLINE_PASSED`, `OTHER`), required for UNRESOLVED and null otherwise.
+- lesson: `forecastId`, `version`, `supersedes`, `resolutionCommitment`, `digestCommitment`, `findings` (1–20), `proposals` (0–10) and `author`.
+
+**The facts** (`src/outcome-digest.cjs`). For every resolved forecast:
+- the category: `CONFIRMED`, `DEFECT_SIGNAL`, `CRASH_BEFORE_SUMMARY`, `RUN_NOT_POSSIBLE`, `EVIDENCE_GAP`, `RESOLVER_MISMATCH` or `JUDGMENT_ONLY`;
+- from the log: the summary counters, the exit code, up to 50 failing cases with their first error lines (mocha, TAP and the spec reporter), and the first error of a run that stopped early;
+- the forecast error: squared error, first-version squared error and its direction (`TOO_HIGH`, `TOO_LOW` or `EXACT`), only for scored forecasts;
+- `digestCommitment`, sha256 over canonical JSON. Anyone can recompute it from the ledger.
+
+**What it produces** (`scoreV3`, and `score-ledger` on `main`):
+- `digests`, `lessons` and `proposals`. Proposals are listed, never applied.
+- `referenceClasses`: per class, the forecasts, the verified outcomes, the PASS rate, the Brier score and the lessons. Once a class has at least 5 resolved cases, its rate can become a baseline fixed in advance; that step is not built yet.
+- `knowledgeDebt`: resolved forecasts that have no lesson yet.
+
+**Fail-closed:**
+- an unknown class (`UNKNOWN_REFERENCE_CLASS`);
+- a changed class (`IMMUTABLE_FIELD_CHANGED`);
+- a lesson whose facts or resolution do not match, or whose chain is broken (`LESSON_INCONSISTENT`);
+- a lesson added before its resolution (`LESSON_BEFORE_RESOLUTION`).
+
+**Cannot do:**
+- The digest reads the log as it is. It cannot prove where the log came from; the evidence URL and review do that, and artifact attestations would be the stronger, owner-decided step.
+- A lesson's interpretation can still be wrong. It is approved by a human and corrected only by a new version.
+
 ## Known limitations (v0.1)
 
 Read these before relying on a v0.1 score. They still describe `score()`, which is unchanged. v0.2 (`scoreV2`, above) addresses A–C as far as code can; D is an owner decision.
@@ -165,7 +202,7 @@ cd ea/forecast-calibration
 node --test
 ```
 
-**Schema ↔ scorer.** The schema and the scorer are two implementations of one rule set, so they are tested against one corpus per version. CI runs the scorers over `test/fixtures/conformance-v0.1.json` and `conformance-v0.2.json`. The schema side needs a validator library, which this package does not install, so it is checked outside CI: on 2026-11-30 all 81 v0.1 cases and all 64 v0.2 cases matched with Ajv 8.17.1 (draft 2020-12) and ajv-formats 3.0.1. Rules across records (chain, witness timing, time order) are not schema rules; `test/scorer-v2.test.cjs` covers them. On a schema change, re-run that cross-check and add the case that motivated the change to the corpus.
+**Schema ↔ scorer.** The schema and the scorer are two implementations of one rule set, so they are tested against one corpus per version. CI runs the scorers over `test/fixtures/conformance-v0.1.json`, `conformance-v0.2.json` and `conformance-v0.3.json`. The schema side needs a validator library, which this package does not install, so it is checked outside CI: on 2026-11-30 all 81 v0.1 cases, all 64 v0.2 cases and all 71 v0.3 cases matched with Ajv 8.17.1 (draft 2020-12) and ajv-formats 3.0.1. Rules across records (chain, witness timing, time order) are not schema rules; `test/scorer-v2.test.cjs` covers them. On a schema change, re-run that cross-check and add the case that motivated the change to the corpus.
 
 CI:
 - `.github/workflows/ea-forecast-calibration.yml` runs all tests on Node 22.23.3 and 24.22.3. It triggers only when `ea/**`, that workflow or `tests-redteam5b/pilot/evidence-checker.cjs` changes.

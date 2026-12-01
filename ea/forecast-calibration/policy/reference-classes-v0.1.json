@@ -1,0 +1,18 @@
+{
+  "policy": "ea-reference-classes/v0.1",
+  "note": "Human-reviewed list of forecast reference classes for scorer v0.3. A forecast names its class before the outcome is known, and the class never changes, so outcomes can be counted per class without picking the class afterwards. Add or change a class only through a reviewed pull request.",
+  "classes": [
+    {
+      "id": "first-run/never-executed/regression-suite",
+      "description": "The first run of a regression suite against code that has never been executed."
+    },
+    {
+      "id": "rerun/previously-passing/regression-suite",
+      "description": "A run of a regression suite against code whose previous run on the same suite passed."
+    },
+    {
+      "id": "static/hash-or-tree-match",
+      "description": "A static integrity check: file hashes, a git tree or a manifest match a pinned value."
+    }
+  ]
+}

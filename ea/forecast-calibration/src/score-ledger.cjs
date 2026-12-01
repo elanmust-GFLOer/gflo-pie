@@ -1,18 +1,22 @@
 #!/usr/bin/env node
 "use strict";
-// Scores the forecast ledger as it stands on main (EA-FL-001, ledger/README.md).
+// Scores the forecast ledger as it stands on main (EA-FL-001, ledger/README.md), with
+// scorer v0.3: the score, and the knowledge drawn from every outcome.
 //
 // Everything is read from the given main ref, not from the working tree: the forecast
-// versions, the resolutions, the evidence logs and the pinned policy. Witnesses come from
-// git (src/git-witness.cjs). Anyone with a full clone can re-run it and get the same
-// report; that re-run is the independent check.
+// versions, the resolutions, the evidence logs, the lessons and the pinned policies.
+// Witnesses come from git (src/git-witness.cjs). Anyone with a full clone can re-run it and
+// get the same report; that re-run is the independent check.
 //
 // Fail-closed rules:
 // - a ledger file in the wrong place, or whose name does not match its content, throws;
 // - a record file deleted, changed or replaced anywhere in main's first-parent history throws,
 //   and so does a version file whose content differs from its witness (the ledger is append-only);
 // - a forecast without a valid witness is reported in issues[] and scored as UNWITNESSED;
-// - an evidence file is keyed by the sha256 of its bytes, never by its name.
+// - an evidence file is keyed by the sha256 of its bytes, never by its name;
+// - a lesson counts only when a merged pull request added it (the owner's approval), in the
+//   same first-parent commit as its resolution or a later one; a lesson pushed straight to
+//   main is reported in issues[] and left out; a lesson added before its resolution throws.
 //
 // Offline: it runs the local git binary only. No network, no credentials, no model.
 const crypto = require("node:crypto");
@@ -20,10 +24,13 @@ const path = require("node:path");
 const { execFileSync } = require("node:child_process");
 const { gitMergeWitness, MAIN_REFS } = require("./git-witness.cjs");
 const v2 = require("./scorer-v2.cjs");
+const v3 = require("./scorer-v3.cjs");
 
 const DEFAULT_LEDGER = "ea/forecast-calibration/ledger";
 const DEFAULT_POLICY = "ea/forecast-calibration/policy/forecast-policy-v0.1.json";
+const DEFAULT_CLASSES = "ea/forecast-calibration/policy/reference-classes-v0.1.json";
 const VERSION_FILE = /^v([1-9]\d{0,15})\.json$/;
+const LESSON_FILE = /^lesson-v([1-9]\d{0,15})\.json$/;
 const EVIDENCE_FILE = /^([0-9a-f]{64})\.log$/;
 
 function fail(code, detail) {
@@ -43,22 +50,38 @@ const parse = (text, file) => {
   }
 };
 
-function scoreLedger({ repoDir, ref = "main", ledgerDir = DEFAULT_LEDGER, policyFile = DEFAULT_POLICY } = {}) {
+function scoreLedger({ repoDir, ref = "main", ledgerDir = DEFAULT_LEDGER, policyFile = DEFAULT_POLICY, classesFile = DEFAULT_CLASSES } = {}) {
   if (!MAIN_REFS.includes(ref)) fail("INVALID_REF", `the ledger is scored on main only (${MAIN_REFS.join(", ")}), not ${String(ref)}`);
   const refCommit = git(repoDir, ["rev-parse", "--verify", `${ref}^{commit}`]).trim();
   // Append-only over the whole history: no record file (anything below a forecast folder)
   // may ever have been deleted, modified or replaced on main. Scoring only the current tree
-  // would let a deleted forecast or resolution vanish from the statistics without a trace.
+  // would let a deleted forecast, resolution or lesson vanish without a trace.
   const removed = git(repoDir, ["log", "--first-parent", "--no-renames", "--diff-filter=DMT", "--name-only", "--format=", ref, "--", ledgerDir])
     .split("\n").filter(Boolean)
     .filter((file) => path.posix.relative(ledgerDir, file).split("/").length > 1);
   if (removed.length) fail("LEDGER_TAMPERED", `ledger records were deleted or changed on ${ref}: ${[...new Set(removed)].sort().join(", ")}`);
-  const policy = v2.validatePolicy(parse(show(repoDir, ref, policyFile), policyFile));
+  const pinned = (file) => {
+    try {
+      return parse(show(repoDir, ref, file), file);
+    } catch (error) {
+      if (error.code === "LEDGER_LAYOUT") throw error;
+      return fail("POLICY_MISSING", `${file} is not on ${ref}; the pinned policies must be on main before the ledger can be scored`);
+    }
+  };
+  const policy = v2.validatePolicy(pinned(policyFile));
+  const classes = v3.validateClasses(pinned(classesFile));
   const files = git(repoDir, ["ls-tree", "-r", "--name-only", ref, "--", ledgerDir]).split("\n").filter(Boolean);
+
+  // Main's first-parent history, newest first: a smaller index is a later commit.
+  const order = new Map(git(repoDir, ["rev-list", "--first-parent", ref]).split("\n").filter(Boolean).map((sha, i) => [sha, i]));
+  const addedBy = (file) => git(repoDir, ["log", "--first-parent", "--diff-filter=A", "--format=%H", ref, "--", file]).trim().split("\n").pop();
+  const parentsOf = (sha) => git(repoDir, ["rev-list", "--parents", "-n", "1", sha]).trim().split(" ").length - 1;
 
   const forecasts = [];
   const witnesses = [];
   const resolutions = [];
+  const lessonFiles = [];
+  const resolutionAdded = new Map();
   const evidence = new Map();
   const issues = [];
   for (const file of files.sort()) {
@@ -68,7 +91,7 @@ function scoreLedger({ repoDir, ref = "main", ledgerDir = DEFAULT_LEDGER, policy
     const [forecastId, name, extra] = parts;
     if (parts.length === 2 && VERSION_FILE.test(name)) {
       const record = parse(show(repoDir, ref, file), file);
-      v2.validateForecastV2(record);
+      v3.validateForecastV3(record);
       if (record.forecastId !== forecastId || `v${record.version}.json` !== name) {
         fail("LEDGER_LAYOUT", `${file} holds ${record.forecastId} version ${record.version}`);
       }
@@ -80,26 +103,47 @@ function scoreLedger({ repoDir, ref = "main", ledgerDir = DEFAULT_LEDGER, policy
         issues.push({ file, code: error.code || "WITNESS_ERROR", detail: error.message });
         continue;
       }
-      if (w.commitment !== v2.commitmentHashV2(record)) {
+      if (w.commitment !== v3.commitmentHashV3(record)) {
         fail("LEDGER_TAMPERED", `${file} on ${ref} differs from the version witnessed in ${w.ref}`);
       }
       witnesses.push(w);
     } else if (parts.length === 2 && name === "resolution.json") {
       const record = parse(show(repoDir, ref, file), file);
-      v2.validateResolutionV2(record);
+      v3.validateResolutionV3(record);
       if (record.forecastId !== forecastId) fail("LEDGER_LAYOUT", `${file} resolves ${record.forecastId}`);
       resolutions.push(record);
+      resolutionAdded.set(forecastId, order.get(addedBy(file)));
+    } else if (parts.length === 2 && LESSON_FILE.test(name)) {
+      const record = parse(show(repoDir, ref, file), file);
+      v3.validateLesson(record);
+      if (record.forecastId !== forecastId || `lesson-v${record.version}.json` !== name) {
+        fail("LEDGER_LAYOUT", `${file} holds the lesson of ${record.forecastId} version ${record.version}`);
+      }
+      lessonFiles.push({ file, record, sha: addedBy(file) });
     } else if (parts.length === 3 && name === "evidence" && EVIDENCE_FILE.test(extra)) {
       const bytes = show(repoDir, ref, file, "buffer");
       const sha = crypto.createHash("sha256").update(bytes).digest("hex");
       if (sha !== EVIDENCE_FILE.exec(extra)[1]) issues.push({ file, code: "EVIDENCE_NAME_MISMATCH", detail: `its bytes hash to ${sha}` });
       evidence.set(sha, bytes);
     } else {
-      fail("LEDGER_LAYOUT", `${file} is not a v<N>.json, resolution.json or evidence/<sha256>.log`);
+      fail("LEDGER_LAYOUT", `${file} is not a v<N>.json, resolution.json, lesson-v<N>.json or evidence/<sha256>.log`);
     }
   }
 
-  const report = v2.scoreV2({ forecasts, witnesses, resolutions }, { evidence, policy });
+  // Lessons: approved by a merge, and never older than the outcome they interpret.
+  const lessons = [];
+  for (const { file, record, sha } of lessonFiles) {
+    const added = order.get(sha);
+    const resolved = resolutionAdded.get(record.forecastId);
+    if (resolved !== undefined && added > resolved) fail("LESSON_BEFORE_RESOLUTION", `${file} was added before ${record.forecastId}/resolution.json`);
+    if (parentsOf(sha) < 2) {
+      issues.push({ file, code: "LESSON_NOT_MERGED", detail: `${sha} added it straight to ${ref}; a lesson needs the owner's merge` });
+      continue;
+    }
+    lessons.push(record);
+  }
+
+  const report = v3.scoreV3({ forecasts, witnesses, resolutions, lessons }, { evidence, policy, classes });
   return { ref, refCommit, ledgerDir, policy: { mainProtected: policy.mainProtected }, witnesses, issues, report };
 }
 
@@ -112,7 +156,8 @@ function main(argv) {
     else if (flag === "--ref") opts.ref = value;
     else if (flag === "--ledger") opts.ledgerDir = value;
     else if (flag === "--policy") opts.policyFile = value;
-    else fail("USAGE", `unknown option ${flag}; use --repo, --ref, --ledger, --policy`);
+    else if (flag === "--classes") opts.classesFile = value;
+    else fail("USAGE", `unknown option ${flag}; use --repo, --ref, --ledger, --policy, --classes`);
   }
   process.stdout.write(JSON.stringify(scoreLedger(opts), null, 2) + "\n");
 }
@@ -126,4 +171,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { DEFAULT_LEDGER, DEFAULT_POLICY, scoreLedger };
+module.exports = { DEFAULT_LEDGER, DEFAULT_POLICY, DEFAULT_CLASSES, scoreLedger };
