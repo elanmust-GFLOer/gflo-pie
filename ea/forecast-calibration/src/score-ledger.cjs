@@ -9,7 +9,8 @@
 //
 // Fail-closed rules:
 // - a ledger file in the wrong place, or whose name does not match its content, throws;
-// - a forecast file changed after it was witnessed throws (the ledger is append-only);
+// - a record file deleted, changed or replaced anywhere in main's first-parent history throws,
+//   and so does a version file whose content differs from its witness (the ledger is append-only);
 // - a forecast without a valid witness is reported in issues[] and scored as UNWITNESSED;
 // - an evidence file is keyed by the sha256 of its bytes, never by its name.
 //
@@ -45,6 +46,13 @@ const parse = (text, file) => {
 function scoreLedger({ repoDir, ref = "main", ledgerDir = DEFAULT_LEDGER, policyFile = DEFAULT_POLICY } = {}) {
   if (!MAIN_REFS.includes(ref)) fail("INVALID_REF", `the ledger is scored on main only (${MAIN_REFS.join(", ")}), not ${String(ref)}`);
   const refCommit = git(repoDir, ["rev-parse", "--verify", `${ref}^{commit}`]).trim();
+  // Append-only over the whole history: no record file (anything below a forecast folder)
+  // may ever have been deleted, modified or replaced on main. Scoring only the current tree
+  // would let a deleted forecast or resolution vanish from the statistics without a trace.
+  const removed = git(repoDir, ["log", "--first-parent", "--no-renames", "--diff-filter=DMT", "--name-only", "--format=", ref, "--", ledgerDir])
+    .split("\n").filter(Boolean)
+    .filter((file) => path.posix.relative(ledgerDir, file).split("/").length > 1);
+  if (removed.length) fail("LEDGER_TAMPERED", `ledger records were deleted or changed on ${ref}: ${[...new Set(removed)].sort().join(", ")}`);
   const policy = v2.validatePolicy(parse(show(repoDir, ref, policyFile), policyFile));
   const files = git(repoDir, ["ls-tree", "-r", "--name-only", ref, "--", ledgerDir]).split("\n").filter(Boolean);
 

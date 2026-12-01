@@ -16,9 +16,11 @@ Any other file below a forecast folder stops the scoring (`LEDGER_LAYOUT`).
 
 ## Rules
 
-1. **One file per version, never edited or deleted.**
-   - A change is a new version file, `v2.json`, that names the commitment of `v1.json`.
-   - A version file changed after it was witnessed stops the scoring (`LEDGER_TAMPERED`).
+1. **Append-only: no record file is ever edited or deleted.**
+   - This covers every file below a forecast folder: versions, the resolution and evidence.
+   - A change to a forecast is a new version file, `v2.json`, that names the commitment of `v1.json`.
+   - The scorer checks main's whole first-parent history, not only the current tree. A record file that was ever deleted, changed or replaced stops the scoring (`LEDGER_TAMPERED`), so an unfavourable result cannot quietly disappear.
+   - Top-level notes such as this README may change.
 2. **Through a pull request only.**
    - A forecast enters `main` only by a merged pull request. The merge commit is its witness (GIT_MERGE, `src/git-witness.cjs`).
    - A file pushed straight to `main` has no witness: it is reported in `issues` and scored as `UNWITNESSED`.

@@ -97,6 +97,40 @@ test("a forecast changed after it was witnessed stops the scoring", () => {
   }
 });
 
+test("deleting a recorded forecast, resolution or evidence stops the scoring", () => {
+  const FAIL_LOG = "  55 passing (3s)\n  1 failing\n";
+  for (const [label, remove] of [
+    ["the whole forecast folder", (r) => fs.rmSync(path.join(r.dir, DEFAULT_LEDGER, "led-11"), { recursive: true })],
+    ["only the resolution", (r) => fs.rmSync(path.join(r.dir, at("led-11", "resolution.json")))],
+    ["only the evidence", (r) => fs.rmSync(path.join(r.dir, at("led-11", `evidence/${sha(FAIL_LOG)}.log`)))],
+  ]) {
+    const r = repo();
+    try {
+      const f = forecast("led-11", 0.9);
+      r.merge("forecast", [[at("led-11", "v1.json"), json(f)]], "2027-06-01T10:00:00Z");
+      r.merge("resolution", [[at("led-11", "resolution.json"), json(resolution(f, { outcome: "FAIL", evidence: { uri: "synthetic://run/1/tests.log", sha256: sha(FAIL_LOG) } }))],
+        [at("led-11", `evidence/${sha(FAIL_LOG)}.log`), FAIL_LOG]], "2027-06-20T00:00:00Z");
+      assert.equal(scoreLedger({ repoDir: r.dir }).report.nScored, 1, "an unfavourable result is scored");
+      r.git(["checkout", "-q", "-b", "remove"], "2027-06-21T00:00:00Z");
+      remove(r);
+      r.git(["add", "-A"], "2027-06-21T00:00:00Z");
+      r.git(["commit", "-q", "-m", "remove"], "2027-06-21T00:00:00Z");
+      r.git(["checkout", "-q", "main"], "2027-06-21T00:00:00Z");
+      r.git(["merge", "-q", "--no-ff", "-m", "merge remove", "remove"], "2027-06-21T00:00:00Z");
+      assert.throws(() => scoreLedger({ repoDir: r.dir }), (e) => e.code === "LEDGER_TAMPERED", label);
+    } finally {
+      r.cleanup();
+    }
+  }
+  const r = repo();
+  try {
+    r.merge("notes", [[`${DEFAULT_LEDGER}/README.md`, "edited notes\n"]], "2027-06-01T10:00:00Z");
+    assert.equal(scoreLedger({ repoDir: r.dir }).issues.length, 0, "top-level notes such as README.md may change");
+  } finally {
+    r.cleanup();
+  }
+});
+
 test("a forecast committed straight to main is reported and scored as unwitnessed", () => {
   const r = repo();
   try {
