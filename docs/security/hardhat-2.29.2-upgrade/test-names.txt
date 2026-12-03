@@ -1,0 +1,79 @@
+✔ deploys ERC-8004 via the official path; default wallet = owner is refused until a separate wallet is verified
+✔ only the accountable NFT owner with a PIE identity may bind; wallets are unique and never human
+✔ agent slots come from the operator's verified tier: 1 at Tier 0, 3 at Tier 1
+✔ NFT transfer deactivates the agent at once; a new owner starts a new epoch with zero XP
+✔ changing the agent wallet also needs a rebind and a new epoch
+✔ PENDING -> VALID after the challenge period; agent XP never flows into the operator's human XP
+✔ blocks self-dealing: operator, the agent itself and sibling agents cannot attest
+✔ rejects wrong recipient, unlisted attesters, foreign schemas and replays
+✔ a fleet of agents earns no faster per day than one agent (operator daily cap)
+✔ operator weekly cap holds across days, agents and attesters
+✔ one attester cannot feed one operator beyond its weekly budget; an independent attester can
+✔ per-agent daily cap and per-rule claim limit still apply
+✔ three fraud strikes deactivate all agents and block binding; strikes decay after 90 days
+✔ review fix: governance suspension survives unbind + rebind and can be set pre-emptively
+✔ review fix: an attester withdrawing first cannot prevent the fraud strike; XP is deducted once
+✔ review fix: an agent wallet that later creates a PIE identity deactivates the agent
+✔ governance can suspend a single agent
+✔ agent tier = min(own verified XP tier, operator tier)
+✔ fails closed: resolver pause, inactive agent, and a broken ERC-8004 upgrade
+✔ attests a valid review event for the author, with the Reformer Path bonus, and reports the UID
+✔ rejects a forged issuer signature without touching the chain
+✔ rejects a Tier 0 reviewer and an author without a PIE identity
+✔ turns an on-chain rule violation into a named rejection (daily cap)
+✔ recovers after a lost report: re-leased event is reported with the existing UID, never attested twice
+✔ revokes an attestation whose OctoPush source was deleted, once, and removes the XP
+✔ review fix: finalizes its own grants after the challenge period, so XP actually lands
+✔ review fix: a lost report is recovered even if the reviewer's tier dropped meanwhile
+✔ dry run changes nothing on chain and reports nothing
+✔ the production runner's human-readable ABIs match the compiled contracts
+✔ refuses to run with a wrong token, without an issuer address, or without deployBlock
+✔ returns an empty identity and None current path before Genesis
+✔ starts as Sovereign/Tier 0 with 25 XP even when targeting Praxis
+✔ rejects None and out-of-range target Paths
+✔ rejects a second Genesis regardless of selected target
+✔ keeps different wallet identities independent
+✔ rejects target changes before Genesis
+✔ changes only the selected target, never XP or earned Tier
+✔ rejects invalid target updates after Genesis
+✔ permits only adjacent upward Tier changes
+✔ returns the next Tier, but rejects going beyond Praxis
+✔ does not expose any public/admin XP or Tier mutation entrypoint
+✔ assigns each rule to one Path, write-once, governance only
+✔ refuses rules without a Path; pays the bonus only on the member's selected Path
+✔ the bonus counts against the caps: focus never raises the speed limit
+✔ revocation deducts exactly the amount earned, bonus included
+✔ earns Tier 1 after the qualification period with sustained growth, and nothing is paid
+✔ holding the threshold is not enough: XP must grow during the period
+✔ revoked XP below the threshold lets anyone cancel the qualification
+✔ a revocation during the period voids completion even if nobody cancelled
+✔ review fix: a dip below the threshold that recovers before anyone cancels still voids the clock
+✔ requires the next tier to be the member's selected goal
+✔ fails closed while the canonical XP registry is paused, and replaces burn-for-tier Ignition
+✔ refuses a reputation registry bound to a different identity registry
+✔ mirrors only finalized grants, once, with an epoch tag and an EAS reference
+✔ a new owner never inherits the old owner's record (epoch tag), and the old entry can be retracted
+✔ retracts revoked grants; a lifted suspension can be published again
+✔ ERC-8004 self-feedback rule: an operator who approves the publisher only blocks their own mirroring
+✔ pause blocks publishing only; a broken ERC-8004 upgrade never touches GFLO XP or tiers
+✔ publishes finalized grants; after a sale it ends the stale binding and retracts the entry
+✔ reports a wallet flip-back it cannot unbind, and retracts the entry while the agent is inactive
+✔ review fix: a transfer in the same block as the bind is still seen as a later change
+✔ review fix: re-setting the same wallet is not a flip-back; a suspended agent is not re-alerted
+✔ review fix: the keeper finalizes pending agent grants after the challenge period, then publishes them
+✔ review fix: the keeper refuses to run without the deployment block
+✔ review fix: a keeper that is also an operator never unbinds its own still-backed agent
+✔ accepts an allowed attestation as PENDING, finalizes only after the challenge period
+✔ rejects foreign schemas that point at this resolver
+✔ enforces attester allowlist, trust level and no self-attestation
+✔ rejects missing PIE identity, irrevocable, expiring and unknown-rule attestations
+✔ blocks event and evidence replay
+✔ enforces per-rule claim limit and daily cap
+✔ attester EAS revoke removes VALID XP; governance revoke is not double-counted
+✔ pause fails closed for new XP and reads, but still allows attester withdrawal
+✔ keeps the verifier/attestor split via EAS delegated attestation
+✔ plugs into TrustedXPSourceRegistryV02 and EffectiveTierGateV01 unchanged
+✔ keeps baseline reads and Tier 0 authorization functional when unpaused
+✔ denies policy, registry, and Tier gate reads on policy-only pause
+✔ resumes normal reads after owner unpauses policy
+✔ keeps Registry stop independent of policy stop

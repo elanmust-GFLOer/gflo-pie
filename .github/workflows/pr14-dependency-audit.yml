@@ -47,8 +47,10 @@ jobs:
           node - <<'NODE'
           const p = require('./package-lock.json').packages;
           if(p['node_modules/tmp']?.version !== '0.2.7') throw Error('tmp lock mismatch');
-          if(p['node_modules/ws']?.version !== '8.21.1') throw Error('ethers ws lock mismatch');
-          if(Object.entries(p).some(([key,value]) => (key.endsWith('/tmp') && value.version === '0.0.33') || (key.endsWith('/ws') && value.version === '8.17.1'))) throw Error('legacy affected installed lock node');
+          if(p['node_modules/hardhat']?.version !== '2.29.2') throw Error('hardhat lock mismatch');
+          if(p['node_modules/ethers/node_modules/ws']?.version !== '8.23.0') throw Error('ethers ws lock mismatch');
+          if(p['node_modules/hardhat/node_modules/ws']?.version !== '7.5.14') throw Error('hardhat ws lock mismatch');
+          if(Object.entries(p).some(([key,value]) => (key.endsWith('/tmp') && value.version === '0.0.33') || (key.endsWith('/ws') && ['8.17.1','8.21.1','7.5.13'].includes(value.version)))) throw Error('legacy affected installed lock node');
           NODE
       - name: Collect RAW online npm audit and actual exit code
         run: |
