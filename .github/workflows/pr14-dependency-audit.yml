@@ -5,13 +5,21 @@ on:
     paths:
       - 'tests-v02/package.json'
       - 'tests-v02/package-lock.json'
+      - 'tests-v02/dependency-acceptance.cjs'
+      - 'docs/security/dependency-risk-register-v0.2/**'
       - '.github/workflows/pr14-dependency-audit.yml'
   push:
-    branches: [security/hardhat-dependency-hardening-20261021]
+    branches: [main, security/hardhat-dependency-hardening-20261021]
     paths:
       - 'tests-v02/package.json'
       - 'tests-v02/package-lock.json'
+      - 'tests-v02/dependency-acceptance.cjs'
+      - 'docs/security/dependency-risk-register-v0.2/**'
       - '.github/workflows/pr14-dependency-audit.yml'
+  # Weekly on main: new advisories and expired acceptances turn the check red without any push.
+  schedule:
+    - cron: '41 5 * * 1'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -88,13 +96,12 @@ jobs:
           path: tests-v02/evidence/dependencies/
           if-no-files-found: error
           retention-days: 90
+      - name: Self-test the acceptance rule (offline)
+        run: node --test dependency-acceptance.test.cjs
       - name: Enforce no-unaccepted-advisories acceptance gate
         run: |
           set -euo pipefail
           test -f evidence/dependencies/npm-audit-exit-code.txt
-          code="$(cat evidence/dependencies/npm-audit-exit-code.txt)"
-          if [ "$code" != 0 ]; then
-            echo "::error::PR14 dependency acceptance remains OPEN: npm audit exit code=$code. Fix or explicitly accept each remaining advisory in a separate approved risk register."
-            exit 1
-          fi
-          echo 'No npm audit vulnerabilities reported for this pinned run.'
+          # Passes only if every reported advisory is accepted by the owner-decided register v0.2, for the
+          # same package, unexpired, and the lockfile is the one the register measured.
+          node dependency-acceptance.cjs evidence/dependencies/npm-audit-raw.json evidence/dependencies/npm-audit-exit-code.txt ../docs/security/dependency-risk-register-v0.2/register.json package-lock.json
