@@ -1,0 +1,1001 @@
+{
+  "registerVersion": "gflo-pie.dependency-risk-register.v0.1",
+  "status": "PROPOSED",
+  "note": "A proposal for the owner. Nothing here is accepted: every entry stays PENDING until the owner records a decision. Fixing a package or accepting its risk is the owner's decision under docs/HARDHAT-DEPENDENCY-REMEDIATION-GATE-V01.md.",
+  "scope": "tests-v02 (PIE v0.2 contract tests; Hardhat 2.26.3)",
+  "measurement": {
+    "command": "npm audit --json --package-lock-only",
+    "at": "2026-12-03T21:00:37Z",
+    "node": "v22.23.5",
+    "npm": "10.9.9",
+    "exitCode": 1,
+    "gitCommit": "e56ca9df360b51731fba1bc300ec144fc39e7b2e",
+    "sha256": {
+      "tests-v02/package.json": "80ae8534052923a27f052953dde4266a68f80eba77edc690539a83c715b54106",
+      "tests-v02/package-lock.json": "b2b37054f8baf07f4f2162c8138c346bd3eea75e8fa65423b9af4849cec0e7b6",
+      "npm-audit-raw.json": "7262266632ea513f6165848c2fa7de91fb69d514ec7c8fa88d316751c018d371"
+    },
+    "counts": {
+      "info": 0,
+      "low": 9,
+      "moderate": 2,
+      "high": 11,
+      "critical": 0,
+      "total": 22
+    }
+  },
+  "context": [
+    "tests-v02/hardhat.config.cjs overrides TASK_COMPILE_SOLIDITY_GET_SOLC_BUILD with the lockfile-bound solc-js 0.8.28 (solc/soljson.js): no compiler download.",
+    "tests-v02/hardhat.config.cjs defines only the in-process `hardhat` network (chainId 31337): no external RPC, no Sepolia, no mnemonics.",
+    "The CI jobs that install tests-v02 (pie-v02-tests, pr14-dependency-audit, sepolia-legacy-pie-audit) run `npm ci --ignore-scripts`, `hardhat compile` and `hardhat test`; none passes --parallel, none runs `hardhat node`, and all run with `permissions: contents: read`.",
+    "Hardhat 2.26.3 (internal/util/ci-detection.js) treats GitHub Actions, CI=true and Linux without DISPLAY as a CI server. On a CI server it sends no analytics (internal/cli/analytics.js), reports nothing to Sentry (internal/sentry/reporter.js) and shows no version notification (internal/cli/cli.js).",
+    "Outside CI, Hardhat sends analytics and Sentry reports only after an explicit telemetry consent, and, after a failed `hardhat test` in an interactive terminal, checks GitHub for a newer release through undici (internal/cli/version-notifier.js)."
+  ],
+  "whatIf": [
+    {
+      "id": "W1",
+      "change": "hardhat 2.26.3 -> 2.30.0 (nothing else)",
+      "commands": [
+        "npm install --package-lock-only --ignore-scripts --no-audit --no-fund",
+        "npm audit --json --package-lock-only"
+      ],
+      "counts": {
+        "info": 0,
+        "low": 12,
+        "moderate": 3,
+        "high": 5,
+        "critical": 0,
+        "total": 20
+      },
+      "leavesLeft": [
+        "cookie (low)",
+        "diff (low)",
+        "elliptic (low)",
+        "glob (moderate)",
+        "minimatch (moderate)",
+        "serialize-javascript (high)",
+        "ws (high)"
+      ],
+      "resolved": {
+        "hardhat": [
+          "2.30.0"
+        ],
+        "mocha": [
+          "11.8.0"
+        ],
+        "undici": [
+          "6.29.1"
+        ],
+        "adm-zip": [
+          "0.6.1"
+        ],
+        "uuid": [],
+        "@fastify/busboy": [],
+        "follow-redirects": [
+          "1.16.3"
+        ],
+        "ws": [
+          "7.5.14",
+          "8.21.1"
+        ],
+        "serialize-javascript": [
+          "6.0.2"
+        ],
+        "cookie": [
+          "0.4.2"
+        ],
+        "elliptic": [
+          "6.6.1"
+        ]
+      },
+      "lockSha256": "b82af5e30f7ac1680e7cf233ae6de5396ead26f2dce5d0d4472aebfc9a666c9a"
+    },
+    {
+      "id": "W2",
+      "change": "W1, plus overrides ethers > ws 8.23.1 and hardhat > ws 7.5.14",
+      "commands": [
+        "npm install --package-lock-only --ignore-scripts --no-audit --no-fund",
+        "npm audit --json --package-lock-only"
+      ],
+      "counts": {
+        "info": 0,
+        "low": 14,
+        "moderate": 3,
+        "high": 1,
+        "critical": 0,
+        "total": 18
+      },
+      "leavesLeft": [
+        "cookie (low)",
+        "diff (low)",
+        "elliptic (low)",
+        "glob (moderate)",
+        "minimatch (moderate)",
+        "serialize-javascript (high)"
+      ],
+      "resolved": {
+        "hardhat": [
+          "2.30.0"
+        ],
+        "mocha": [
+          "11.8.0"
+        ],
+        "undici": [
+          "6.29.1"
+        ],
+        "adm-zip": [
+          "0.6.1"
+        ],
+        "uuid": [],
+        "@fastify/busboy": [],
+        "follow-redirects": [
+          "1.16.3"
+        ],
+        "ws": [
+          "7.5.14",
+          "8.23.1"
+        ],
+        "serialize-javascript": [
+          "6.0.2"
+        ],
+        "cookie": [
+          "0.4.2"
+        ],
+        "elliptic": [
+          "6.6.1"
+        ]
+      },
+      "lockSha256": "adc3782cd6b57947d7412edba633fefaf3fef2d46ebea6c2774474c995ffe843"
+    }
+  ],
+  "whatIfNote": "Lockfiles generated by npm in a scratch directory and audited; nothing was installed, compiled or run, and tests-v02 is unchanged. W2's manifest and audit are kept in what-if-hardhat-2.30.0/ (the manifest as package.what-if.json, so that no tool reads it as a real package.json). Whether tests-v02 compiles and passes under Hardhat 2.30.0, and whether the bytecode stays the same, is NOT known: the upgrade PR must show it (remediation gate §5).",
+  "leaves": [
+    {
+      "package": "@fastify/busboy",
+      "severity": "high",
+      "installed": [
+        {
+          "path": "@fastify/busboy",
+          "version": "2.1.1"
+        }
+      ],
+      "requiredBy": [
+        "undici (^2.0.0)"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-x8mw-p69m-v3mx",
+          "title": "@fastify/busboy vulnerable to Denial of Service via prototype-named multipart part header",
+          "severity": "high",
+          "vulnerableRange": ">=1.0.0 <3.2.1",
+          "url": "https://github.com/advisories/GHSA-x8mw-p69m-v3mx"
+        },
+        {
+          "id": "GHSA-gxm5-99cw-xjw9",
+          "title": "@fastify/busboy vulnerable to CRLF injection via multipart Content-Disposition filename and name",
+          "severity": "moderate",
+          "vulnerableRange": "<3.2.2",
+          "url": "https://github.com/advisories/GHSA-gxm5-99cw-xjw9"
+        }
+      ],
+      "fix": {
+        "available": false
+      },
+      "runsIn": "test tooling only: undici's multipart (FormData) parser",
+      "reachability": {
+        "evidence": [
+          "No Hardhat 2.26.3 source under internal/ uses formData or busboy; undici loads busboy only to parse multipart bodies."
+        ],
+        "notDemonstrated": [
+          "That no transitive code parses a multipart response: static reading only."
+        ],
+        "wouldDemonstrate": [
+          "The same outbound-connection evidence as undici; no multipart response can arrive without a request."
+        ]
+      },
+      "proposal": {
+        "decision": "fix-by-hardhat-2.30-upgrade",
+        "mitigation": "Comes with undici 5.x; in whatIf W1 (undici 6.29.1) @fastify/busboy is no longer installed. Same interim bounds as undici until the Hardhat 2.26.3 → 2.30.0 upgrade PR (same major version; measured in whatIf W1/W2) merges.",
+        "threatModel": "Attacker-controlled input reaching this package on a developer machine or a CI runner. No contract, deployment or chain transaction depends on it; CI runners hold no secrets and a contents: read token.",
+        "owner": "github:elanmust-GFLOer",
+        "expiresAt": "2027-03-31",
+        "reopenWhen": [
+          "undici is reopened"
+        ]
+      },
+      "decision": {
+        "status": "PENDING",
+        "by": null,
+        "at": null,
+        "expiresAt": null,
+        "note": null
+      }
+    },
+    {
+      "package": "adm-zip",
+      "severity": "high",
+      "installed": [
+        {
+          "path": "adm-zip",
+          "version": "0.4.16"
+        }
+      ],
+      "requiredBy": [
+        "hardhat (^0.4.16)"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-xcpc-8h2w-3j85",
+          "title": "adm-zip: Crafted ZIP file triggers 4GB memory allocation",
+          "severity": "high",
+          "vulnerableRange": "<0.6.0",
+          "url": "https://github.com/advisories/GHSA-xcpc-8h2w-3j85"
+        },
+        {
+          "id": "GHSA-7q85-xj36-vmfc",
+          "title": "adm-zip: Uncontrolled memory allocation via the declared uncompressed size (DoS)",
+          "severity": "high",
+          "vulnerableRange": "<0.6.1",
+          "url": "https://github.com/advisories/GHSA-7q85-xj36-vmfc"
+        },
+        {
+          "id": "GHSA-rcw4-f5rp-g42v",
+          "title": "adm-zip: Decompression-bomb protection (fix for CVE-2026-39244) can be bypassed by declaring uncompressed size as 0",
+          "severity": "high",
+          "vulnerableRange": "<=0.6.0",
+          "url": "https://github.com/advisories/GHSA-rcw4-f5rp-g42v"
+        },
+        {
+          "id": "GHSA-j5f4-cc29-5x44",
+          "title": "adm-zip extraction preserves SUID/SGID bits from untrusted ZIPs -> local privilege escalation",
+          "severity": "high",
+          "vulnerableRange": "<=0.6.0",
+          "url": "https://github.com/advisories/GHSA-j5f4-cc29-5x44"
+        },
+        {
+          "id": "GHSA-p634-w6r4-rjp2",
+          "title": "adm-zip: Duplicate ZIP entry names: getEntry() and extractAllTo() resolve to different content",
+          "severity": "moderate",
+          "vulnerableRange": "<=0.6.0",
+          "url": "https://github.com/advisories/GHSA-p634-w6r4-rjp2"
+        },
+        {
+          "id": "GHSA-c6fg-446q-cg94",
+          "title": "adm-zip: getDataAsync() bypasses the maxOutputLength size guard enforced by the synchronous getData() path",
+          "severity": "moderate",
+          "vulnerableRange": "<=0.6.0",
+          "url": "https://github.com/advisories/GHSA-c6fg-446q-cg94"
+        },
+        {
+          "id": "GHSA-8238-w5pm-2374",
+          "title": "adm-zip: Unhandled error event in async DEFLATE decompression crashes Node.js process (DoS)",
+          "severity": "high",
+          "vulnerableRange": "<=0.6.0",
+          "url": "https://github.com/advisories/GHSA-8238-w5pm-2374"
+        }
+      ],
+      "fix": {
+        "available": false
+      },
+      "runsIn": "test tooling only: Hardhat's native compiler downloader",
+      "reachability": {
+        "evidence": [
+          "Hardhat 2.26.3 requires adm-zip only in internal/solidity/compiler/downloader.js.",
+          "tests-v02/hardhat.config.cjs replaces the compiler lookup with the lockfile-bound solc-js, so the downloader does not run."
+        ],
+        "notDemonstrated": [
+          "That no other task reaches the downloader: static reading only."
+        ],
+        "wouldDemonstrate": [
+          "A compile and test run with an empty Hardhat compiler cache and no network, passing."
+        ]
+      },
+      "proposal": {
+        "decision": "fix-by-hardhat-2.30-upgrade",
+        "mitigation": "Hardhat 2.30.0 depends on adm-zip ^0.6.0: in whatIf W1 the lock resolves adm-zip 0.6.1 and all 7 advisories are gone. Until the Hardhat 2.26.3 → 2.30.0 upgrade PR (same major version; measured in whatIf W1/W2) merges: keep the compiler override; never let tests-v02 download compilers.",
+        "threatModel": "Attacker-controlled input reaching this package on a developer machine or a CI runner. No contract, deployment or chain transaction depends on it; CI runners hold no secrets and a contents: read token.",
+        "owner": "github:elanmust-GFLOer",
+        "expiresAt": "2027-03-31",
+        "reopenWhen": [
+          "the compiler override in tests-v02/hardhat.config.cjs is removed or changed",
+          "Hardhat is upgraded"
+        ]
+      },
+      "decision": {
+        "status": "PENDING",
+        "by": null,
+        "at": null,
+        "expiresAt": null,
+        "note": null
+      }
+    },
+    {
+      "package": "cookie",
+      "severity": "low",
+      "installed": [
+        {
+          "path": "cookie",
+          "version": "0.4.2"
+        }
+      ],
+      "requiredBy": [
+        "@sentry/node (^0.4.1)"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-pxg6-pf52-xh8x",
+          "title": "cookie accepts cookie name, path, and domain with out of bounds characters",
+          "severity": "low",
+          "vulnerableRange": "<0.7.0",
+          "url": "https://github.com/advisories/GHSA-pxg6-pf52-xh8x"
+        }
+      ],
+      "fix": {
+        "available": false
+      },
+      "runsIn": "developer machines only: Hardhat's Sentry error reporting (@sentry/node 5.30.0)",
+      "reachability": {
+        "evidence": [
+          "Hardhat 2.26.3 uses @sentry/node only in internal/sentry/, which reports nothing on a CI server and nothing without telemetry consent."
+        ],
+        "notDemonstrated": [
+          "Static reading only."
+        ],
+        "wouldDemonstrate": [
+          "The same outbound-connection evidence as undici."
+        ]
+      },
+      "proposal": {
+        "decision": "accept-bounded",
+        "mitigation": "Stays after the upgrade (whatIf W2; npm's only fix is hardhat-ethers 4.x, the Hardhat 3 line). No Hardhat telemetry consent on machines that run tests-v02. Retire with the Hardhat 3 migration workstream (remediation gate §5, P1).",
+        "threatModel": "Attacker-controlled input reaching this package on a developer machine or a CI runner. No contract, deployment or chain transaction depends on it; CI runners hold no secrets and a contents: read token.",
+        "owner": "github:elanmust-GFLOer",
+        "expiresAt": "2027-03-31",
+        "reopenWhen": [
+          "telemetry consent is given on a machine that runs tests-v02",
+          "Hardhat is upgraded"
+        ]
+      },
+      "decision": {
+        "status": "PENDING",
+        "by": null,
+        "at": null,
+        "expiresAt": null,
+        "note": null
+      }
+    },
+    {
+      "package": "elliptic",
+      "severity": "low",
+      "installed": [
+        {
+          "path": "elliptic",
+          "version": "6.6.1"
+        }
+      ],
+      "requiredBy": [
+        "@ethersproject/signing-key (6.6.1)"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-848j-6mx2-7j84",
+          "title": "Elliptic Uses a Cryptographic Primitive with a Risky Implementation",
+          "severity": "low",
+          "vulnerableRange": "<=6.6.1",
+          "url": "https://github.com/advisories/GHSA-848j-6mx2-7j84"
+        }
+      ],
+      "fix": {
+        "available": false
+      },
+      "runsIn": "test tooling only: the ethers v5 packages inside Hardhat (@ethersproject/signing-key)",
+      "reachability": {
+        "evidence": [
+          "The tests use ethers v6 (noble curves), not ethers v5.",
+          "Only synthetic test keys exist in tests-v02; no real key is ever loaded."
+        ],
+        "notDemonstrated": [
+          "Whether Hardhat itself signs anything through @ethersproject/signing-key during the tests."
+        ],
+        "wouldDemonstrate": [
+          "A trace of calls into @ethersproject/signing-key during a test run."
+        ]
+      },
+      "proposal": {
+        "decision": "accept-bounded",
+        "mitigation": "Stays after the upgrade (whatIf W2; npm's only fix is hardhat-ethers 4.x, the Hardhat 3 line). Never use real keys in tests-v02. Retire with the Hardhat 3 migration workstream (remediation gate §5, P1).",
+        "threatModel": "Attacker-controlled input reaching this package on a developer machine or a CI runner. No contract, deployment or chain transaction depends on it; CI runners hold no secrets and a contents: read token.",
+        "owner": "github:elanmust-GFLOer",
+        "expiresAt": "2027-03-31",
+        "reopenWhen": [
+          "a real key, mnemonic or signer is added to tests-v02",
+          "Hardhat is upgraded"
+        ]
+      },
+      "decision": {
+        "status": "PENDING",
+        "by": null,
+        "at": null,
+        "expiresAt": null,
+        "note": null
+      }
+    },
+    {
+      "package": "follow-redirects",
+      "severity": "high",
+      "installed": [
+        {
+          "path": "follow-redirects",
+          "version": "1.16.1"
+        }
+      ],
+      "requiredBy": [
+        "hardhat > solc (^1.12.1)",
+        "solc (^1.12.1)"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-mrwp-f3q8-3g9p",
+          "title": "follow-redirects: Cross-realm sensitiveHeaders arrays are discarded and custom credentials can follow redirects",
+          "severity": "high",
+          "vulnerableRange": ">=1.16.0 <=1.16.1",
+          "url": "https://github.com/advisories/GHSA-mrwp-f3q8-3g9p"
+        }
+      ],
+      "fix": {
+        "available": true,
+        "semverMajor": false
+      },
+      "runsIn": "test tooling only: solc-js loadRemoteVersion() (solc/wrapper.js), which downloads a remote compiler",
+      "reachability": {
+        "evidence": [
+          "solc/wrapper.js requires follow-redirects at load time, but only loadRemoteVersion() calls it; tests-v02 loads the bundled soljson.js and never calls loadRemoteVersion()."
+        ],
+        "notDemonstrated": [
+          "No run showed loadRemoteVersion() being called; this is a static reading."
+        ],
+        "wouldDemonstrate": [
+          "A trace (for example NODE_DEBUG=http) of `npm run compile` and `npm test` showing no outbound request from solc."
+        ]
+      },
+      "proposal": {
+        "decision": "fix-in-range",
+        "mitigation": "npm reports a fix without a major version change (1.16.2 and 1.16.3 exist). A lock regenerated by npm resolves 1.16.3 (whatIf W1). Update it through npm, never by hand, in the upgrade PR or a separate PR with pr14-dependency-audit evidence.",
+        "threatModel": "Attacker-controlled input reaching this package on a developer machine or a CI runner. No contract, deployment or chain transaction depends on it; CI runners hold no secrets and a contents: read token.",
+        "owner": "github:elanmust-GFLOer",
+        "expiresAt": null,
+        "reopenWhen": []
+      },
+      "decision": {
+        "status": "PENDING",
+        "by": null,
+        "at": null,
+        "expiresAt": null,
+        "note": null
+      }
+    },
+    {
+      "package": "serialize-javascript",
+      "severity": "high",
+      "installed": [
+        {
+          "path": "serialize-javascript",
+          "version": "6.0.2"
+        }
+      ],
+      "requiredBy": [
+        "mocha (^6.0.2)"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-5c6j-r48x-rmvq",
+          "title": "Serialize JavaScript is Vulnerable to RCE via RegExp.flags and Date.prototype.toISOString()",
+          "severity": "high",
+          "vulnerableRange": "<=7.0.2",
+          "url": "https://github.com/advisories/GHSA-5c6j-r48x-rmvq"
+        },
+        {
+          "id": "GHSA-qj8w-gfj5-8c6v",
+          "title": "Serialize JavaScript has CPU Exhaustion Denial of Service via crafted array-like objects",
+          "severity": "moderate",
+          "vulnerableRange": ">=5.0.0 <7.0.5",
+          "url": "https://github.com/advisories/GHSA-qj8w-gfj5-8c6v"
+        },
+        {
+          "id": "GHSA-m5mm-p8h7-m29v",
+          "title": "Serialize JavaScript: Cross-site scripting (XSS) via unescaped </script at the end of a serialized function body",
+          "severity": "low",
+          "vulnerableRange": "<7.1.3",
+          "url": "https://github.com/advisories/GHSA-m5mm-p8h7-m29v"
+        }
+      ],
+      "fix": {
+        "available": false
+      },
+      "runsIn": "test tooling only: Mocha's parallel mode (lib/nodejs/buffered-worker-pool.js)",
+      "reachability": {
+        "evidence": [
+          "Mocha 10.8.2 requires serialize-javascript only in lib/nodejs/buffered-worker-pool.js, used by --parallel.",
+          "No CI job, npm script or config enables parallel mode (Hardhat's test task sets it only with --parallel)."
+        ],
+        "notDemonstrated": [
+          "Static reading only."
+        ],
+        "wouldDemonstrate": [
+          "The CI test log showing a serial Mocha run (no worker pool)."
+        ]
+      },
+      "proposal": {
+        "decision": "accept-bounded",
+        "mitigation": "Stays after the upgrade: Hardhat 2.30.0 needs mocha ^11.1.0, and Mocha 11.8.0 still needs serialize-javascript ^6.0.2 (whatIf W2: 6.0.2, the only high left). Never run tests-v02 with --parallel. Retire with the Hardhat 3 migration workstream (remediation gate §5, P1) or a Mocha that drops serialize-javascript 6.",
+        "threatModel": "Attacker-controlled input reaching this package on a developer machine or a CI runner. No contract, deployment or chain transaction depends on it; CI runners hold no secrets and a contents: read token.",
+        "owner": "github:elanmust-GFLOer",
+        "expiresAt": "2027-03-31",
+        "reopenWhen": [
+          "any script, job or config enables --parallel or mocha.parallel",
+          "Hardhat or Mocha is upgraded"
+        ]
+      },
+      "decision": {
+        "status": "PENDING",
+        "by": null,
+        "at": null,
+        "expiresAt": null,
+        "note": null
+      }
+    },
+    {
+      "package": "undici",
+      "severity": "high",
+      "installed": [
+        {
+          "path": "undici",
+          "version": "5.29.0"
+        }
+      ],
+      "requiredBy": [
+        "hardhat (^5.14.0)"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-g9mf-h72j-4rw9",
+          "title": "Undici has an unbounded decompression chain in HTTP responses on Node.js Fetch API via Content-Encoding leads to resource exhaustion",
+          "severity": "moderate",
+          "vulnerableRange": "<6.23.0",
+          "url": "https://github.com/advisories/GHSA-g9mf-h72j-4rw9"
+        },
+        {
+          "id": "GHSA-2mjp-6q6p-2qxm",
+          "title": "Undici has an HTTP Request/Response Smuggling issue",
+          "severity": "moderate",
+          "vulnerableRange": "<6.24.0",
+          "url": "https://github.com/advisories/GHSA-2mjp-6q6p-2qxm"
+        },
+        {
+          "id": "GHSA-vrm6-8vpv-qv8q",
+          "title": "Undici has Unbounded Memory Consumption in WebSocket permessage-deflate Decompression",
+          "severity": "high",
+          "vulnerableRange": "<6.24.0",
+          "url": "https://github.com/advisories/GHSA-vrm6-8vpv-qv8q"
+        },
+        {
+          "id": "GHSA-v9p9-hfj2-hcw8",
+          "title": "Undici has Unhandled Exception in WebSocket Client Due to Invalid server_max_window_bits Validation",
+          "severity": "high",
+          "vulnerableRange": "<6.24.0",
+          "url": "https://github.com/advisories/GHSA-v9p9-hfj2-hcw8"
+        },
+        {
+          "id": "GHSA-4992-7rv2-5pvq",
+          "title": "Undici has CRLF Injection in undici via `upgrade` option",
+          "severity": "moderate",
+          "vulnerableRange": "<6.24.0",
+          "url": "https://github.com/advisories/GHSA-4992-7rv2-5pvq"
+        },
+        {
+          "id": "GHSA-p88m-4jfj-68fv",
+          "title": "undici vulnerable to HTTP header injection via Set-Cookie percent-decoding",
+          "severity": "moderate",
+          "vulnerableRange": "<6.27.0",
+          "url": "https://github.com/advisories/GHSA-p88m-4jfj-68fv"
+        },
+        {
+          "id": "GHSA-g8m3-5g58-fq7m",
+          "title": "undici vulnerable to Set-Cookie SameSite attribute downgrade via permissive substring matching",
+          "severity": "low",
+          "vulnerableRange": "<6.27.0",
+          "url": "https://github.com/advisories/GHSA-g8m3-5g58-fq7m"
+        },
+        {
+          "id": "GHSA-8xcm-r25x-g524",
+          "title": "undici vulnerable to downstream response desynchronization via retry interceptor",
+          "severity": "moderate",
+          "vulnerableRange": "<6.28.0",
+          "url": "https://github.com/advisories/GHSA-8xcm-r25x-g524"
+        },
+        {
+          "id": "GHSA-m8rv-5g2x-5cg5",
+          "title": "undici vulnerable to CRLF Injection via blob-like body 'type' property",
+          "severity": "moderate",
+          "vulnerableRange": "<6.28.0",
+          "url": "https://github.com/advisories/GHSA-m8rv-5g2x-5cg5"
+        },
+        {
+          "id": "GHSA-v3r7-h72x-cjcm",
+          "title": "undici vulnerable to cookie attribute injection via unsanitized domain and unparsed setCookie fields",
+          "severity": "moderate",
+          "vulnerableRange": "<6.28.0",
+          "url": "https://github.com/advisories/GHSA-v3r7-h72x-cjcm"
+        },
+        {
+          "id": "GHSA-35p6-xmwp-9g52",
+          "title": "undici vulnerable to HTTP response queue poisoning via keep-alive socket reuse",
+          "severity": "low",
+          "vulnerableRange": "<6.27.0",
+          "url": "https://github.com/advisories/GHSA-35p6-xmwp-9g52"
+        },
+        {
+          "id": "GHSA-r53p-7pc4-xj5r",
+          "title": "undici vulnerable to downstream response splitting via retry interceptor",
+          "severity": "low",
+          "vulnerableRange": "<6.28.1",
+          "url": "https://github.com/advisories/GHSA-r53p-7pc4-xj5r"
+        },
+        {
+          "id": "GHSA-2m5v-pch6-74hx",
+          "title": "undici vulnerable to TLS certificate validation bypass via dropped tls options in Agent",
+          "severity": "high",
+          "vulnerableRange": ">=4.0.0 <6.29.1",
+          "url": "https://github.com/advisories/GHSA-2m5v-pch6-74hx"
+        },
+        {
+          "id": "GHSA-qrxm-fqhp-jwvm",
+          "title": "undici vulnerable to Denial of Service via TLS 1.2 certificate-changing renegotiation",
+          "severity": "high",
+          "vulnerableRange": ">=4.2.1 <6.29.1",
+          "url": "https://github.com/advisories/GHSA-qrxm-fqhp-jwvm"
+        },
+        {
+          "id": "GHSA-9fm3-97px-rjf6",
+          "title": "undici WebSocket client vulnerable to Denial of Service via unbounded automatic PONG buffering",
+          "severity": "moderate",
+          "vulnerableRange": ">=5.15.0 <6.29.1",
+          "url": "https://github.com/advisories/GHSA-9fm3-97px-rjf6"
+        },
+        {
+          "id": "GHSA-vxpw-j846-p89q",
+          "title": "undici WebSocket client vulnerable to denial of service via fragment count bypass",
+          "severity": "high",
+          "vulnerableRange": "<6.27.0",
+          "url": "https://github.com/advisories/GHSA-vxpw-j846-p89q"
+        }
+      ],
+      "fix": {
+        "available": false
+      },
+      "runsIn": "test tooling, and on developer machines: Hardhat's HTTP client (downloads, analytics, version notifier, HTTP providers, JSON-RPC server)",
+      "reachability": {
+        "evidence": [
+          "Hardhat 2.26.3 requires undici in internal/util/request.js, internal/util/download.js, internal/core/providers/http.js, internal/hardhat-network/jsonrpc/server.js, internal/cli/analytics.js and internal/cli/version-notifier.js.",
+          "In CI none of these paths runs: no download (compiler override), no HTTP network, no `hardhat node`, no analytics or version notification on a CI server.",
+          "On a developer machine (not CI, interactive terminal) a failed `hardhat test` makes undici requests to api.github.com (version notifier). That path is reachable."
+        ],
+        "notDemonstrated": [
+          "That the CI runs make no undici request: static reading only.",
+          "Whether any of the 16 advisories is exploitable through the version-notifier request to api.github.com."
+        ],
+        "wouldDemonstrate": [
+          "A CI run with outbound connections logged (or blocked) during compile and test, kept as evidence."
+        ]
+      },
+      "proposal": {
+        "decision": "fix-by-hardhat-2.30-upgrade",
+        "mitigation": "npm finds no fix while hardhat is pinned to 2.26.3, but Hardhat 2.30.0 depends on undici ^6.28.0: in whatIf W1 the lock resolves undici 6.29.1 and all 16 advisories are gone. Until the Hardhat 2.26.3 → 2.30.0 upgrade PR (same major version; measured in whatIf W1/W2) merges (at the latest by the expiry): keep the tests on CI, or run them locally with CI=true, which turns off the version notifier and analytics; keep the in-process network only.",
+        "threatModel": "Attacker-controlled input reaching this package on a developer machine or a CI runner. No contract, deployment or chain transaction depends on it; CI runners hold no secrets and a contents: read token.",
+        "owner": "github:elanmust-GFLOer",
+        "expiresAt": "2027-03-31",
+        "reopenWhen": [
+          "an HTTP network, forking or `hardhat node` is added to tests-v02",
+          "tests-v02 runs anywhere that is not treated as CI without CI=true",
+          "an undici advisory rated critical appears",
+          "Hardhat is upgraded"
+        ]
+      },
+      "decision": {
+        "status": "PENDING",
+        "by": null,
+        "at": null,
+        "expiresAt": null,
+        "note": null
+      }
+    },
+    {
+      "package": "uuid",
+      "severity": "moderate",
+      "installed": [
+        {
+          "path": "uuid",
+          "version": "8.3.2"
+        }
+      ],
+      "requiredBy": [
+        "hardhat (^8.3.2)"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-w5hq-g745-h8pq",
+          "title": "uuid: Missing buffer bounds check in v3/v5/v6 when buf is provided",
+          "severity": "moderate",
+          "vulnerableRange": "<11.1.1",
+          "url": "https://github.com/advisories/GHSA-w5hq-g745-h8pq"
+        }
+      ],
+      "fix": {
+        "available": false
+      },
+      "runsIn": "developer machines only: Hardhat analytics client id",
+      "reachability": {
+        "evidence": [
+          "Hardhat 2.26.3 requires uuid only in internal/cli/analytics.js, which sends nothing on a CI server and nothing without telemetry consent.",
+          "The advisory is about v3/v5/v6 with a caller-supplied buffer."
+        ],
+        "notDemonstrated": [
+          "Which uuid function analytics.js calls, and with what arguments, has not been checked line by line."
+        ],
+        "wouldDemonstrate": [
+          "A reading of the analytics.js calls showing no buffer argument."
+        ]
+      },
+      "proposal": {
+        "decision": "fix-by-hardhat-2.30-upgrade",
+        "mitigation": "Hardhat 2.30.0 no longer depends on uuid; in whatIf W1 it is not installed. Until the Hardhat 2.26.3 → 2.30.0 upgrade PR (same major version; measured in whatIf W1/W2) merges: no Hardhat telemetry consent on machines that run tests-v02.",
+        "threatModel": "Attacker-controlled input reaching this package on a developer machine or a CI runner. No contract, deployment or chain transaction depends on it; CI runners hold no secrets and a contents: read token.",
+        "owner": "github:elanmust-GFLOer",
+        "expiresAt": "2027-03-31",
+        "reopenWhen": [
+          "telemetry consent is given on a machine that runs tests-v02",
+          "Hardhat is upgraded"
+        ]
+      },
+      "decision": {
+        "status": "PENDING",
+        "by": null,
+        "at": null,
+        "expiresAt": null,
+        "note": null
+      }
+    },
+    {
+      "package": "ws",
+      "severity": "high",
+      "installed": [
+        {
+          "path": "hardhat > ws",
+          "version": "7.5.13"
+        },
+        {
+          "path": "ws",
+          "version": "8.21.1"
+        }
+      ],
+      "requiredBy": [
+        "ethers (8.17.1)",
+        "hardhat (^7.4.6)"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-37g9-w4hg-h9qr",
+          "title": "ws: Memory exhaustion DoS via unbounded automatic pong responses",
+          "severity": "high",
+          "vulnerableRange": ">=8.0.0 <8.23.0",
+          "url": "https://github.com/advisories/GHSA-37g9-w4hg-h9qr"
+        },
+        {
+          "id": "GHSA-37g9-w4hg-h9qr",
+          "title": "ws: Memory exhaustion DoS via unbounded automatic pong responses",
+          "severity": "high",
+          "vulnerableRange": ">=7.0.0 <7.5.14",
+          "url": "https://github.com/advisories/GHSA-37g9-w4hg-h9qr"
+        }
+      ],
+      "fix": {
+        "available": false
+      },
+      "runsIn": "test tooling only: ethers WebSocketProvider (ws 8.21.1, via the existing override) and the Hardhat JSON-RPC server (hardhat > ws 7.5.13)",
+      "reachability": {
+        "evidence": [
+          "Hardhat 2.26.3 requires ws only in internal/hardhat-network/jsonrpc/server.js (`hardhat node`), which no CI job or npm script runs.",
+          "The tests use the in-process Hardhat provider through hardhat-ethers, not an ethers WebSocketProvider."
+        ],
+        "notDemonstrated": [
+          "That no test opens a WebSocket: static reading only."
+        ],
+        "wouldDemonstrate": [
+          "A test run with ws instrumented (or a grep of the test sources for WebSocketProvider and `ws://`), recorded as evidence."
+        ]
+      },
+      "proposal": {
+        "decision": "fix-in-range",
+        "mitigation": "Patch releases exist on both lines (8.23.0 and 7.5.14). Raise the existing override `ethers > ws` from 8.21.1 to 8.23.x and add `hardhat > ws` 7.5.14 (a patch on the 7.x line, not a blanket 8.x override, as the gate's §3 note on ws asks). The pr14-dependency-audit workflow pins `ws 8.21.1` in its lock check, so the same PR must update that check. Measured in whatIf W2: the ws advisory is gone. Separate PR or the upgrade PR, with full regression evidence.",
+        "threatModel": "Attacker-controlled input reaching this package on a developer machine or a CI runner. No contract, deployment or chain transaction depends on it; CI runners hold no secrets and a contents: read token.",
+        "owner": "github:elanmust-GFLOer",
+        "expiresAt": null,
+        "reopenWhen": []
+      },
+      "decision": {
+        "status": "PENDING",
+        "by": null,
+        "at": null,
+        "expiresAt": null,
+        "note": null
+      }
+    }
+  ],
+  "propagated": [
+    {
+      "package": "@ethereum-attestation-service/eas-contracts",
+      "severity": "high",
+      "direct": true,
+      "via": [
+        "hardhat"
+      ],
+      "fix": {
+        "available": false
+      },
+      "closesWhen": "its leaves (via) are fixed or accepted"
+    },
+    {
+      "package": "@ethersproject/abi",
+      "severity": "low",
+      "direct": false,
+      "via": [
+        "@ethersproject/hash"
+      ],
+      "fix": {
+        "available": false
+      },
+      "closesWhen": "its leaves (via) are fixed or accepted"
+    },
+    {
+      "package": "@ethersproject/abstract-provider",
+      "severity": "low",
+      "direct": false,
+      "via": [
+        "@ethersproject/transactions"
+      ],
+      "fix": {
+        "available": false
+      },
+      "closesWhen": "its leaves (via) are fixed or accepted"
+    },
+    {
+      "package": "@ethersproject/abstract-signer",
+      "severity": "low",
+      "direct": false,
+      "via": [
+        "@ethersproject/abstract-provider"
+      ],
+      "fix": {
+        "available": false
+      },
+      "closesWhen": "its leaves (via) are fixed or accepted"
+    },
+    {
+      "package": "@ethersproject/hash",
+      "severity": "low",
+      "direct": false,
+      "via": [
+        "@ethersproject/abstract-signer"
+      ],
+      "fix": {
+        "available": false
+      },
+      "closesWhen": "its leaves (via) are fixed or accepted"
+    },
+    {
+      "package": "@ethersproject/signing-key",
+      "severity": "low",
+      "direct": false,
+      "via": [
+        "elliptic"
+      ],
+      "fix": {
+        "available": false
+      },
+      "closesWhen": "its leaves (via) are fixed or accepted"
+    },
+    {
+      "package": "@ethersproject/transactions",
+      "severity": "low",
+      "direct": false,
+      "via": [
+        "@ethersproject/signing-key"
+      ],
+      "fix": {
+        "available": false
+      },
+      "closesWhen": "its leaves (via) are fixed or accepted"
+    },
+    {
+      "package": "@nomicfoundation/hardhat-chai-matchers",
+      "severity": "high",
+      "direct": true,
+      "via": [
+        "@nomicfoundation/hardhat-ethers",
+        "ethers"
+      ],
+      "fix": {
+        "available": true,
+        "package": "@nomicfoundation/hardhat-chai-matchers",
+        "version": "3.0.0",
+        "semverMajor": true
+      },
+      "closesWhen": "its leaves (via) are fixed or accepted"
+    },
+    {
+      "package": "@nomicfoundation/hardhat-ethers",
+      "severity": "high",
+      "direct": true,
+      "via": [
+        "ethers"
+      ],
+      "fix": {
+        "available": false
+      },
+      "closesWhen": "its leaves (via) are fixed or accepted"
+    },
+    {
+      "package": "@sentry/node",
+      "severity": "low",
+      "direct": false,
+      "via": [
+        "cookie"
+      ],
+      "fix": {
+        "available": false
+      },
+      "closesWhen": "its leaves (via) are fixed or accepted"
+    },
+    {
+      "package": "ethers",
+      "severity": "high",
+      "direct": true,
+      "via": [
+        "ws"
+      ],
+      "fix": {
+        "available": false
+      },
+      "closesWhen": "its leaves (via) are fixed or accepted"
+    },
+    {
+      "package": "hardhat",
+      "severity": "high",
+      "direct": true,
+      "via": [
+        "@ethersproject/abi",
+        "@sentry/node",
+        "adm-zip",
+        "mocha",
+        "undici",
+        "uuid"
+      ],
+      "fix": {
+        "available": false
+      },
+      "closesWhen": "its leaves (via) are fixed or accepted"
+    },
+    {
+      "package": "mocha",
+      "severity": "moderate",
+      "direct": false,
+      "via": [
+        "serialize-javascript"
+      ],
+      "fix": {
+        "available": false
+      },
+      "closesWhen": "its leaves (via) are fixed or accepted"
+    }
+  ]
+}
