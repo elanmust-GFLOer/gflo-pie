@@ -1,0 +1,559 @@
+{
+  "registerVersion": "gflo-pie.dependency-risk-register.v0.2",
+  "status": "DECIDED",
+  "supersedes": "docs/security/dependency-risk-register-v0.1 (PROPOSED; kept unchanged)",
+  "note": "The leaves left after the Hardhat 2.29.2 upgrade (#47), with the owner's decisions. Every entry is a bounded acceptance: it expires on its expiresAt and reopens on any of its reopenWhen conditions. Nothing here fixes a package.",
+  "scope": "tests-v02 (PIE v0.2 contract tests; Hardhat 2.29.2)",
+  "measurement": {
+    "command": "npm audit --json --package-lock-only",
+    "at": "2026-12-03T21:35:10Z",
+    "node": "v22.23.5",
+    "npm": "10.9.9",
+    "exitCode": 1,
+    "gitCommit": "cbc3cfd91ff83fc75fdb465e2ec0b42c65b8583a",
+    "sha256": {
+      "tests-v02/package.json": "734a92eaf793dc05ed87e3956185771b20307606cc5c9268ccf97dc0b9b1f970",
+      "tests-v02/package-lock.json": "fe0e95331e32580b43fb6697648dd4775c8eeca99fc0f2db648245f7f3ef73ff",
+      "npm-audit-raw.json": "33f307d7dd3bb27de37b5dc52746889529ec3cc7f3cc31379dad270e968b3414"
+    },
+    "counts": {
+      "info": 0,
+      "low": 14,
+      "moderate": 3,
+      "high": 1,
+      "critical": 0,
+      "total": 18
+    }
+  },
+  "closedByUpgrade": [
+    {
+      "package": "undici",
+      "by": "the Hardhat 2.29.2 upgrade and ws overrides (#47); see docs/security/hardhat-2.29.2-upgrade/"
+    },
+    {
+      "package": "@fastify/busboy",
+      "by": "the Hardhat 2.29.2 upgrade and ws overrides (#47); see docs/security/hardhat-2.29.2-upgrade/"
+    },
+    {
+      "package": "adm-zip",
+      "by": "the Hardhat 2.29.2 upgrade and ws overrides (#47); see docs/security/hardhat-2.29.2-upgrade/"
+    },
+    {
+      "package": "uuid",
+      "by": "the Hardhat 2.29.2 upgrade and ws overrides (#47); see docs/security/hardhat-2.29.2-upgrade/"
+    },
+    {
+      "package": "follow-redirects",
+      "by": "the Hardhat 2.29.2 upgrade and ws overrides (#47); see docs/security/hardhat-2.29.2-upgrade/"
+    },
+    {
+      "package": "ws",
+      "by": "the Hardhat 2.29.2 upgrade and ws overrides (#47); see docs/security/hardhat-2.29.2-upgrade/"
+    }
+  ],
+  "leaves": [
+    {
+      "package": "cookie",
+      "severity": "low",
+      "installed": [
+        {
+          "path": "cookie",
+          "version": "0.4.2"
+        }
+      ],
+      "requiredBy": [
+        "@sentry/node (^0.4.1)"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-pxg6-pf52-xh8x",
+          "title": "cookie accepts cookie name, path, and domain with out of bounds characters",
+          "severity": "low",
+          "vulnerableRange": "<0.7.0",
+          "url": "https://github.com/advisories/GHSA-pxg6-pf52-xh8x"
+        }
+      ],
+      "fix": {
+        "available": true,
+        "package": "@nomicfoundation/hardhat-chai-matchers",
+        "version": "3.0.0",
+        "semverMajor": true
+      },
+      "runsIn": "developer machines only: Hardhat's Sentry error reporting (@sentry/node 5.x)",
+      "reachability": {
+        "evidence": [
+          "Hardhat uses @sentry/node only in internal/sentry/, which reports nothing on a CI server and nothing without telemetry consent (see register v0.1)."
+        ],
+        "notDemonstrated": [
+          "Static reading only."
+        ],
+        "wouldDemonstrate": [
+          "A CI run with outbound connections logged during compile and test."
+        ]
+      },
+      "threatModel": "Attacker-controlled input reaching this package on a developer machine or a CI runner. No contract, deployment or chain transaction depends on it; CI runners hold no secrets and a contents: read token.",
+      "mitigation": "No Hardhat telemetry consent on machines that run tests-v02. npm's only fix is hardhat-ethers 4.x, the Hardhat 3 line.",
+      "owner": "github:elanmust-GFLOer",
+      "reopenWhen": [
+        "telemetry consent is given on a machine that runs tests-v02",
+        "Hardhat or Mocha is upgraded or downgraded",
+        "the expiry date passes"
+      ],
+      "decision": {
+        "status": "APPROVED",
+        "by": "github:elanmust-GFLOer",
+        "at": "2026-12-03",
+        "expiresAt": "2027-03-31",
+        "how": "The owner chose 'accept all six, bounded, until 2027-03-31' in the EA session on 2026-12-03. The owner's merge of this register is the binding confirmation."
+      }
+    },
+    {
+      "package": "diff",
+      "severity": "low",
+      "installed": [
+        {
+          "path": "diff",
+          "version": "7.0.0"
+        }
+      ],
+      "requiredBy": [
+        "mocha (^7.0.0)"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-73rr-hh4g-fpgx",
+          "title": "jsdiff has a Denial of Service vulnerability in parsePatch and applyPatch",
+          "severity": "low",
+          "vulnerableRange": ">=6.0.0 <8.0.3",
+          "url": "https://github.com/advisories/GHSA-73rr-hh4g-fpgx"
+        }
+      ],
+      "fix": {
+        "available": true,
+        "semverMajor": false
+      },
+      "runsIn": "test tooling only: Mocha's failure diff in reporters",
+      "reachability": {
+        "evidence": [
+          "Mocha 11.8.0 requires diff only in lib/reporters/base.js and calls only diff.createPatch, to print an assertion diff.",
+          "The advisory (GHSA-73rr-hh4g-fpgx) is about parsePatch and applyPatch, which Mocha does not call."
+        ],
+        "notDemonstrated": [
+          "Static reading only."
+        ],
+        "wouldDemonstrate": [
+          "A grep of the installed tree for parsePatch/applyPatch callers, kept as evidence."
+        ]
+      },
+      "threatModel": "Attacker-controlled input reaching this package on a developer machine or a CI runner. No contract, deployment or chain transaction depends on it; CI runners hold no secrets and a contents: read token.",
+      "mitigation": "None needed beyond not adding a caller of diff.parsePatch or diff.applyPatch to tests-v02.",
+      "owner": "github:elanmust-GFLOer",
+      "reopenWhen": [
+        "a test or tool in tests-v02 calls diff.parsePatch or diff.applyPatch",
+        "Hardhat or Mocha is upgraded or downgraded",
+        "the expiry date passes"
+      ],
+      "decision": {
+        "status": "APPROVED",
+        "by": "github:elanmust-GFLOer",
+        "at": "2026-12-03",
+        "expiresAt": "2027-03-31",
+        "how": "The owner chose 'accept all six, bounded, until 2027-03-31' in the EA session on 2026-12-03. The owner's merge of this register is the binding confirmation."
+      }
+    },
+    {
+      "package": "elliptic",
+      "severity": "low",
+      "installed": [
+        {
+          "path": "elliptic",
+          "version": "6.6.1"
+        }
+      ],
+      "requiredBy": [
+        "@ethersproject/signing-key (6.6.1)"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-848j-6mx2-7j84",
+          "title": "Elliptic Uses a Cryptographic Primitive with a Risky Implementation",
+          "severity": "low",
+          "vulnerableRange": "<=6.6.1",
+          "url": "https://github.com/advisories/GHSA-848j-6mx2-7j84"
+        }
+      ],
+      "fix": {
+        "available": true,
+        "package": "@nomicfoundation/hardhat-chai-matchers",
+        "version": "3.0.0",
+        "semverMajor": true
+      },
+      "runsIn": "test tooling only: the ethers v5 packages inside Hardhat (@ethersproject/signing-key)",
+      "reachability": {
+        "evidence": [
+          "The tests use ethers v6 (noble curves), not ethers v5.",
+          "Only synthetic test keys exist in tests-v02."
+        ],
+        "notDemonstrated": [
+          "Whether Hardhat itself signs anything through @ethersproject/signing-key during the tests."
+        ],
+        "wouldDemonstrate": [
+          "A trace of calls into @ethersproject/signing-key during a test run."
+        ]
+      },
+      "threatModel": "Attacker-controlled input reaching this package on a developer machine or a CI runner. No contract, deployment or chain transaction depends on it; CI runners hold no secrets and a contents: read token.",
+      "mitigation": "Never use real keys, mnemonics or signers in tests-v02. npm's only fix is hardhat-ethers 4.x, the Hardhat 3 line.",
+      "owner": "github:elanmust-GFLOer",
+      "reopenWhen": [
+        "a real key, mnemonic or signer is added to tests-v02",
+        "Hardhat or Mocha is upgraded or downgraded",
+        "the expiry date passes"
+      ],
+      "decision": {
+        "status": "APPROVED",
+        "by": "github:elanmust-GFLOer",
+        "at": "2026-12-03",
+        "expiresAt": "2027-03-31",
+        "how": "The owner chose 'accept all six, bounded, until 2027-03-31' in the EA session on 2026-12-03. The owner's merge of this register is the binding confirmation."
+      }
+    },
+    {
+      "package": "glob",
+      "severity": "moderate",
+      "installed": [
+        {
+          "path": "glob",
+          "version": "10.5.0"
+        }
+      ],
+      "requiredBy": [
+        "mocha (^10.4.5)"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-3g3m-2fjr-6pw4",
+          "title": "Glob: AbortSignal cancellation bypass allows post-timeout filesystem traversal",
+          "severity": "moderate",
+          "vulnerableRange": ">=9.0.0 <13.0.7",
+          "url": "https://github.com/advisories/GHSA-3g3m-2fjr-6pw4"
+        }
+      ],
+      "fix": {
+        "available": true,
+        "semverMajor": false
+      },
+      "runsIn": "test tooling only: Mocha's command-line file lookup",
+      "reachability": {
+        "evidence": [
+          "Mocha 11.8.0 requires glob only in lib/cli/lookup-files.js and lib/cli/watch-run.js.",
+          "Hardhat 2.29.2's test task creates `new Mocha(...)` and adds the test files itself; lib/mocha.js does not load lib/cli/.",
+          "No Hardhat 2.29.2 file under internal/ or builtin-tasks/ requires glob."
+        ],
+        "notDemonstrated": [
+          "That no module loads Mocha's CLI during `hardhat test`: static reading only."
+        ],
+        "wouldDemonstrate": [
+          "A list of modules loaded during `npm test` (for example a require hook), showing no mocha/lib/cli/ module."
+        ]
+      },
+      "threatModel": "Attacker-controlled input reaching this package on a developer machine or a CI runner. No contract, deployment or chain transaction depends on it; CI runners hold no secrets and a contents: read token.",
+      "mitigation": "Run tests-v02 only through `hardhat test` (npm test), never through the mocha command or --watch.",
+      "owner": "github:elanmust-GFLOer",
+      "reopenWhen": [
+        "tests-v02 is run through the mocha command line or with --watch",
+        "Hardhat or Mocha is upgraded or downgraded",
+        "the expiry date passes"
+      ],
+      "decision": {
+        "status": "APPROVED",
+        "by": "github:elanmust-GFLOer",
+        "at": "2026-12-03",
+        "expiresAt": "2027-03-31",
+        "how": "The owner chose 'accept all six, bounded, until 2027-03-31' in the EA session on 2026-12-03. The owner's merge of this register is the binding confirmation."
+      }
+    },
+    {
+      "package": "minimatch",
+      "severity": "moderate",
+      "installed": [
+        {
+          "path": "minimatch",
+          "version": "9.0.9"
+        }
+      ],
+      "requiredBy": [
+        "glob (^9.0.4)",
+        "mocha (^9.0.5)"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-g3hv-75wg-m249",
+          "title": "minimatch has potential denial of service via globparts amplification",
+          "severity": "moderate",
+          "vulnerableRange": ">=7.0.0 <11.0.1",
+          "url": "https://github.com/advisories/GHSA-g3hv-75wg-m249"
+        },
+        {
+          "id": "GHSA-c859-jr93-m5j4",
+          "title": "minimatch: minimatch.escape() output matches more or less than the literal input",
+          "severity": "moderate",
+          "vulnerableRange": ">=7.4.0 <=11.0.7",
+          "url": "https://github.com/advisories/GHSA-c859-jr93-m5j4"
+        }
+      ],
+      "fix": {
+        "available": true,
+        "semverMajor": false
+      },
+      "runsIn": "test tooling only: Mocha's command-line file lookup, and glob",
+      "reachability": {
+        "evidence": [
+          "Mocha 11.8.0 requires minimatch only in lib/cli/collect-files.js and lib/cli/watch-run.js, and through glob.",
+          "As for glob: Hardhat's test task does not load Mocha's CLI; no Hardhat 2.29.2 file requires minimatch."
+        ],
+        "notDemonstrated": [
+          "Static reading only."
+        ],
+        "wouldDemonstrate": [
+          "The same module list as for glob."
+        ]
+      },
+      "threatModel": "Attacker-controlled input reaching this package on a developer machine or a CI runner. No contract, deployment or chain transaction depends on it; CI runners hold no secrets and a contents: read token.",
+      "mitigation": "As for glob.",
+      "owner": "github:elanmust-GFLOer",
+      "reopenWhen": [
+        "tests-v02 is run through the mocha command line or with --watch",
+        "Hardhat or Mocha is upgraded or downgraded",
+        "the expiry date passes"
+      ],
+      "decision": {
+        "status": "APPROVED",
+        "by": "github:elanmust-GFLOer",
+        "at": "2026-12-03",
+        "expiresAt": "2027-03-31",
+        "how": "The owner chose 'accept all six, bounded, until 2027-03-31' in the EA session on 2026-12-03. The owner's merge of this register is the binding confirmation."
+      }
+    },
+    {
+      "package": "serialize-javascript",
+      "severity": "high",
+      "installed": [
+        {
+          "path": "serialize-javascript",
+          "version": "6.0.2"
+        }
+      ],
+      "requiredBy": [
+        "mocha (^6.0.2)"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-5c6j-r48x-rmvq",
+          "title": "Serialize JavaScript is Vulnerable to RCE via RegExp.flags and Date.prototype.toISOString()",
+          "severity": "high",
+          "vulnerableRange": "<=7.0.2",
+          "url": "https://github.com/advisories/GHSA-5c6j-r48x-rmvq"
+        },
+        {
+          "id": "GHSA-qj8w-gfj5-8c6v",
+          "title": "Serialize JavaScript has CPU Exhaustion Denial of Service via crafted array-like objects",
+          "severity": "moderate",
+          "vulnerableRange": ">=5.0.0 <7.0.5",
+          "url": "https://github.com/advisories/GHSA-qj8w-gfj5-8c6v"
+        },
+        {
+          "id": "GHSA-m5mm-p8h7-m29v",
+          "title": "Serialize JavaScript: Cross-site scripting (XSS) via unescaped </script at the end of a serialized function body",
+          "severity": "low",
+          "vulnerableRange": "<7.1.3",
+          "url": "https://github.com/advisories/GHSA-m5mm-p8h7-m29v"
+        }
+      ],
+      "fix": {
+        "available": true,
+        "semverMajor": false
+      },
+      "runsIn": "test tooling only: Mocha's parallel mode",
+      "reachability": {
+        "evidence": [
+          "Mocha 11.8.0 requires serialize-javascript only in lib/nodejs/buffered-worker-pool.js (parallel mode).",
+          "Hardhat 2.29.2's test task (builtin-tasks/test.js) sets mocha parallel only with --parallel; no CI job, npm script or config passes it."
+        ],
+        "notDemonstrated": [
+          "Static reading only."
+        ],
+        "wouldDemonstrate": [
+          "The CI test log showing a serial Mocha run (no worker pool)."
+        ]
+      },
+      "threatModel": "Attacker-controlled input reaching this package on a developer machine or a CI runner. No contract, deployment or chain transaction depends on it; CI runners hold no secrets and a contents: read token.",
+      "mitigation": "Never run tests-v02 with --parallel or mocha.parallel.",
+      "owner": "github:elanmust-GFLOer",
+      "reopenWhen": [
+        "any script, job or config enables --parallel or mocha.parallel",
+        "Hardhat or Mocha is upgraded or downgraded",
+        "the expiry date passes"
+      ],
+      "decision": {
+        "status": "APPROVED",
+        "by": "github:elanmust-GFLOer",
+        "at": "2026-12-03",
+        "expiresAt": "2027-03-31",
+        "how": "The owner chose 'accept all six, bounded, until 2027-03-31' in the EA session on 2026-12-03. The owner's merge of this register is the binding confirmation."
+      }
+    }
+  ],
+  "propagated": [
+    {
+      "package": "@ethereum-attestation-service/eas-contracts",
+      "severity": "low",
+      "via": [
+        "hardhat"
+      ],
+      "closesWhen": "its leaves (via) are fixed or accepted"
+    },
+    {
+      "package": "@ethersproject/abi",
+      "severity": "low",
+      "via": [
+        "@ethersproject/hash"
+      ],
+      "closesWhen": "its leaves (via) are fixed or accepted"
+    },
+    {
+      "package": "@ethersproject/abstract-provider",
+      "severity": "low",
+      "via": [
+        "@ethersproject/transactions"
+      ],
+      "closesWhen": "its leaves (via) are fixed or accepted"
+    },
+    {
+      "package": "@ethersproject/abstract-signer",
+      "severity": "low",
+      "via": [
+        "@ethersproject/abstract-provider"
+      ],
+      "closesWhen": "its leaves (via) are fixed or accepted"
+    },
+    {
+      "package": "@ethersproject/hash",
+      "severity": "low",
+      "via": [
+        "@ethersproject/abstract-signer"
+      ],
+      "closesWhen": "its leaves (via) are fixed or accepted"
+    },
+    {
+      "package": "@ethersproject/signing-key",
+      "severity": "low",
+      "via": [
+        "elliptic"
+      ],
+      "closesWhen": "its leaves (via) are fixed or accepted"
+    },
+    {
+      "package": "@ethersproject/transactions",
+      "severity": "low",
+      "via": [
+        "@ethersproject/signing-key"
+      ],
+      "closesWhen": "its leaves (via) are fixed or accepted"
+    },
+    {
+      "package": "@nomicfoundation/hardhat-chai-matchers",
+      "severity": "low",
+      "via": [
+        "@nomicfoundation/hardhat-ethers",
+        "hardhat"
+      ],
+      "closesWhen": "its leaves (via) are fixed or accepted"
+    },
+    {
+      "package": "@nomicfoundation/hardhat-ethers",
+      "severity": "low",
+      "via": [
+        "hardhat"
+      ],
+      "closesWhen": "its leaves (via) are fixed or accepted"
+    },
+    {
+      "package": "@sentry/node",
+      "severity": "low",
+      "via": [
+        "cookie"
+      ],
+      "closesWhen": "its leaves (via) are fixed or accepted"
+    },
+    {
+      "package": "hardhat",
+      "severity": "low",
+      "via": [
+        "@ethersproject/abi",
+        "@sentry/node"
+      ],
+      "closesWhen": "its leaves (via) are fixed or accepted"
+    },
+    {
+      "package": "mocha",
+      "severity": "moderate",
+      "via": [
+        "diff",
+        "glob",
+        "minimatch",
+        "serialize-javascript"
+      ],
+      "closesWhen": "its leaves (via) are fixed or accepted"
+    }
+  ],
+  "acceptance": {
+    "description": "What pr14-dependency-audit may accept: every advisory that npm audit reports must appear here, for the same package, and must not be past its expiresAt. Anything else keeps the check red.",
+    "entries": [
+      {
+        "package": "cookie",
+        "advisory": "GHSA-pxg6-pf52-xh8x",
+        "expiresAt": "2027-03-31"
+      },
+      {
+        "package": "diff",
+        "advisory": "GHSA-73rr-hh4g-fpgx",
+        "expiresAt": "2027-03-31"
+      },
+      {
+        "package": "elliptic",
+        "advisory": "GHSA-848j-6mx2-7j84",
+        "expiresAt": "2027-03-31"
+      },
+      {
+        "package": "glob",
+        "advisory": "GHSA-3g3m-2fjr-6pw4",
+        "expiresAt": "2027-03-31"
+      },
+      {
+        "package": "minimatch",
+        "advisory": "GHSA-g3hv-75wg-m249",
+        "expiresAt": "2027-03-31"
+      },
+      {
+        "package": "minimatch",
+        "advisory": "GHSA-c859-jr93-m5j4",
+        "expiresAt": "2027-03-31"
+      },
+      {
+        "package": "serialize-javascript",
+        "advisory": "GHSA-5c6j-r48x-rmvq",
+        "expiresAt": "2027-03-31"
+      },
+      {
+        "package": "serialize-javascript",
+        "advisory": "GHSA-qj8w-gfj5-8c6v",
+        "expiresAt": "2027-03-31"
+      },
+      {
+        "package": "serialize-javascript",
+        "advisory": "GHSA-m5mm-p8h7-m29v",
+        "expiresAt": "2027-03-31"
+      }
+    ]
+  }
+}
