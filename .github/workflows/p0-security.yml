@@ -1,8 +1,9 @@
 name: P0 security (SEC-01 regression, mutation gates, SEC-02 release gate)
 # SEC-01: a pending XP grant must not finalize after its attestor lost authorization (B01-B15, plus
-# mutation gates and a baseline reproduction). SEC-02: the security-release-gate job asserts that a
-# signature made before a revocation is unusable after re-authorization; it FAILS while SEC-02 is
-# open, so this workflow is red on main until SEC-02 is fixed. That is the release gate, by design.
+# mutation gates and a baseline reproduction). SEC-02: a signature made before a revocation must be
+# unusable after re-authorization; the proof signs the attestor epoch (E01-E09, plus mutation gates
+# and a baseline reproduction). The security-release-gate job asserts the SEC-02 behaviour; it was
+# red on main until SEC-02 was fixed and must stay green. Never weaken it to get green.
 # Local EVM only (Hardhat in-process network): no RPC, wallet, deployment or secret.
 on:
   pull_request:
@@ -43,8 +44,29 @@ jobs:
         run: npx hardhat test --no-compile test/XPPolicyV03.sec01-regression.cjs
       - name: SEC-01 mutation gates and baseline reproduction
         run: node mutation/sec01-mutations.cjs
+  sec02-epoch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: tests-v02
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.23.3'
+      - name: Locked install
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Compile (lockfile-bound solc-js 0.8.28)
+        run: npm run compile
+      - name: SEC-02 signed attestor epoch E01-E09
+        run: npx hardhat test --no-compile test/XPPolicyV03.sec02-epoch.cjs
+      - name: SEC-02 mutation gates and baseline reproduction
+        run: node mutation/sec02-mutations.cjs
   security-release-gate:
-    needs: sec01-regression
+    needs: [sec01-regression, sec02-epoch]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     defaults:
@@ -61,5 +83,5 @@ jobs:
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Compile (lockfile-bound solc-js 0.8.28)
         run: npm run compile
-      - name: SEC-02 release gate (fails while SEC-02 is open)
+      - name: SEC-02 release gate
         run: npx hardhat test --no-compile release-gate/XPPolicyV03.sec02-gate.cjs

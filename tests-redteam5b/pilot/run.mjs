@@ -117,7 +117,7 @@ await check("validated evidence is bound into an EIP-712 signed claim", async ()
   // processes demonstrate boundaries, not real organizational independence.
   assert.equal(checkedChild("evidence-checker.cjs", { evidence, expected }).verdict,
     "VALID_DETERMINISTIC_RESULT");
-  proof = [account, ruleId, eventFor(evidence), digest(evidence), 1n, 0n, 864000n];
+  proof = [account, ruleId, eventFor(evidence), digest(evidence), 1n, 0n, 864000n, 0n]; // 8th field: attestorEpoch (SEC-02), 0: the attestor is never removed
   signature = await f.signProof(proof);
   const receipt = await send("verifier", "xp", xp, "submit", [proof, attestor, signature]);
   claim = f.claimFromReceipt(receipt);

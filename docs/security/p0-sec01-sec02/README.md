@@ -1,8 +1,8 @@
 # P0 SEC-01 on XPPolicyV03, and the SEC-02 release gate
 
 **Status:**
-- **SEC-01:** fixed in the contract on this branch. This is a DRAFT for review.
-- **SEC-02:** OPEN. The fix is a proposal in [SEC-02-DESIGN.md](./SEC-02-DESIGN.md); no code yet.
+- **SEC-01:** fixed on `main` (#50).
+- **SEC-02:** fixed in the contract on this branch, in review: the proof signs the attestor epoch (see [SEC-02-DESIGN.md](./SEC-02-DESIGN.md) and the [SEC-02 section](#sec-02-the-signed-attestor-epoch) below).
 
 **Release decision:** Base Sepolia BLOCK; Production BLOCK / NO-GO. Nothing here deploys, signs or touches a chain.
 
@@ -20,7 +20,7 @@ This change supersedes the staging PR #24 on `main`, which it leaves untouched. 
 | `setAttestor` | a real `true → false` change increments the generation once. A repeated `true` is a no-op, and the generation can never roll back. |
 | `submit` | snapshots the generation into the grant |
 | `finalize` | `AttestorAuthorizationInvalidated` unless the attestor is still allowed **and** the generation is unchanged since submission |
-| ABI | two getters and one custom error added; `Proof`, the typehash, events and the 7-field `grants()` getter are unchanged |
+| ABI | two getters and one custom error added; events and the 7-field `grants()` getter are unchanged. (SEC-02 later changed `Proof`, the typehash and the EIP-712 domain; see below.) |
 
 **Bytecode:**
 - `XPPolicyV03`'s bytecode changes, as expected.
@@ -43,14 +43,14 @@ These are #24's regression plan, all 15 scenarios. #24 implemented 7. Each scena
 | B08 | after remove and re-add, a fresh proof | the new grant succeeds, the old one is invalid |
 | B09 | owner revokes a pending grant while paused | succeeds, no XP change |
 | B10 | a VALID grant, then attestor removal, then an explicit revoke | no cascade; revoke subtracts XP once |
-| B11 | an **unsubmitted** pre-revocation signature submitted after re-add | **still accepted**: the residual SEC-02 risk, asserted as it is today |
+| B11 | an **unsubmitted** pre-revocation signature submitted after re-add | `StaleAttestorEpoch`, no XP or quota used. Until SEC-02 this scenario asserted the residual risk (still accepted). |
 | B12 | reuse of an event, evidence or nonce | `Replay`, no quota refund |
 | B13 | the `grants()` shape, the Registry's required shape, the new getters | unchanged, accepted, present |
 | B14 | finalize while paused, then unpause, with a revoked attestor | `Paused`, then `AttestorAuthorizationInvalidated` |
 | B15 | a proof expiring after submission but before the challenge ends | finalizes |
 
 Results:
-- The full `tests-v02` suite: **94 passing**, the 79 existing tests plus these 15.
+- The full `tests-v02` suite: **94 passing** with SEC-01 (the 79 existing tests plus these 15), **103 passing** with SEC-02 (plus E01–E09).
 - `pie-v02-tests` and `pr14-dependency-audit` run them too.
 
 ## Mutation gates and baseline reproduction (`tests-v02/mutation/sec01-mutations.cjs`)
@@ -67,15 +67,33 @@ For each case, the script does the following:
 | M2 | the generation is not scoped by rule | killed by B05 (rule B wrongly invalidated) and by B02 (it reads the per-rule generation) |
 | M3 | finalize omits the current allowlist check | **equivalent mutant**, documented: every `true → false` change bumps the generation, so the generation check alone rejects the same grants. The allowlist check stays as defence in depth. |
 
+## SEC-02: the signed attestor epoch
+
+SEC-01 protected **submitted** grants. SEC-02 protects signatures that were **made but not yet submitted**.
+- **The fix:** the proof signs `attestorEpoch`, the attestor's current `attestorGeneration(ruleId, attestor)`.
+- **The check:** `submit` rejects any other epoch with `StaleAttestorEpoch`.
+- **The domain:** the EIP-712 domain is now version `"2"`.
+- **Effect:** after any revocation, every signature made earlier is unusable, even if the attestor is re-added.
+
+**This is a breaking change for signers.** [SEC-02-DESIGN.md](./SEC-02-DESIGN.md) holds:
+- the design;
+- the decisions on its three questions;
+- the in-repository signer inventory;
+- the E01–E09 scenarios (`tests-v02/test/XPPolicyV03.sec02-epoch.cjs`);
+- the SEC-02 mutation gates and baseline reproduction (`tests-v02/mutation/sec02-mutations.cjs`).
+
 ## The SEC-02 release gate
 
-`tests-v02/release-gate/XPPolicyV03.sec02-gate.cjs` asserts the **fixed** behaviour: a signature made before a revocation must be rejected after the attestor is re-authorized. Today it fails, and so does B11's mirror image.
+`tests-v02/release-gate/XPPolicyV03.sec02-gate.cjs` asserts the **fixed** behaviour: a signature made before a revocation must be rejected after the attestor is re-authorized.
+- It failed on `main` after #50, as intended.
+- With SEC-02 it passes, **unchanged**.
 
-`.github/workflows/p0-security.yml` runs two jobs on pull requests and on `main`:
-- `sec01-regression`: install, compile, B01–B15, and the mutation gates;
-- `security-release-gate`: SEC-02.
+`.github/workflows/p0-security.yml` runs three jobs on pull requests and on `main`:
+- `sec01-regression`: install, compile, B01–B15, and the SEC-01 mutation gates;
+- `sec02-epoch`: install, compile, E01–E09, and the SEC-02 mutation gates;
+- `security-release-gate`: SEC-02. It needs both jobs above.
 
-**This workflow is therefore red on `main` until SEC-02 is fixed. That is the gate, by design.** The gflo-ea readiness gate `gate-p0-security-release` will read that red run as MISMATCH. Today it reads MISMATCH because there is no run at all.
+The release gate stays as a regression gate. **Never weaken it to get green.** A red run on `main` again reads as MISMATCH in the gflo-ea readiness gate `gate-p0-security-release`.
 
 ## Still open before any Base Sepolia or production action
 
@@ -84,10 +102,10 @@ For each case, the script does the following:
 | 1. Authorization to edit and test | given by the owner for this PR (EA session, 2026-12-03) |
 | 2. A clean, pinned baseline | done: `main` `28900a5`, blob `b974067` verified before patching |
 | 3. B01/B02 baseline reproduction | done: the BASELINE mutation case |
-| 4. Full regression and mutation under **both** toolchains (solc 0.8.28 **and 0.8.34**) | 0.8.28 only, the lockfile-bound compiler; **0.8.34 not run** |
+| 4. Full regression and mutation under **both** toolchains (solc 0.8.28 **and 0.8.34**) | **partly**: B01–B15, E01–E09 and both mutation gates run under 0.8.28, the lockfile-bound compiler. The RT5B signed-EVM suites compile and exercise `XPPolicyV03` under 0.8.34, but **B/E and the mutation gates have not run under 0.8.34** |
 | 5. Pin one authoritative deployment compiler configuration; archive standard JSON, ABI, storage layout, runtime bytecode and build provenance | **open** |
 | 6. Migration and dependency mapping (Core, Registry, Gate, Ignition, token), the actual on-chain binding state | **open**: no deployment exists from this change |
-| 7. SEC-02 design | **proposed** ([SEC-02-DESIGN.md](./SEC-02-DESIGN.md)), not implemented |
+| 7. SEC-02 design | **implemented** on this branch, in review ([SEC-02-DESIGN.md](./SEC-02-DESIGN.md)) |
 | 8. Independent review and separate authorization before Base Sepolia or production | **open** |
 
 **Follow-up finding, not changed or tested here:** `XPAttestationResolverV01`, the EAS port of these rules, finalizes PENDING grants with the same pattern. It does not re-check the attester's rule authorization at finalize. It needs its own assessment.

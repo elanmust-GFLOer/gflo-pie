@@ -19,8 +19,9 @@ contract XPPolicyV03 is EIP712 {
     uint16 public constant HIGH_TRUST_FROM = 500;
     uint64 public constant CHALLENGE_PERIOD = 3 days; // PILOT parameter
 
+    // SEC-02: the attestor signs the authorization epoch it signs under (EIP-712 domain version "2").
     bytes32 public constant PROOF_TYPEHASH = keccak256(
-        "GFLOEvidence(address recipient,bytes32 ruleId,bytes32 eventId,bytes32 evidenceDigest,uint256 nonce,uint64 issuedAt,uint64 validUntil)"
+        "GFLOEvidence(address recipient,bytes32 ruleId,bytes32 eventId,bytes32 evidenceDigest,uint256 nonce,uint64 issuedAt,uint64 validUntil,uint256 attestorEpoch)"
     );
 
     enum Status { NONE, PENDING, VALID, REVOKED }
@@ -33,6 +34,7 @@ contract XPPolicyV03 is EIP712 {
         uint256 nonce;
         uint64 issuedAt;
         uint64 validUntil;
+        uint256 attestorEpoch; // must equal attestorGeneration[ruleId][attestor] at submit (SEC-02)
     }
     struct Grant {
         address recipient;
@@ -59,9 +61,10 @@ contract XPPolicyV03 is EIP712 {
     mapping(address => mapping(uint256 => uint32)) public dailyXP;
     mapping(address => mapping(uint256 => uint32)) public weeklyXP;
 
-    // Submission-time authorization epoch. An attestor removal invalidates
-    // every PENDING grant accepted in an earlier epoch for this exact rule.
-    // This does NOT invalidate signatures which have not been submitted yet.
+    // Authorization epoch per (ruleId, attestor); every real removal increments it.
+    // SEC-01: finalize rejects every PENDING grant accepted in an earlier epoch for this exact rule.
+    // SEC-02: submit rejects every proof not signed for the current epoch, so a signature made
+    // before a removal stays unusable after the attestor is re-added.
     mapping(bytes32 => mapping(address => uint256)) public attestorGeneration;
     mapping(bytes32 => uint256) public grantAttestorGeneration;
 
@@ -80,6 +83,7 @@ contract XPPolicyV03 is EIP712 {
     error TooEarly();
     error InvalidIdentity();
     error AttestorAuthorizationInvalidated();
+    error StaleAttestorEpoch();
 
     event GrantPending(bytes32 indexed claimId,address indexed recipient,address indexed attestor,uint16 amount,uint64 finalizesAt);
     event GrantFinalized(bytes32 indexed claimId,address indexed recipient,uint16 amount);
@@ -90,7 +94,7 @@ contract XPPolicyV03 is EIP712 {
 
     modifier onlyOwner() { if (msg.sender != owner) revert NotOwner(); _; }
 
-    constructor(address core,address safeOwner) EIP712("GFLO XP Evidence","1") {
+    constructor(address core,address safeOwner) EIP712("GFLO XP Evidence","2") {
         if (core.code.length == 0 || safeOwner == address(0)) revert BadSetup();
         pie = IPIEForVerifiedXP(core);
         owner = safeOwner;
@@ -121,7 +125,7 @@ contract XPPolicyV03 is EIP712 {
     function proofDigest(Proof calldata proof) public view returns(bytes32) {
         return _hashTypedDataV4(keccak256(abi.encode(
             PROOF_TYPEHASH,proof.recipient,proof.ruleId,proof.eventId,
-            proof.evidenceDigest,proof.nonce,proof.issuedAt,proof.validUntil
+            proof.evidenceDigest,proof.nonce,proof.issuedAt,proof.validUntil,proof.attestorEpoch
         )));
     }
 
@@ -132,6 +136,7 @@ contract XPPolicyV03 is EIP712 {
         if(!rule.active) revert InvalidRule();
         if(verifierRoles[msg.sender] < (rule.amount>=HIGH_TRUST_FROM ? 2 : 1)) revert NotVerifier();
         if(attestor==msg.sender || !ruleAttestors[proof.ruleId][attestor]) revert InvalidAttestor();
+        if(proof.attestorEpoch != attestorGeneration[proof.ruleId][attestor]) revert StaleAttestorEpoch();
         if(proof.recipient==address(0)||proof.eventId==bytes32(0)||proof.evidenceDigest==bytes32(0)) revert InvalidProof();
         if(proof.issuedAt>block.timestamp || proof.validUntil<block.timestamp || proof.validUntil<=proof.issuedAt) revert ProofExpired();
         if(!pie.getIdentity(proof.recipient).exists) revert InvalidIdentity();
