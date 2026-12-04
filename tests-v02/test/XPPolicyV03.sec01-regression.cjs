@@ -4,8 +4,8 @@ const { ethers } = require("hardhat");
 // P0 SEC-01: a PENDING grant must not finalize after its attestor lost authorization for the rule
 // at any time since submission (generation per (ruleId, attestor), snapshotted at submit).
 // Scenarios B01-B15 of docs/security/p0-sec01-sec02/README.md (from the PR #24 regression plan).
-// B11 documents the residual SEC-02 risk as it is today; the SEC-02 release gate
-// (tests-v02/release-gate/) asserts the fixed behaviour and stays red until SEC-02 lands.
+// B11 was the residual SEC-02 risk; since the SEC-02 fix (signed attestor epoch, EIP-712 version "2")
+// it asserts the rejection. The SEC-02 scenarios E01-E09 are in XPPolicyV03.sec02-epoch.cjs.
 
 const { CHALLENGE, DAY, PENDING, VALID, REVOKED, latest, advance, nextBlockAt, setup } = require("../sec-fixtures/xppolicy-v03.cjs");
 
@@ -119,17 +119,17 @@ describe("P0 SEC-01 — XPPolicyV03 attestor revocation invalidates pending gran
     await expect(policy.revoke(id, ethers.id("sec01.reason"))).to.be.revertedWithCustomError(policy, "BadGrantStatus");
   });
 
-  it("B11: SEC-02 OPEN — an unsubmitted signature from before a revocation is still accepted after re-adding (documented residual risk)", async function () {
-    const { policy, RULE_A, attestorA, alice, proof, submit } = await setup();
+  it("B11: an unsubmitted signature from before a revocation is rejected after re-adding (StaleAttestorEpoch, SEC-02 fixed)", async function () {
+    const { policy, verifier, RULE_A, attestorA, alice, proof } = await setup();
     const signedBefore = await proof(RULE_A, attestorA);
+    expect(signedBefore.p.attestorEpoch).to.equal(0n);
     await policy.setAttestor(RULE_A, attestorA.address, false);
     await policy.setAttestor(RULE_A, attestorA.address, true);
-    // The residual SEC-02 behaviour, asserted as it is today. The SEC-02 release gate asserts the opposite.
-    const id = await submit(signedBefore);
-    expect(await policy.grantAttestorGeneration(id)).to.equal(1n);
-    await advance(CHALLENGE);
-    await expect(policy.finalize(id)).to.emit(policy, "GrantFinalized");
-    expect(await policy.validEarnedXP(alice.address)).to.equal(100n);
+    expect(await policy.attestorGeneration(RULE_A, attestorA.address)).to.equal(1n);
+    await expect(policy.connect(verifier).submit(signedBefore.p, attestorA.address, signedBefore.sig))
+      .to.be.revertedWithCustomError(policy, "StaleAttestorEpoch");
+    expect(await policy.validEarnedXP(alice.address)).to.equal(0n);
+    expect(await policy.claimsPerRule(alice.address, RULE_A)).to.equal(0n);
   });
 
   it("B12: reusing an event, evidence or nonce is Replay and refunds no quota", async function () {

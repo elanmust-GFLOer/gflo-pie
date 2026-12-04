@@ -163,7 +163,7 @@ const {Wallet: EthersWallet}=req("ethers");
 const attestorWallet=new EthersWallet("0x"+"a6".repeat(32));
 const attestor=senders.attestor.address.toString();
 const rule=id("RT5_REAL_ATTESTED_1000"),event=id("RT5_AUTHENTIC_EVENT"),evidence=id("RT5_AUTHENTIC_EVIDENCE");
-const proof=[account,rule,event,evidence,777n,0n,172800n];
+const proof=[account,rule,event,evidence,777n,0n,172800n,0n]; // 8th field: attestorEpoch (SEC-02); no attestor is removed in this script, so it stays 0
 let claimId;
 async function proofSignature(p=proof){const hash=await read("xp",xp,"proofDigest",[p]);return attestorWallet.signingKey.sign(hash).serialized;}
 async function grantFromReceipt(receipt){
@@ -242,7 +242,7 @@ await check("Replay after revocation fails and paused Registry fails closed",asy
  const sig=await proofSignature();
  // A fresh, currently valid signature is intentionally reused with the
  // original event/evidence nullifiers, so expiry cannot mask replay protection.
- const replayProof=[account,rule,event,evidence,778n,BigInt(activeTimestamp),BigInt(activeTimestamp)+86400n];
+ const replayProof=[account,rule,event,evidence,778n,BigInt(activeTimestamp),BigInt(activeTimestamp)+86400n,0n];
  const replaySig=await proofSignature(replayProof);
  await send("verifier","xp",xp,"submit",[replayProof,attestor,replaySig],0);
  await send("outsider","xp",xp,"finalize",[claimId],0);
@@ -260,7 +260,7 @@ async function createAward(day,index){
  atDay(day);
  const proof2=[account,praxisRule,id("RT5B2_EVENT_"+index),
   id("RT5B2_EVIDENCE_"+index),BigInt(9000+index),
-  activeTimestamp,activeTimestamp+86400n];
+  activeTimestamp,activeTimestamp+86400n,0n];
  const signed=await proofSignature(proof2);
  const receipt=await send("verifier","xp",xp,"submit",[proof2,attestor,signed]);
  const uid=await grantFromReceipt(receipt);
@@ -289,7 +289,7 @@ await check("Week zero can accept two new PENDING claims; revocation keeps prior
 });
 await check("A fourth week-zero 1000 XP submission fails without consuming claim quota",async()=>{
  atDay(5);
- const attack=[account,praxisRule,id("RT5B2_CAP_EVENT"),id("RT5B2_CAP_EVIDENCE"),9900n,activeTimestamp,activeTimestamp+86400n];
+ const attack=[account,praxisRule,id("RT5B2_CAP_EVENT"),id("RT5B2_CAP_EVIDENCE"),9900n,activeTimestamp,activeTimestamp+86400n,0n];
  const count=await read("xp",xp,"claimsPerRule",[account,praxisRule]);
  await send("verifier","xp",xp,"submit",[attack,attestor,await proofSignature(attack)],0);
  assert.equal(await read("xp",xp,"claimsPerRule",[account,praxisRule]),count);

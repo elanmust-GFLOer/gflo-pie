@@ -1,4 +1,6 @@
-// Shared fixture for the P0 SEC-01 regression tests and the SEC-02 release gate (not a test file).
+// Shared fixture for the P0 SEC-01 regression tests, the SEC-02 epoch scenarios and the SEC-02
+// release gate (not a test file). Proofs are signed as GFLOEvidence in EIP-712 domain version "2",
+// over the attestor epoch read from the policy at signing time (attestorGeneration(ruleId, signer)).
 const { ethers } = require("hardhat");
 
 const DAY = 24 * 60 * 60;
@@ -13,6 +15,7 @@ const TYPES = {
     { name: "nonce", type: "uint256" },
     { name: "issuedAt", type: "uint64" },
     { name: "validUntil", type: "uint64" },
+    { name: "attestorEpoch", type: "uint256" },
   ],
 };
 
@@ -38,19 +41,21 @@ async function setup() {
   await policy.setAttestor(RULE_A, attestorA.address, true);
   const domain = {
     name: "GFLO XP Evidence",
-    version: "1",
+    version: "2",
     chainId: (await ethers.provider.getNetwork()).chainId,
     verifyingContract: await policy.getAddress(),
   };
   let n = 0;
-  // A fresh, unique, signed proof (event, evidence and nonce never reused unless overridden).
+  // A fresh, unique, signed proof (event, evidence and nonce never reused unless overridden). The
+  // attestor signs the epoch it currently holds for the rule, as a real signer reads it before signing.
   async function proof(ruleId, signer, over = {}) {
     n += 1;
     const t = await latest();
     const p = {
       recipient: alice.address, ruleId,
       eventId: ethers.id(`sec01.event.${n}`), evidenceDigest: ethers.id(`sec01.evidence.${n}`),
-      nonce: BigInt(n), issuedAt: BigInt(t), validUntil: BigInt(t + 30 * DAY), ...over,
+      nonce: BigInt(n), issuedAt: BigInt(t), validUntil: BigInt(t + 30 * DAY),
+      attestorEpoch: await policy.attestorGeneration(ruleId, signer.address), ...over,
     };
     return { p, signer, sig: await signer.signTypedData(domain, TYPES, p) };
   }
@@ -60,7 +65,7 @@ async function setup() {
     return ev.args.claimId;
   }
   const status = async (id) => (await policy.grants(id)).status;
-  return { owner, verifier, attestorA, attestorB, alice, core, policy, RULE_A, RULE_B, proof, submit, status };
+  return { owner, verifier, attestorA, attestorB, alice, core, policy, domain, RULE_A, RULE_B, proof, submit, status };
 }
 
-module.exports = { DAY, CHALLENGE, PENDING, VALID, REVOKED, latest, advance, nextBlockAt, setup };
+module.exports = { DAY, CHALLENGE, PENDING, VALID, REVOKED, TYPES, latest, advance, nextBlockAt, setup };
