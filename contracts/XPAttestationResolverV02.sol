@@ -54,6 +54,15 @@ contract XPAttestationResolverV02 is SchemaResolver {
     mapping(address => uint8) public attesterLevels; // 0 none, 1 standard, 2 high trust
     mapping(bytes32 => Rule) public rules;
     mapping(bytes32 => mapping(address => bool)) public ruleAttesters;
+    // SEC-03 (the SEC-01 pattern on EAS): authorization generations, snapshotted when an
+    // attestation is accepted and re-checked at finalize. Removing a rule attester increments
+    // attesterGeneration; a level drop below a threshold (1 standard, 2 high trust) increments
+    // that threshold's attesterLevelGeneration, so a 2 -> 1 drop invalidates only grants that
+    // needed level 2. Generations never decrease.
+    mapping(bytes32 => mapping(address => uint256)) public attesterGeneration;
+    mapping(address => mapping(uint8 => uint256)) public attesterLevelGeneration;
+    mapping(bytes32 => uint256) public grantAttesterGeneration; // EAS UID => snapshot
+    mapping(bytes32 => uint256) public grantLevelGeneration;    // EAS UID => snapshot
     mapping(bytes32 => Grant) public grants; // key: EAS attestation UID
     mapping(bytes32 => bool) public usedEvents;
     mapping(bytes32 => bool) public usedEvidence;
@@ -73,6 +82,7 @@ contract XPAttestationResolverV02 is SchemaResolver {
     error WrongSchema();
     error InvalidAttestation();
     error InvalidAttester();
+    error AttesterAuthorizationInvalidated();
     error InvalidIdentity();
     error Replay();
     error LimitReached();
@@ -108,6 +118,9 @@ contract XPAttestationResolverV02 is SchemaResolver {
 
     function setAttesterLevel(address attester, uint8 level) external onlyOwner {
         if (attester == address(0) || level > 2) revert InvalidRole();
+        uint8 previous = attesterLevels[attester];
+        if (previous >= 1 && level < 1) attesterLevelGeneration[attester][1] += 1;
+        if (previous >= 2 && level < 2) attesterLevelGeneration[attester][2] += 1;
         attesterLevels[attester] = level; emit AttesterLevelChanged(attester, level);
     }
 
@@ -119,6 +132,9 @@ contract XPAttestationResolverV02 is SchemaResolver {
 
     function setRuleAttester(bytes32 ruleId, address attester, bool allowed) external onlyOwner {
         if (rules[ruleId].maxClaims == 0 || attester == address(0)) revert InvalidAttester();
+        if (ruleAttesters[ruleId][attester] && !allowed) {
+            attesterGeneration[ruleId][attester] += 1;
+        }
         ruleAttesters[ruleId][attester] = allowed;
         emit RuleAttesterChanged(ruleId, attester, allowed);
     }
@@ -157,6 +173,7 @@ contract XPAttestationResolverV02 is SchemaResolver {
         usedEvidence[evidenceDigest] = true;
         uint64 deadline = uint64(block.timestamp + CHALLENGE_PERIOD);
         grants[a.uid] = Grant(a.recipient, ruleId, amount, deadline, a.attester, Status.PENDING);
+        _snapshotAuthorization(a.uid, ruleId, a.attester);
         emit GrantPending(a.uid, a.recipient, a.attester, amount, deadline);
         return true;
     }
@@ -176,6 +193,7 @@ contract XPAttestationResolverV02 is SchemaResolver {
         Grant storage grant = grants[uid];
         if (grant.status != Status.PENDING) revert BadGrantStatus();
         if (block.timestamp < grant.finalizesAt) revert TooEarly();
+        if (!_attesterStillAuthorized(uid, grant.ruleId, grant.attester)) revert AttesterAuthorizationInvalidated();
         grant.status = Status.VALID;
         validEarnedXP[grant.recipient] += grant.amount;
         emit GrantFinalized(uid, grant.recipient, grant.amount);
@@ -188,6 +206,24 @@ contract XPAttestationResolverV02 is SchemaResolver {
         IPIEForAttestedXP.Identity memory identity = pie.getIdentity(wallet);
         if (!identity.exists) return 0;
         return identity.xp + validEarnedXP[wallet];
+    }
+
+    function _requiredLevel(bytes32 ruleId) private view returns (uint8) {
+        return rules[ruleId].amount >= HIGH_TRUST_FROM ? 2 : 1;
+    }
+
+    function _snapshotAuthorization(bytes32 uid, bytes32 ruleId, address attester) private {
+        grantAttesterGeneration[uid] = attesterGeneration[ruleId][attester];
+        grantLevelGeneration[uid] = attesterLevelGeneration[attester][_requiredLevel(ruleId)];
+    }
+
+    /// @dev SEC-03: the attester must still be allowed for the rule at the required level, and must
+    ///      not have lost either authorization at any time since the attestation was accepted.
+    function _attesterStillAuthorized(bytes32 uid, bytes32 ruleId, address attester) private view returns (bool) {
+        uint8 required = _requiredLevel(ruleId);
+        return ruleAttesters[ruleId][attester] && attesterLevels[attester] >= required &&
+            grantAttesterGeneration[uid] == attesterGeneration[ruleId][attester] &&
+            grantLevelGeneration[uid] == attesterLevelGeneration[attester][required];
     }
 
     function _revokeGrant(bytes32 uid, bytes32 reason) private returns (bool) {
