@@ -1,8 +1,9 @@
-# SEC-02 design: a signed attestor epoch and EIP-712 version 2 (PROPOSED)
+# SEC-02 design: a signed attestor epoch and EIP-712 version 2 (IMPLEMENTED, in review)
 
-**Status: PROPOSED.**
-- There is no code for this yet. The owner chose this direction on 2026-12-03, and the implementation follows only after this document is approved.
-- The implementation PR must turn the SEC-02 release gate green (`tests-v02/release-gate/XPPolicyV03.sec02-gate.cjs`), without weakening it.
+**Status: IMPLEMENTED on this branch; in review.**
+- The owner chose this direction on 2026-12-03 and approved the implementation the same day, after #50 merged.
+- The implementation is in `contracts/XPPolicyV03.sol`. The SEC-02 release gate (`tests-v02/release-gate/XPPolicyV03.sec02-gate.cjs`) now passes, **unchanged**.
+- See [Decisions](#decisions) for the three questions this document left open, and [Implementation and evidence](#implementation-and-evidence) for the tests and mutation gates.
 
 ## The problem
 
@@ -39,7 +40,8 @@ After any revocation of `(ruleId, attestor)`, every signature made under an earl
 - Within one authorization period the epoch is constant, so normal signing is unaffected.
 
 **Edge cases:**
-- **Re-confirming (`true → true`):** no epoch change, so signatures stay valid. This matches scenario B06.
+- **A compromised key is still never safe to re-add.** The epoch protects against signatures an honest attestor made before its revocation. The holder of a stolen key can sign for any epoch, including a future one (E03 shows a future epoch is rejected only until the epoch catches up). The rule stays: a compromised address is never re-authorized; authorize a new key instead.
+- **Re-confirming (`true → true`):** no epoch change, so signatures stay valid. This matches scenario B06 (and E07 for unsubmitted signatures).
 - **Several rules:** each rule has its own epoch, so revoking on rule A does not touch rule B. This is B05's analogue.
 - **ERC-1271 attestors** (for example the experimental `GFLOSourceBoundAttestorV01`) must sign the new struct. Their behaviour is otherwise unchanged.
 - **These stay as they are:**
@@ -63,7 +65,7 @@ After any revocation of `(ruleId, attestor)`, every signature made under an earl
 - **Short `validUntil` windows only.** This shrinks the window but does not close it. At most a complement.
 - **Accepting the residual risk in an isolated lab only.** The owner did not choose this.
 
-## Tests the implementation PR must bring
+## Tests the implementation PR must bring (as proposed; see the evidence section for what was built)
 
 - **The release gate** turns green as it is.
 - **B11 flips** to "rejected with `StaleAttestorEpoch`", and is renamed.
@@ -77,10 +79,68 @@ After any revocation of `(ruleId, attestor)`, every signature made under an earl
   - an epoch not scoped by rule must fail the per-rule scenario.
 - **Unchanged:** B01–B10 and B12–B15 keep passing, and the SEC-01 mutation gates stay as they are.
 
-## Open questions for the owner
+## Decisions
 
-1. Should an explicit "rotate" also bump the epoch without a revocation (`true → true`)? This design says no.
-2. Is the EIP-712 version string `"2"` acceptable?
-3. Which components sign `GFLOEvidence` today (keeper, bridge, `GFLOSourceBoundAttestorV01`, scripts)? They all need the new format.
+The owner approved the implementation without answering the three open questions individually. The implementation applies this document's defaults. **They are the owner's to confirm or change at review;** each can be changed without touching the rest.
+
+1. **An explicit "rotate" that bumps the epoch without a revocation: not added.**
+   - Today the only way to bump the epoch is a removal (`setAttestor(…, false)`). Pausing an attestor and then resuming it is that removal followed by a re-add, so it already invalidates every older unsubmitted signature.
+   - A rotate would invalidate them without the attestor ever being unauthorized, for example after an attestor's signing service leaked unsubmitted proofs. It would be one owner-only function that increments the generation. It is additive and can come later.
+2. **EIP-712 domain version `"2"`: applied.**
+   - The domain name stays `"GFLO XP Evidence"`. A v1 signature now fails in every combination: the old struct in the old domain, the new struct in the old domain, and the old struct in the new domain (E02).
+3. **Who signs `GFLOEvidence`: the in-repository inventory.** These are all the code paths in this repository that produce `GFLOEvidence` signatures for `XPPolicyV03`. All of them are updated here.
+
+   | Signer | How it signs | Updated |
+   |---|---|---|
+   | `tests-v02/sec-fixtures/xppolicy-v03.cjs` | off-chain EIP-712 (ethers `signTypedData`), domain v2, epoch from the policy getter | yes |
+   | RT5B runners: `scripts/gflo-redteam5b1-…`, `5b2-…`, `5c-…`, `5d-…` (CI: `rt5b-signed-evidence.yml`) | sign the policy's own `proofDigest`; positional proof arrays | the epoch field added (`0n`): no runner removes an attestor |
+   | `tests-redteam5b/pilot/run.mjs` (CI: activity pilot) | the same | yes (`0n`) |
+   | `scripts/gflo-redteam5a-…`, `integration/octo-pie/scripts/rt6c-…` (not in CI) | the same | yes (`0n`) |
+   | `contracts/experimental/GFLOSourceBoundAttestorV01.sol` (ERC-1271) | approves an exact `proofDigest`, whatever its struct | no change needed; its approvals must be made over the new digest |
+   | `contracts/experimental/XPPolicyV04.sol`, `XPPolicyV05MultiSource.sol` | separate experimental policies with their own typehash | out of scope, not changed |
+
+   **The owner must confirm that nothing outside this repository signs `GFLOEvidence`,** such as a keeper or bridge service, an operator script or a wallet tool. If anything does, it needs the new struct and domain before it can submit to a deployment of this version.
+
+## Implementation and evidence
+
+**The contract** (`contracts/XPPolicyV03.sol`):
+- `Proof` gains `uint256 attestorEpoch`, and `PROOF_TYPEHASH` names it. `proofDigest` encodes it. The domain is `EIP712("GFLO XP Evidence", "2")`.
+- `submit` checks `proof.attestorEpoch == attestorGeneration[proof.ruleId][attestor]` right after the allowlist check, and before the identity and signature checks. Otherwise it reverts with `StaleAttestorEpoch`. A stale proof therefore consumes no quota, event, evidence or nonce (E08).
+- SEC-01 is unchanged: `setAttestor`, the submit-time snapshot and the `finalize` check are byte-for-byte as before.
+- **Bytecode:** only `XPPolicyV03` changes among the 125 `tests-v02` artifacts (deployed size 9,034 → 9,122 bytes); the other 124 are identical to `main` `0d28471`.
+
+**The scenarios** (`tests-v02/test/XPPolicyV03.sec02-epoch.cjs`, E01–E09), plus B11 and the release gate:
+
+| ID | Scenario | Result |
+|---|---|---|
+| B11 | an unsubmitted pre-revocation signature, submitted after re-add | `StaleAttestorEpoch`; no XP or quota used (flipped from the old residual-risk assertion) |
+| E01 | after remove and re-add, a proof signed for the new epoch | accepted, finalizes |
+| E02 | a v1-format signature, in all three mixes of struct and domain | `InvalidProof`; the v2 proof is still accepted afterwards |
+| E03 | a correctly signed proof with a future epoch | `StaleAttestorEpoch` |
+| E04 | revoke and re-add on rule A; rule B's earlier signature | A: `StaleAttestorEpoch`; B: accepted and finalizes |
+| E05 | an old signature with its epoch field rewritten to the current epoch (a key-holding wallet signs the policy's own `proofDigest`) | `InvalidProof`; the same signing method works for a current-epoch proof |
+| E06 | `proofDigest` against an independent EIP-712 v2 encoding; the typehash; `eip712Domain()` | equal; version `"2"` |
+| E07 | re-confirming (`true → true`) before submission | epoch unchanged; the earlier signature is accepted and finalizes |
+| E08 | a stale-epoch rejection, then the same event, evidence and nonce re-signed for the current epoch | the rejection consumes nothing; the re-signed proof is accepted |
+| E09 | a removed attestor, with epoch 0 or 1 | `InvalidAttestor` |
+| gate | the release gate, unchanged | **passes** |
+
+**The mutation gates** (`tests-v02/mutation/sec02-mutations.cjs`) use the same method as SEC-01's. Each edit must match exactly once, a compile failure is a harness error, and each scenario runs on its own and must fail with its expected message.
+
+| Case | Mutation | Expected and observed |
+|---|---|---|
+| BASELINE | the epoch check removed from `submit`: the SEC-02 bug | the release gate, B11, E03, E04 and E08 **fail because the submit went through**; E01, E02, E05, E06, E07 and E09 pass |
+| M1 | the epoch is not scoped by rule | killed by E04: rule B's signature is wrongly stale. The release gate still passes. |
+| M2 | the epoch is left out of the signed digest | killed by E05: a rewritten old signature is accepted. Also killed by E06: the digest differs from the EIP-712 v2 hash. |
+| M3 | the domain version stays `"1"` | killed by E06 (the digest) and E02 (the new struct signed in the old domain is accepted) |
+
+The expectations were written before the first run. On that run, every scenario behaved as expected. The one miss was in the harness: the pattern for E06's message required 64 full hex digits, but chai shortens long strings with an ellipsis. The pattern was corrected to chai's format. No expected behaviour changed.
+
+**Unchanged and still passing:**
+- B01–B15 (with B11 flipped), and the SEC-01 mutation gates, which report "every case behaved as expected";
+- the full `tests-v02` suite: **103 passing** (94 + 9);
+- with solc 0.8.34 (RT5B's own compiler): the RT5B signed-EVM suites 5B/1 15/15, 5B/2 15/15, 5C 23/23 and 5D 22/22, the activity pilot 15/15, the RT5-19 self-test 63/63, and the RT5-19 mutation gate (3 killed, 0 survived);
+- outside CI: RT5A 8/8, RT6C 8/8 executed, and the octo-pie RT6A compatibility test 6/6.
+  - RT6C still reports its own open HIGH source-authenticity finding: an authorized attestor can attest an invented event. SEC-02 does not address it.
 
 Pilot OFF · Base Sepolia BLOCK · Production NO-GO.

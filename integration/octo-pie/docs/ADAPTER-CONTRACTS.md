@@ -26,7 +26,7 @@ Claimant cannot appoint reviewers. Authenticate votes against panel assignment, 
 
 ## E. GFLOEvidence on chain
 
-`{recipient, ruleId, eventId, evidenceDigest, nonce, issuedAt, validUntil}` is EIP-712 signed by explicitly authorized attestor for target policy/chain. `XPPolicyV03.submit` receives signature and identity of attestor through authorized verifier. Only finalized grants count in canonical XP.
+`{recipient, ruleId, eventId, evidenceDigest, nonce, issuedAt, validUntil, attestorEpoch}` is EIP-712 signed (domain `"GFLO XP Evidence"`, version `"2"`) by explicitly authorized attestor for target policy/chain. `attestorEpoch` is the attestor's current `attestorGeneration(ruleId, attestor)`, read from the policy before signing; a proof signed for any other epoch is rejected with `StaleAttestorEpoch` (P0 SEC-02, `docs/security/p0-sec01-sec02/`). `XPPolicyV03.submit` receives signature and identity of attestor through authorized verifier. Only finalized grants count in canonical XP.
 
 ## F. GFLO reward pool (future)
 
