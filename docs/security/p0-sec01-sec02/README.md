@@ -108,6 +108,6 @@ The release gate stays as a regression gate. **Never weaken it to get green.** A
 | 7. SEC-02 design | **implemented** on this branch, in review ([SEC-02-DESIGN.md](./SEC-02-DESIGN.md)) |
 | 8. Independent review and separate authorization before Base Sepolia or production | **open** |
 
-**Follow-up finding, not changed or tested here:** `XPAttestationResolverV01`, the EAS port of these rules, finalizes PENDING grants with the same pattern. It does not re-check the attester's rule authorization at finalize. It needs its own assessment.
+**Follow-up finding, now SEC-03:** `XPAttestationResolverV01` (the EAS port), `XPAttestationResolverV02` and `AgentXPResolverV01` finalized PENDING grants with the same pattern. See [../p0-sec03-eas-resolvers/README.md](../p0-sec03-eas-resolvers/README.md).
 
 Pilot OFF · Base Sepolia BLOCK · Production NO-GO.
