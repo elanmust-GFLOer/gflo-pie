@@ -21,7 +21,12 @@ const FILES = {
   E: "test/XPPolicyV03.sec02-epoch.cjs",
 };
 const ACCEPTED = /Expected transaction to be reverted/;   // a submit went through: the SEC-02 bug
-const STALE = /StaleAttestorEpoch/;                         // a valid signature wrongly rejected as stale
+// A custom error by name or by its 4-byte selector. Hardhat 2.29.2 decodes error names in uncaught
+// revert messages only for solc <= 0.8.30, so under 0.8.34 a message may carry the selector instead
+// (declared before the first 0.8.34 run: docs/security/toolchain-solc-0.8.34/README.md).
+const customError = (name) => new RegExp(`${name}|${require("ethers").id(`${name}()`).slice(0, 10)}`);
+const TOOLCHAIN = `solc ${process.env.GFLO_SOLC || "0.8.28"} (GFLO_SOLC)`;
+const STALE = customError("StaleAttestorEpoch");             // a valid signature wrongly rejected as stale
 // proofDigest is not the EIP-712 v2 hash (E06's first assertion). Chai shortens long hex strings in
 // the message with an ellipsis; the first run's pattern required the full 64 digits and missed it.
 const DIGEST = /AssertionError: expected '0x[0-9a-f]+…?' to equal '0x[0-9a-f]+…?'/;
@@ -128,5 +133,6 @@ for (const r of results) {
   for (const c of r.checks) console.log(`   ${c}`);
   console.log(`   => ${r.verdict}`);
 }
+console.log(`toolchain: ${TOOLCHAIN}`);
 console.log(ok ? "SEC-02 mutation gates: every case behaved as expected." : "SEC-02 mutation gates: FAILED");
 process.exit(ok ? 0 : 1);

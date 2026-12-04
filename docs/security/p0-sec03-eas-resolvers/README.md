@@ -2,7 +2,7 @@
 
 **Status:**
 - **SEC-03:** fixed on this branch, in review. It covers `XPAttestationResolverV01`, `XPAttestationResolverV02` and `AgentXPResolverV01`.
-- **SEC-04:** OPEN, the EAS-delegation analogue of SEC-02. It is a proposal below; there is no code for it.
+- **SEC-04:** OPEN, the EAS-delegation analogue of SEC-02. **The owner chose option A on 2026-12-04:** an epoch field in the schema. The implementation is a separate PR; there is no code for it yet.
 
 **Release decision:** Base Sepolia BLOCK; Production BLOCK / NO-GO. These resolvers are pilots and are not deployed. Nothing here deploys, signs or touches a chain.
 
@@ -47,7 +47,7 @@ The required level is `rules[ruleId].amount >= HIGH_TRUST_FROM ? 2 : 1`, exactly
 - **While an agent is suspended, or its operator is struck out,** `finalize` reverts and the grant stays PENDING. It can finalize once the agent is active again (A02).
 - **A re-bound agent has a new epoch,** so its earlier grants can never finalize (A03).
 - **Reads already failed closed:** `totalAgentXP` returns 0 for an inactive agent, and it reads only the current epoch.
-- **Open question for the owner:** should a suspension permanently invalidate the agent's pending grants, as a removal does for attesters? That needs a suspension generation in `AgentBindingRegistryV01`, which this change does not touch.
+- **The owner decided, on 2026-12-04, to keep this finalize-time semantics.** A suspension does not permanently invalidate the agent's pending grants, and `governanceRevoke` can still remove any grant. `AgentBindingRegistryV01` stays unchanged.
 
 **The keeper** (`keeper/agent-keeper.cjs`) is unchanged. It simulates every step with `staticCall` first, so an invalidated grant's finalize is skipped and recorded, not sent. The keeper still retries it on later ticks; a status filter can come later.
 
@@ -132,12 +132,15 @@ This mirrors SEC-02 on `XPPolicyV03`, but the fix cannot be the same. The resolv
 | C. Short delegation deadlines | Signers use deadlines shorter than the shortest plausible remove-and-re-add cycle. | Shrinks the window, does not close it |
 | D. Accept the risk for the pilot | Document it and keep the "never re-add a compromised key" rule. | The risk remains |
 
-**Recommendation:** A, if the resolvers are ever to move beyond the pilot, with C as an interim measure. **It is the owner's decision.**
+**Decision (owner, 2026-12-04): option A.** Until it is implemented, C applies as an interim measure.
+- **The implementation PR must:**
+  - add the epoch to the schema of all three resolvers, which gives a new schema UID each;
+  - flip R14 to a rejection;
+  - add scenarios and mutation gates.
 
 ## Still open
 
-- **SEC-04:** see the section above.
-- **The agent suspension semantics:** see the open question above.
+- **SEC-04:** decided (option A); the implementation is the next PR.
 - **The same items as for SEC-01 and SEC-02:**
   - a second toolchain, solc 0.8.34;
   - the deployment compiler pin and archive;
