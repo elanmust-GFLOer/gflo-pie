@@ -15,7 +15,12 @@ const ROOT = path.join(__dirname, "..");
 const SRC = path.join(ROOT, ".sources", "contracts", "XPPolicyV03.sol");
 const TEST = "test/XPPolicyV03.sec01-regression.cjs";
 const SUCCEEDED = /Expected transaction to be reverted/; // the finalize went through: the SEC-01 bug
-const INVALIDATED = /AttestorAuthorizationInvalidated/;   // a grant wrongly invalidated
+// A custom error by name or by its 4-byte selector. Hardhat 2.29.2 decodes error names in uncaught
+// revert messages only for solc <= 0.8.30, so under 0.8.34 a message may carry the selector instead
+// (declared before the first 0.8.34 run: docs/security/toolchain-solc-0.8.34/README.md).
+const customError = (name) => new RegExp(`${name}|${require("ethers").id(`${name}()`).slice(0, 10)}`);
+const TOOLCHAIN = `solc ${process.env.GFLO_SOLC || "0.8.28"} (GFLO_SOLC)`;
+const INVALIDATED = customError("AttestorAuthorizationInvalidated"); // a grant wrongly invalidated
 
 const FINALIZE_CHECK = `        if (!ruleAttestors[grant.ruleId][grant.attestor] ||
             grantAttestorGeneration[claimId] != attestorGeneration[grant.ruleId][grant.attestor]) {
@@ -129,5 +134,6 @@ for (const r of results) {
   for (const c of r.checks) console.log(`   ${c}`);
   console.log(`   => ${r.verdict}`);
 }
+console.log(`toolchain: ${TOOLCHAIN}`);
 console.log(ok ? "SEC-01 mutation gates: every case behaved as expected." : "SEC-01 mutation gates: FAILED");
 process.exit(ok ? 0 : 1);

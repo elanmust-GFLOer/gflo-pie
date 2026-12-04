@@ -6,6 +6,8 @@ name: P0 security (SEC-01 regression, mutation gates, SEC-02 release gate)
 # red on main until SEC-02 was fixed and must stay green. Never weaken it to get green.
 # SEC-03: the SEC-01 pattern on the EAS resolvers (XPAttestationResolverV01/V02, AgentXPResolverV01):
 # R01-R14 and A01-A05, plus mutation gates and baseline reproductions.
+# Every suite and mutation gate also runs under the second toolchain, solc 0.8.34 (job solc-0834),
+# with the compiler locked by tests-redteam5b (docs/security/toolchain-solc-0.8.34/).
 # Local EVM only (Hardhat in-process network): no RPC, wallet, deployment or secret.
 on:
   pull_request:
@@ -17,6 +19,7 @@ on:
       - 'contracts/AgentBindingRegistryV01.sol'
       - 'keeper/**'
       - 'tests-v02/**'
+      - 'tests-redteam5b/package-lock.json'
       - 'docs/security/p0-sec01-sec02/**'
       - 'docs/security/p0-sec03-eas-resolvers/**'
       - '.github/workflows/p0-security.yml'
@@ -30,6 +33,7 @@ on:
       - 'contracts/AgentBindingRegistryV01.sol'
       - 'keeper/**'
       - 'tests-v02/**'
+      - 'tests-redteam5b/package-lock.json'
       - 'docs/security/p0-sec01-sec02/**'
       - 'docs/security/p0-sec03-eas-resolvers/**'
       - '.github/workflows/p0-security.yml'
@@ -100,8 +104,43 @@ jobs:
         run: npx hardhat test --no-compile test/EASResolvers.sec03-regression.cjs
       - name: SEC-03 mutation gates and baseline reproductions
         run: node mutation/sec03-mutations.cjs
+  solc-0834:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      GFLO_SOLC: '0.8.34'
+    defaults:
+      run:
+        working-directory: tests-v02
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.23.3'
+      - name: Locked install (tests-v02)
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Locked install of the second compiler (tests-redteam5b, solc 0.8.34)
+        working-directory: tests-redteam5b
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          git diff --exit-code -- package.json package-lock.json
+          node -p 'require("solc").version()'
+      - name: Compile (solc-js 0.8.34)
+        run: npm run compile
+      - name: Full tests-v02 suite under solc 0.8.34
+        run: npx hardhat test --no-compile
+      - name: SEC-02 release gate under solc 0.8.34
+        run: npx hardhat test --no-compile release-gate/XPPolicyV03.sec02-gate.cjs
+      - name: SEC-01 mutation gates under solc 0.8.34
+        run: node mutation/sec01-mutations.cjs
+      - name: SEC-02 mutation gates under solc 0.8.34
+        run: node mutation/sec02-mutations.cjs
+      - name: SEC-03 mutation gates under solc 0.8.34
+        run: node mutation/sec03-mutations.cjs
   security-release-gate:
-    needs: [sec01-regression, sec02-epoch, sec03-resolvers]
+    needs: [sec01-regression, sec02-epoch, sec03-resolvers, solc-0834]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     defaults:
