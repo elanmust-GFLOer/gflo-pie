@@ -102,7 +102,7 @@ The release gate stays as a regression gate. **Never weaken it to get green.** A
 | 1. Authorization to edit and test | given by the owner for this PR (EA session, 2026-12-03) |
 | 2. A clean, pinned baseline | done: `main` `28900a5`, blob `b974067` verified before patching |
 | 3. B01/B02 baseline reproduction | done: the BASELINE mutation case |
-| 4. Full regression and mutation under **both** toolchains (solc 0.8.28 **and 0.8.34**) | **partly**: B01–B15, E01–E09 and both mutation gates run under 0.8.28, the lockfile-bound compiler. The RT5B signed-EVM suites compile and exercise `XPPolicyV03` under 0.8.34, but **B/E and the mutation gates have not run under 0.8.34** |
+| 4. Full regression and mutation under **both** toolchains (solc 0.8.28 **and 0.8.34**) | **done** ([toolchain-solc-0.8.34](../toolchain-solc-0.8.34/README.md)): the full `tests-v02` suite, the release gate and the SEC-01/02/03 mutation gates pass under both; CI job `solc-0834`. The security contracts compile to the same code under both compilers (metadata aside) |
 | 5. Pin one authoritative deployment compiler configuration; archive standard JSON, ABI, storage layout, runtime bytecode and build provenance | **open** |
 | 6. Migration and dependency mapping (Core, Registry, Gate, Ignition, token), the actual on-chain binding state | **open**: no deployment exists from this change |
 | 7. SEC-02 design | **implemented** on this branch, in review ([SEC-02-DESIGN.md](./SEC-02-DESIGN.md)) |
