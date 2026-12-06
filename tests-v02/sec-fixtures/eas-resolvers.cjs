@@ -4,7 +4,10 @@
 // level 1) and one high-trust rule (600 XP, level 2). attesterA is level 2 and allowed on RULE_A
 // and HIGH; attesterB is level 1 and not allowed anywhere until a test allows it. For V02 every rule
 // is assigned to a Path that alice did not select, so the effective amounts equal the base amounts.
+// SEC-04: the data carries the attester's epochs (fixtures/eas-epochs.cjs) unless a test overrides
+// them (`over.ruleEpoch`, `over.levelEpoch`) or the whole data (`over.data`).
 const { ethers, network } = require("hardhat");
+const { attesterEpochs } = require("../fixtures/eas-epochs.cjs");
 
 const EAS_ART = require("@ethereum-attestation-service/eas-contracts/artifacts/contracts/EAS.sol/EAS.json");
 const REG_ART = require("@ethereum-attestation-service/eas-contracts/artifacts/contracts/SchemaRegistry.sol/SchemaRegistry.json");
@@ -65,22 +68,27 @@ async function setup(version) {
   await resolver.setRuleAttester(HIGH, attesterA.address, true);
 
   let n = 0;
-  const payload = (rule) => {
+  const payload = async (rule, signer, over = {}) => {
     n += 1;
-    return coder.encode(["bytes32", "bytes32", "bytes32"], [rule, ethers.id(`sec03.event.${n}`), ethers.id(`sec03.evidence.${n}`)]);
+    if (over.data) return over.data;
+    const [ruleEpoch, levelEpoch] = await attesterEpochs(resolver, rule, signer);
+    return coder.encode(["bytes32", "bytes32", "bytes32", "uint256", "uint256"],
+      [rule, ethers.id(`sec03.event.${n}`), ethers.id(`sec03.evidence.${n}`), over.ruleEpoch ?? ruleEpoch, over.levelEpoch ?? levelEpoch]);
   };
-  // A direct EAS attestation by `signer`; returns its UID.
-  async function attest(signer, rule = RULE_A) {
-    const tx = await eas.connect(signer).attest({ schema: schemaUID, data: {
-      recipient: alice.address, expirationTime: 0, revocable: true, refUID: ethers.ZeroHash, data: payload(rule), value: 0 } });
-    return uidOf(eas, await tx.wait());
+  // A direct EAS attestation by `signer` (the transaction); attest() returns its UID.
+  async function attestTx(signer, rule = RULE_A, over = {}) {
+    return eas.connect(signer).attest({ schema: over.schema ?? schemaUID, data: {
+      recipient: alice.address, expirationTime: 0, revocable: true, refUID: ethers.ZeroHash, data: await payload(rule, signer, over), value: 0 } });
+  }
+  async function attest(signer, rule = RULE_A, over = {}) {
+    return uidOf(eas, await (await attestTx(signer, rule, over)).wait());
   }
   // An EAS-delegated attestation signed now by `signer` (EAS nonce and a one-hour deadline), not yet
   // submitted. submitDelegated(d) sends it through the relayer and returns its UID.
-  async function signDelegated(signer, rule = RULE_A) {
+  async function signDelegated(signer, rule = RULE_A, over = {}) {
     const domain = await eas.eip712Domain();
     const deadline = BigInt((await latest()) + 3600);
-    const data = payload(rule);
+    const data = await payload(rule, signer, over);
     const msg = { attester: signer.address, schema: schemaUID, recipient: alice.address, expirationTime: 0,
       revocable: true, refUID: ethers.ZeroHash, data, value: 0, nonce: await eas.getNonce(signer.address), deadline };
     const sig = ethers.Signature.from(await signer.signTypedData(
@@ -99,7 +107,7 @@ async function setup(version) {
   }
   const status = async (uid) => (await resolver.grants(uid)).status;
   return { owner, attesterA, attesterB, alice, relayer, schemaRegistry, eas, core, paths, resolver, schemaUID,
-    attest, signDelegated, submitDelegated, status };
+    attest, attestTx, signDelegated, submitDelegated, status };
 }
 
 module.exports = { DAY, CHALLENGE, PENDING, VALID, REVOKED, RULE_A, RULE_B, HIGH, advance, latest, setup };

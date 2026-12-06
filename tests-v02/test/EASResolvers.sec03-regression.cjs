@@ -169,18 +169,16 @@ for (const V of ["V01", "V02"]) {
       expect(await registry.totalXP(alice.address)).to.equal(await resolver.totalXP(alice.address));
     });
 
-    it(`R14-${V}: SEC-04 OPEN — an EAS-delegated attestation signed before a removal is still accepted after re-adding (documented residual risk)`, async function () {
-      const { resolver, attesterA, alice, signDelegated, submitDelegated } = await setup(V);
+    it(`R14-${V}: an EAS-delegated attestation signed before a removal is rejected after re-adding (StaleAttesterEpoch, SEC-04 fixed)`, async function () {
+      const { eas, relayer, resolver, attesterA, alice, signDelegated } = await setup(V);
       const signedBefore = await signDelegated(attesterA);
       await resolver.setRuleAttester(RULE_A, attesterA.address, false);
       await resolver.setRuleAttester(RULE_A, attesterA.address, true);
-      // The residual behaviour, asserted as it is today: SEC-03 protects accepted grants, not
-      // signatures that were never submitted. See SEC-04 in docs/security/p0-sec03-eas-resolvers/.
-      const uid = await submitDelegated(signedBefore);
-      expect(await resolver.grantAttesterGeneration(uid)).to.equal(1n);
-      await advance(CHALLENGE);
-      await expect(resolver.finalize(uid)).to.emit(resolver, "GrantFinalized");
-      expect(await resolver.validEarnedXP(alice.address)).to.equal(100n);
+      // Until SEC-04 this was the residual risk: the old signature was accepted and paid out. Now the
+      // data carries the epoch it was signed under. See docs/security/p0-sec04-eas-delegation/.
+      await expect(eas.connect(relayer).attestByDelegation(signedBefore)).to.be.revertedWithCustomError(resolver, "StaleAttesterEpoch");
+      expect(await resolver.validEarnedXP(alice.address)).to.equal(0n);
+      expect(await resolver.claimsPerRule(alice.address, RULE_A)).to.equal(0n);
     });
   });
 }
