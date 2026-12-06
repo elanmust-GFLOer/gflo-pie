@@ -179,7 +179,8 @@ jobs:
       - name: The archive equals a fresh build and the tested build
         run: node archive/build-archive.cjs --check
       - name: Deploy from the archive and verify the code on chain
-        run: npx hardhat test --no-compile test/DeployArchive.cjs
+        # The fixture's dependencies (EAS, ERC-8004) come from the Hardhat build compiled above.
+        run: GFLO_SOLC=0.8.34 npx hardhat test --no-compile test/DeployArchive.cjs
   solc-0834:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
