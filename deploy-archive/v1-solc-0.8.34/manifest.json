@@ -1,0 +1,591 @@
+{
+  "format": "gflo-deploy-archive/v1",
+  "decision": "docs/security/deployment-compiler-pin/README.md",
+  "compiler": {
+    "longVersion": "0.8.34+commit.80d5c536.Emscripten.clang",
+    "npm": {
+      "package": "solc",
+      "version": "0.8.34",
+      "integrity": "sha512-qf8HajA1sHhXRV0hMSDXLjVbc4v3Q+SQbL9zok+1WmgVj7Z4oMjMHxaysCzfGtFVqjZdfDDJWyZI+tcx5bO7Dw==",
+      "lockfile": "tests-redteam5b/package-lock.json"
+    }
+  },
+  "settings": {
+    "optimizer": {
+      "enabled": true,
+      "runs": 200
+    },
+    "evmVersion": "cancun",
+    "outputSelection": {
+      "*": {
+        "*": [
+          "abi",
+          "storageLayout",
+          "metadata",
+          "evm.bytecode.object",
+          "evm.deployedBytecode.object",
+          "evm.deployedBytecode.immutableReferences",
+          "evm.methodIdentifiers"
+        ]
+      }
+    }
+  },
+  "sources": [
+    {
+      "sourceName": "@ethereum-attestation-service/eas-contracts/contracts/Common.sol",
+      "sha256": "59132319dc1a72e5415df6cbc5593e581f16712c7af68b9b6c40db355df860e6"
+    },
+    {
+      "sourceName": "@ethereum-attestation-service/eas-contracts/contracts/IEAS.sol",
+      "sha256": "2db305cf4bcbf48c65dfa5ad89bbde51813555c2e7bba7d04d17a6b7ade297bc"
+    },
+    {
+      "sourceName": "@ethereum-attestation-service/eas-contracts/contracts/ISchemaRegistry.sol",
+      "sha256": "eb0fd5792c88c13abe03b228d7f38986e427c010d11321fd7623638b10ed0f05"
+    },
+    {
+      "sourceName": "@ethereum-attestation-service/eas-contracts/contracts/ISemver.sol",
+      "sha256": "096dd4aceb1dcc1e9823ed863305aa23a5b9a30de7aa3b04d918a87c1f4443e6"
+    },
+    {
+      "sourceName": "@ethereum-attestation-service/eas-contracts/contracts/Semver.sol",
+      "sha256": "48cff29b3318172807d044dc5b41f3901ec5e3680d6fa8768e8eec918a9f3ca6"
+    },
+    {
+      "sourceName": "@ethereum-attestation-service/eas-contracts/contracts/resolver/ISchemaResolver.sol",
+      "sha256": "ff7bafcd8ab57663a0ceb6e331c32d1cdc52d1cccb789e35b48b38a70993ed47"
+    },
+    {
+      "sourceName": "@ethereum-attestation-service/eas-contracts/contracts/resolver/SchemaResolver.sol",
+      "sha256": "7a8b429dd14a029266159803a3c9c0ca356267e14e57cd4a81f8db95783e1db4"
+    },
+    {
+      "sourceName": "@openzeppelin/contracts/utils/Bytes.sol",
+      "sha256": "3ce9120a27934c75a074cb785d3a88868069ef6529dbe4dc6b845af0836f3c70"
+    },
+    {
+      "sourceName": "@openzeppelin/contracts/utils/Panic.sol",
+      "sha256": "270fc8401c1a13fae6a7a4a2dd6e381b95d658896701e51f0d3e2688acab3dec"
+    },
+    {
+      "sourceName": "@openzeppelin/contracts/utils/Strings.sol",
+      "sha256": "e318709bbe73a7831d64c1351e8bdc43780b245f25191234e361e6ab9b98c67b"
+    },
+    {
+      "sourceName": "@openzeppelin/contracts/utils/math/Math.sol",
+      "sha256": "bdfdbe133991c0c78042957ff5cd97167926fcaf6d15664f3835a076cb066457"
+    },
+    {
+      "sourceName": "@openzeppelin/contracts/utils/math/SafeCast.sol",
+      "sha256": "5779bc848bde39f1ad7bc02b4f708a0040888e0083b1a33f119cd94639350134"
+    },
+    {
+      "sourceName": "@openzeppelin/contracts/utils/math/SignedMath.sol",
+      "sha256": "1ed50b1056af886752f0fb48a0165d381e69bb4a4b18b893b066dc144a7e08d7"
+    },
+    {
+      "sourceName": "contracts/AgentBindingRegistryV01.sol",
+      "sha256": "4b1c01a571f689b7ddb61b80504f60f204421499e5dc50f7b2eac0109a0b49cb"
+    },
+    {
+      "sourceName": "contracts/AgentTierGateV01.sol",
+      "sha256": "7892cab5cd17c451db7159fd4ec9c0a325bce37b13e9ba27169bd1ec77e39eac"
+    },
+    {
+      "sourceName": "contracts/AgentXPResolverV01.sol",
+      "sha256": "b7c62e1031b37257f82a110de82595fffedfef012da552905f92a06b603e697d"
+    },
+    {
+      "sourceName": "contracts/EffectiveTierGateV01.sol",
+      "sha256": "e7f134c33c717aab438417527f250e83ec7f349940fce1fb37ce3eb4e4bd49b2"
+    },
+    {
+      "sourceName": "contracts/GFLOReputationPublisherV01.sol",
+      "sha256": "f5cd98f73c9e7edfac282f30f71e0cc55aed8272493146ac539b7bbc9f6bf169"
+    },
+    {
+      "sourceName": "contracts/PIECoreIgnitionV01.sol",
+      "sha256": "999dc82e1c9eefe87a902898953778afbbe6e990474021b156eb1f774f624c9f"
+    },
+    {
+      "sourceName": "contracts/PathRuleRegistryV01.sol",
+      "sha256": "37f1cf53b9ac451447cee6ebba085508d77237b50ce4a7829db14d53b0964bcd"
+    },
+    {
+      "sourceName": "contracts/TierProgressionV01.sol",
+      "sha256": "8f70828f3e7bbc8a1b04c02668cb63d1c46f732be4d1b41f23a99759e93a5974"
+    },
+    {
+      "sourceName": "contracts/TrustedXPSourceRegistryV02.sol",
+      "sha256": "781d7b7576f96d9f1e17ba99af26a1f8426978f1ffadb34f0518e482c89c6bad"
+    },
+    {
+      "sourceName": "contracts/XPAttestationResolverV02.sol",
+      "sha256": "3e1ddab234a014fbf12648218b634daa82420910ab8b6510744c1d2ab2addaed"
+    }
+  ],
+  "contracts": [
+    {
+      "name": "PIECoreIgnitionV01",
+      "sourceName": "contracts/PIECoreIgnitionV01.sol",
+      "creationSha256": "86172417776d51d65b53e4006a4421274fba1a76d94eb473045a171e1809e52c",
+      "runtimeSha256": "e27734266f03f8e9f24c2f09c98110f47eef559b7fb4406a450b12f3de52faa2",
+      "runtimeKeccak256BeforeImmutables": "0xec2a16fdeb808f1dae22e9c207d1782e03d1b0ef75fd79f9281aacdcee1e3ec7",
+      "runtimeBytes": 2299,
+      "immutableReferences": {
+        "10381": [
+          {
+            "length": 32,
+            "start": 153
+          },
+          {
+            "length": 32,
+            "start": 1695
+          }
+        ]
+      }
+    },
+    {
+      "name": "PathRuleRegistryV01",
+      "sourceName": "contracts/PathRuleRegistryV01.sol",
+      "creationSha256": "0f8759ffeea861a67b7fab8817b10da6d520c17c10234d0902040ece62ad5581",
+      "runtimeSha256": "7af6a7a357b62ff586f6c4c9e50b0ebda644431cdd019509bc752176dfdd410a",
+      "runtimeKeccak256BeforeImmutables": "0x8c4b96904e04134c0aae66ac6595e818d6b7b8535763320296ea699ec10e1d76",
+      "runtimeBytes": 1034,
+      "immutableReferences": {
+        "10732": [
+          {
+            "length": 32,
+            "start": 246
+          },
+          {
+            "length": 32,
+            "start": 485
+          }
+        ]
+      }
+    },
+    {
+      "name": "XPAttestationResolverV02",
+      "sourceName": "contracts/XPAttestationResolverV02.sol",
+      "creationSha256": "767f6461b366b260d4e273c88d860fab4c307c0447446a698e375b03d7b6847c",
+      "runtimeSha256": "29332ef9fb5e0ba640d7ac7ce5d117d2d5e4df6c7066fc16f3bf1425fb785a28",
+      "runtimeKeccak256BeforeImmutables": "0xeaf10099e5b901336eebb83d8ca9b0fdb7a20a8ca62ce24c603dbe808baa5758",
+      "runtimeBytes": 10475,
+      "immutableReferences": {
+        "430": [
+          {
+            "length": 32,
+            "start": 2875
+          }
+        ],
+        "432": [
+          {
+            "length": 32,
+            "start": 2916
+          }
+        ],
+        "434": [
+          {
+            "length": 32,
+            "start": 2957
+          }
+        ],
+        "571": [
+          {
+            "length": 32,
+            "start": 5116
+          }
+        ],
+        "11932": [
+          {
+            "length": 32,
+            "start": 2245
+          },
+          {
+            "length": 32,
+            "start": 5183
+          },
+          {
+            "length": 32,
+            "start": 5337
+          }
+        ],
+        "11935": [
+          {
+            "length": 32,
+            "start": 1549
+          },
+          {
+            "length": 32,
+            "start": 4781
+          },
+          {
+            "length": 32,
+            "start": 6009
+          }
+        ],
+        "11938": [
+          {
+            "length": 32,
+            "start": 1381
+          },
+          {
+            "length": 32,
+            "start": 6248
+          }
+        ]
+      }
+    },
+    {
+      "name": "TrustedXPSourceRegistryV02",
+      "sourceName": "contracts/TrustedXPSourceRegistryV02.sol",
+      "creationSha256": "d566fe935fc55d5c68b003d3d27e18639705e4bc8d250e72cb2431ab04013a76",
+      "runtimeSha256": "5f487d9ee032a48acd08d969635fc38152d84b6b1a98c8bcc4eb5eec6b5ecf7f",
+      "runtimeKeccak256BeforeImmutables": "0xfcfcc43c2a3ecd2ddd294d36600cf7a693837d67ecb2624d4a79256b7eceecc1",
+      "runtimeBytes": 2519,
+      "immutableReferences": {
+        "11413": [
+          {
+            "length": 32,
+            "start": 446
+          },
+          {
+            "length": 32,
+            "start": 1930
+          }
+        ]
+      }
+    },
+    {
+      "name": "EffectiveTierGateV01",
+      "sourceName": "contracts/EffectiveTierGateV01.sol",
+      "creationSha256": "2bd073402c14aa55051348699ca2e1951c5633f1cea4e999b2c966038b711c55",
+      "runtimeSha256": "28b695ff4f3ec6001457a6031e9e76e5fa581176702f0a1d029a14f58afaffe8",
+      "runtimeKeccak256BeforeImmutables": "0xba24080ca6a16fe74e124b407f98790d497bf991560107bcb4fe327e5bbc0f37",
+      "runtimeBytes": 1114,
+      "immutableReferences": {
+        "9533": [
+          {
+            "length": 32,
+            "start": 209
+          },
+          {
+            "length": 32,
+            "start": 278
+          }
+        ],
+        "9536": [
+          {
+            "length": 32,
+            "start": 125
+          },
+          {
+            "length": 32,
+            "start": 450
+          }
+        ]
+      }
+    },
+    {
+      "name": "TierProgressionV01",
+      "sourceName": "contracts/TierProgressionV01.sol",
+      "creationSha256": "17c13dd1f54284944c8bc0ff7b54ecc4fa28c8ade712db027dc4038c975a82ad",
+      "runtimeSha256": "d054d1d683dd52ebe04356554563ae0f1dd40a8496420accc3a2217cc921ce08",
+      "runtimeKeccak256BeforeImmutables": "0xab321a6bf3673c9d18dea81ecb8e02ba2b2e2247ca73e0eb5cc28a339330d032",
+      "runtimeBytes": 3280,
+      "immutableReferences": {
+        "10957": [
+          {
+            "length": 32,
+            "start": 354
+          },
+          {
+            "length": 32,
+            "start": 1121
+          },
+          {
+            "length": 32,
+            "start": 2239
+          }
+        ],
+        "10960": [
+          {
+            "length": 32,
+            "start": 454
+          },
+          {
+            "length": 32,
+            "start": 804
+          },
+          {
+            "length": 32,
+            "start": 1431
+          },
+          {
+            "length": 32,
+            "start": 1837
+          },
+          {
+            "length": 32,
+            "start": 2499
+          }
+        ]
+      }
+    },
+    {
+      "name": "AgentBindingRegistryV01",
+      "sourceName": "contracts/AgentBindingRegistryV01.sol",
+      "creationSha256": "27c1202e5ca1263c9c1a8f6f40f973e694ad457e1ad8348be586a67388c0bf1e",
+      "runtimeSha256": "5077c3d7984f932fff55d240014988ae18e668d933d4b6762e71dd110751dfa4",
+      "runtimeKeccak256BeforeImmutables": "0x43245cd5d413eb4d9c9e8d29268080da2894c196aa1a9bd7b8ff3c7fc8f13b09",
+      "runtimeBytes": 6013,
+      "immutableReferences": {
+        "6859": [
+          {
+            "length": 32,
+            "start": 477
+          },
+          {
+            "length": 32,
+            "start": 1330
+          },
+          {
+            "length": 32,
+            "start": 1783
+          },
+          {
+            "length": 32,
+            "start": 4976
+          },
+          {
+            "length": 32,
+            "start": 5145
+          }
+        ],
+        "6862": [
+          {
+            "length": 32,
+            "start": 892
+          },
+          {
+            "length": 32,
+            "start": 1539
+          },
+          {
+            "length": 32,
+            "start": 2051
+          },
+          {
+            "length": 32,
+            "start": 4827
+          }
+        ],
+        "6865": [
+          {
+            "length": 32,
+            "start": 1042
+          },
+          {
+            "length": 32,
+            "start": 2219
+          }
+        ]
+      }
+    },
+    {
+      "name": "AgentXPResolverV01",
+      "sourceName": "contracts/AgentXPResolverV01.sol",
+      "creationSha256": "aa8b491dfbc1c021f709db21d0487f5ded218920ebf6b1d7b53df791cb19e2b1",
+      "runtimeSha256": "b36542469e41b364b14684c7a070cc16142f3fe1d6ae2090a3dfef8fcdf42693",
+      "runtimeKeccak256BeforeImmutables": "0x521e61551dd5fd8c97ae9f1713f7faa45e27542f84fed1d09941570910426a6f",
+      "runtimeBytes": 11972,
+      "immutableReferences": {
+        "430": [
+          {
+            "length": 32,
+            "start": 3320
+          }
+        ],
+        "432": [
+          {
+            "length": 32,
+            "start": 3361
+          }
+        ],
+        "434": [
+          {
+            "length": 32,
+            "start": 3402
+          }
+        ],
+        "571": [
+          {
+            "length": 32,
+            "start": 6286
+          }
+        ],
+        "8047": [
+          {
+            "length": 32,
+            "start": 2217
+          },
+          {
+            "length": 32,
+            "start": 6353
+          },
+          {
+            "length": 32,
+            "start": 6508
+          }
+        ],
+        "8050": [
+          {
+            "length": 32,
+            "start": 1327
+          },
+          {
+            "length": 32,
+            "start": 2713
+          },
+          {
+            "length": 32,
+            "start": 4512
+          },
+          {
+            "length": 32,
+            "start": 4671
+          },
+          {
+            "length": 32,
+            "start": 5404
+          },
+          {
+            "length": 32,
+            "start": 5566
+          },
+          {
+            "length": 32,
+            "start": 6795
+          },
+          {
+            "length": 32,
+            "start": 6961
+          },
+          {
+            "length": 32,
+            "start": 8813
+          }
+        ]
+      }
+    },
+    {
+      "name": "AgentTierGateV01",
+      "sourceName": "contracts/AgentTierGateV01.sol",
+      "creationSha256": "7f5748b19404d28042d51b5d3846e593743fe73bfbd3e43fc0e4e53715cd09e0",
+      "runtimeSha256": "0a21164a5f932b3bda99fa69939691ab8b93a7df49abffcfedf7ee2e61d45851",
+      "runtimeKeccak256BeforeImmutables": "0xfdd99dea93fcb1b47c9410ca4a4d00c2ac02bd5f1563ac7590f0309f87362268",
+      "runtimeBytes": 1752,
+      "immutableReferences": {
+        "7753": [
+          {
+            "length": 32,
+            "start": 173
+          },
+          {
+            "length": 32,
+            "start": 408
+          },
+          {
+            "length": 32,
+            "start": 791
+          },
+          {
+            "length": 32,
+            "start": 978
+          }
+        ],
+        "7756": [
+          {
+            "length": 32,
+            "start": 105
+          },
+          {
+            "length": 32,
+            "start": 661
+          }
+        ],
+        "7759": [
+          {
+            "length": 32,
+            "start": 270
+          },
+          {
+            "length": 32,
+            "start": 931
+          }
+        ]
+      }
+    },
+    {
+      "name": "GFLOReputationPublisherV01",
+      "sourceName": "contracts/GFLOReputationPublisherV01.sol",
+      "creationSha256": "10fccb4e6e3f9e698e377f4e6e7997b9164316cac0a37ca7a81249163fcecbad",
+      "runtimeSha256": "e5d2f386deb907231b4eb55d2b266b3a04be35adc85491f83561564f12b9a407",
+      "runtimeKeccak256BeforeImmutables": "0x3ccae662070b6af94aeb284a7bff678a0cfaf1f541b3ba35524e429c040cd564",
+      "runtimeBytes": 4829,
+      "immutableReferences": {
+        "9803": [
+          {
+            "length": 32,
+            "start": 703
+          },
+          {
+            "length": 32,
+            "start": 1324
+          },
+          {
+            "length": 32,
+            "start": 1801
+          },
+          {
+            "length": 32,
+            "start": 2015
+          }
+        ],
+        "9806": [
+          {
+            "length": 32,
+            "start": 281
+          },
+          {
+            "length": 32,
+            "start": 2524
+          }
+        ],
+        "9809": [
+          {
+            "length": 32,
+            "start": 446
+          },
+          {
+            "length": 32,
+            "start": 977
+          },
+          {
+            "length": 32,
+            "start": 2824
+          },
+          {
+            "length": 32,
+            "start": 2988
+          }
+        ]
+      }
+    }
+  ],
+  "tool": {
+    "path": "tests-v02/archive/build-archive.cjs",
+    "sha256": "f08a36ae3c8004e3930ef1bcfff575c04634a0026b43ac19862a34f6387748f3"
+  }
+}

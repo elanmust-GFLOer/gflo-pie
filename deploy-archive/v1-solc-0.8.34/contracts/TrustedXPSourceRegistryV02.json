@@ -1,0 +1,480 @@
+{
+  "contractName": "TrustedXPSourceRegistryV02",
+  "sourceName": "contracts/TrustedXPSourceRegistryV02.sol",
+  "compiler": "0.8.34+commit.80d5c536.Emscripten.clang",
+  "abi": [
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "core",
+          "type": "address"
+        },
+        {
+          "internalType": "address",
+          "name": "initialGovernance",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "nonpayable",
+      "type": "constructor"
+    },
+    {
+      "inputs": [],
+      "name": "EmptyExpectedHash",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "InvalidAddress",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "InvalidContract",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "NoPendingPolicy",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "NotGovernance",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "NotPendingGovernance",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "PolicyAlreadyActivated",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "PolicyCodeHashMismatch",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "PolicyCoreMismatch",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "PolicyOwnerMismatch",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "RegistryInactive",
+      "type": "error"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "previousGovernance",
+          "type": "address"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "newGovernance",
+          "type": "address"
+        }
+      ],
+      "name": "GovernanceAccepted",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "previousGovernance",
+          "type": "address"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "proposedGovernance",
+          "type": "address"
+        }
+      ],
+      "name": "GovernanceProposed",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "policy",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "bytes32",
+          "name": "runtimeCodehash",
+          "type": "bytes32"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "policyOwner",
+          "type": "address"
+        }
+      ],
+      "name": "PolicyActivated",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "policy",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "bytes32",
+          "name": "runtimeCodehash",
+          "type": "bytes32"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "policyOwner",
+          "type": "address"
+        }
+      ],
+      "name": "PolicyProposed",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": false,
+          "internalType": "bool",
+          "name": "paused",
+          "type": "bool"
+        }
+      ],
+      "name": "RegistryPaused",
+      "type": "event"
+    },
+    {
+      "inputs": [],
+      "name": "acceptGovernance",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "activatePolicy",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "activeSource",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "policy",
+          "type": "address"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "runtimeCodehash",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "address",
+          "name": "policyOwner",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "governance",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "paused",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "pendingGovernance",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "pieCore",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "nextGovernance",
+          "type": "address"
+        }
+      ],
+      "name": "proposeGovernance",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "policy",
+          "type": "address"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "expectedRuntimeCodehash",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "address",
+          "name": "expectedOwner",
+          "type": "address"
+        }
+      ],
+      "name": "proposePolicy",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "proposedSource",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "policy",
+          "type": "address"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "runtimeCodehash",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "address",
+          "name": "policyOwner",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bool",
+          "name": "shouldPause",
+          "type": "bool"
+        }
+      ],
+      "name": "setPaused",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "user",
+          "type": "address"
+        }
+      ],
+      "name": "totalXP",
+      "outputs": [
+        {
+          "internalType": "uint64",
+          "name": "",
+          "type": "uint64"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    }
+  ],
+  "storageLayout": {
+    "storage": [
+      {
+        "astId": 11415,
+        "contract": "contracts/TrustedXPSourceRegistryV02.sol:TrustedXPSourceRegistryV02",
+        "label": "governance",
+        "offset": 0,
+        "slot": "0",
+        "type": "t_address"
+      },
+      {
+        "astId": 11417,
+        "contract": "contracts/TrustedXPSourceRegistryV02.sol:TrustedXPSourceRegistryV02",
+        "label": "pendingGovernance",
+        "offset": 0,
+        "slot": "1",
+        "type": "t_address"
+      },
+      {
+        "astId": 11420,
+        "contract": "contracts/TrustedXPSourceRegistryV02.sol:TrustedXPSourceRegistryV02",
+        "label": "paused",
+        "offset": 20,
+        "slot": "1",
+        "type": "t_bool"
+      },
+      {
+        "astId": 11430,
+        "contract": "contracts/TrustedXPSourceRegistryV02.sol:TrustedXPSourceRegistryV02",
+        "label": "proposedSource",
+        "offset": 0,
+        "slot": "2",
+        "type": "t_struct(PolicySource)11427_storage"
+      },
+      {
+        "astId": 11433,
+        "contract": "contracts/TrustedXPSourceRegistryV02.sol:TrustedXPSourceRegistryV02",
+        "label": "activeSource",
+        "offset": 0,
+        "slot": "5",
+        "type": "t_struct(PolicySource)11427_storage"
+      }
+    ],
+    "types": {
+      "t_address": {
+        "encoding": "inplace",
+        "label": "address",
+        "numberOfBytes": "20"
+      },
+      "t_bool": {
+        "encoding": "inplace",
+        "label": "bool",
+        "numberOfBytes": "1"
+      },
+      "t_bytes32": {
+        "encoding": "inplace",
+        "label": "bytes32",
+        "numberOfBytes": "32"
+      },
+      "t_struct(PolicySource)11427_storage": {
+        "encoding": "inplace",
+        "label": "struct TrustedXPSourceRegistryV02.PolicySource",
+        "members": [
+          {
+            "astId": 11422,
+            "contract": "contracts/TrustedXPSourceRegistryV02.sol:TrustedXPSourceRegistryV02",
+            "label": "policy",
+            "offset": 0,
+            "slot": "0",
+            "type": "t_address"
+          },
+          {
+            "astId": 11424,
+            "contract": "contracts/TrustedXPSourceRegistryV02.sol:TrustedXPSourceRegistryV02",
+            "label": "runtimeCodehash",
+            "offset": 0,
+            "slot": "1",
+            "type": "t_bytes32"
+          },
+          {
+            "astId": 11426,
+            "contract": "contracts/TrustedXPSourceRegistryV02.sol:TrustedXPSourceRegistryV02",
+            "label": "policyOwner",
+            "offset": 0,
+            "slot": "2",
+            "type": "t_address"
+          }
+        ],
+        "numberOfBytes": "96"
+      }
+    }
+  },
+  "bytecode": "0x60a06040526001805460ff60a01b1916600160a01b179055348015610022575f5ffd5b50604051610b0d380380610b0d833981016040819052610041916100e6565b6001600160a01b038216158061005f57506001600160a01b0382163b155b1561007d576040516303777f6960e51b815260040160405180910390fd5b6001600160a01b0381166100a45760405163e6c4247b60e01b815260040160405180910390fd5b6001600160a01b039182166080525f80546001600160a01b03191691909216179055610117565b80516001600160a01b03811681146100e1575f5ffd5b919050565b5f5f604083850312156100f7575f5ffd5b610100836100cb565b915061010e602084016100cb565b90509250929050565b6080516109d76101365f395f81816101be015261078a01526109d75ff3fe608060405234801561000f575f5ffd5b50600436106100b1575f3560e01c80638c5176161161006e5780638c517616146101755780639c44149214610193578063c373a08e146101a6578063ce1ad0b6146101b9578063f39c38a0146101e0578063fee99c72146101f3575f5ffd5b80630144354a146100b557806316c38b3c14610102578063238efcbc146101175780635aa6e6751461011f5780635c975abb14610149578063660d403f1461016d575b5f5ffd5b6005546006546007546100d3926001600160a01b0390811692911683565b604080516001600160a01b03948516815260208101939093529216918101919091526060015b60405180910390f35b6101156101103660046108cf565b61021f565b005b6101156102a1565b5f54610131906001600160a01b031681565b6040516001600160a01b0390911681526020016100f9565b60015461015d90600160a01b900460ff1681565b60405190151581526020016100f9565b610115610322565b6002546003546004546100d3926001600160a01b0390811692911683565b6101156101a1366004610905565b610466565b6101156101b4366004610944565b61054b565b6101317f000000000000000000000000000000000000000000000000000000000000000081565b600154610131906001600160a01b031681565b610206610201366004610944565b6105ec565b60405167ffffffffffffffff90911681526020016100f9565b5f546001600160a01b0316331461024957604051632d5be4cb60e21b815260040160405180910390fd5b60018054821515600160a01b0260ff60a01b199091161790556040517f0c7722a7dae46fe8a3f6d65361d81aa005b20f34835c7458b5ddb2b99fa722f89061029690831515815260200190565b60405180910390a150565b6001546001600160a01b031633146102cc57604051632f8a273f60e21b815260040160405180910390fd5b5f8054336001600160a01b0319808316821784556001805490911690556040516001600160a01b0390921692909183917f6a6d1ba684804417c9f9397574713c5d48626964e9c276d705d2788475adec3d91a350565b5f546001600160a01b0316331461034c57604051632d5be4cb60e21b815260040160405180910390fd5b6005546001600160a01b0316156103765760405163ca39fa6d60e01b815260040160405180910390fd5b604080516060810182526002546001600160a01b03908116808352600354602084015260045490911692820192909252906103c457604051637420adf960e11b815260040160405180910390fd5b6103da815f0151826020015183604001516106dd565b8051600580546001600160a01b039283166001600160a01b0319918216811790925560208085015160068190556040808701516007805491909716908516811790965560028054851690555f6003556004805490941690935591519182527f171436e7724fdcf319d7a64b229440ca391bdcdb85fcb6b360fb823cdf3edfed910160405180910390a350565b5f546001600160a01b0316331461049057604051632d5be4cb60e21b815260040160405180910390fd5b6005546001600160a01b0316156104ba5760405163ca39fa6d60e01b815260040160405180910390fd5b6104c58383836106dd565b604080516060810182526001600160a01b038581168083526020808401879052918516928401839052600280546001600160a01b031990811683179091556003879055600480549091168417905592518581529192917febe73ad2d784e48521214f2cef6e9cf75434b74bd1a75ec06f57b115c92b7232910160405180910390a3505050565b5f546001600160a01b0316331461057557604051632d5be4cb60e21b815260040160405180910390fd5b6001600160a01b03811661059c5760405163e6c4247b60e01b815260040160405180910390fd5b600180546001600160a01b0319166001600160a01b038381169182179092555f8054604051929316917f7c4d96924f12913ea4497be340c588e727913bc71595eb2f44cdb892bdc6f3379190a350565b6001545f90600160a01b900460ff168061060f57506005546001600160a01b0316155b1561062d5760405163af755c4b60e01b815260040160405180910390fd5b604080516060810182526005546001600160a01b0390811680835260065460208401819052600754909216938301849052919261066b9291906106dd565b8051604051637f74ce3960e11b81526001600160a01b0385811660048301529091169063fee99c7290602401602060405180830381865afa1580156106b2573d5f5f3e3d5ffd5b505050506040513d601f19601f820116820180604052508101906106d6919061095f565b9392505050565b6001600160a01b03831615806106fb57506001600160a01b0383163b155b15610719576040516303777f6960e51b815260040160405180910390fd5b8161073757604051637f0243a560e01b815260040160405180910390fd5b6001600160a01b03811661075e5760405163e6c4247b60e01b815260040160405180910390fd5b81836001600160a01b03163f14610788576040516396f9bd4f60e01b815260040160405180910390fd5b7f00000000000000000000000000000000000000000000000000000000000000006001600160a01b0316836001600160a01b0316638a95a7466040518163ffffffff1660e01b8152600401602060405180830381865afa1580156107ee573d5f5f3e3d5ffd5b505050506040513d601f19601f820116820180604052508101906108129190610986565b6001600160a01b03161461083957604051630304f7a760e11b815260040160405180910390fd5b806001600160a01b0316836001600160a01b0316638da5cb5b6040518163ffffffff1660e01b8152600401602060405180830381865afa15801561087f573d5f5f3e3d5ffd5b505050506040513d601f19601f820116820180604052508101906108a39190610986565b6001600160a01b0316146108ca576040516305be37ff60e41b815260040160405180910390fd5b505050565b5f602082840312156108df575f5ffd5b813580151581146106d6575f5ffd5b6001600160a01b0381168114610902575f5ffd5b50565b5f5f5f60608486031215610917575f5ffd5b8335610922816108ee565b9250602084013591506040840135610939816108ee565b809150509250925092565b5f60208284031215610954575f5ffd5b81356106d6816108ee565b5f6020828403121561096f575f5ffd5b815167ffffffffffffffff811681146106d6575f5ffd5b5f60208284031215610996575f5ffd5b81516106d6816108ee56fea26469706673582212203b67de16cd2eb6c9596c32510b0fc8f0fb41b70502254180e57e85c6da28c26664736f6c63430008220033",
+  "deployedBytecode": "0x608060405234801561000f575f5ffd5b50600436106100b1575f3560e01c80638c5176161161006e5780638c517616146101755780639c44149214610193578063c373a08e146101a6578063ce1ad0b6146101b9578063f39c38a0146101e0578063fee99c72146101f3575f5ffd5b80630144354a146100b557806316c38b3c14610102578063238efcbc146101175780635aa6e6751461011f5780635c975abb14610149578063660d403f1461016d575b5f5ffd5b6005546006546007546100d3926001600160a01b0390811692911683565b604080516001600160a01b03948516815260208101939093529216918101919091526060015b60405180910390f35b6101156101103660046108cf565b61021f565b005b6101156102a1565b5f54610131906001600160a01b031681565b6040516001600160a01b0390911681526020016100f9565b60015461015d90600160a01b900460ff1681565b60405190151581526020016100f9565b610115610322565b6002546003546004546100d3926001600160a01b0390811692911683565b6101156101a1366004610905565b610466565b6101156101b4366004610944565b61054b565b6101317f000000000000000000000000000000000000000000000000000000000000000081565b600154610131906001600160a01b031681565b610206610201366004610944565b6105ec565b60405167ffffffffffffffff90911681526020016100f9565b5f546001600160a01b0316331461024957604051632d5be4cb60e21b815260040160405180910390fd5b60018054821515600160a01b0260ff60a01b199091161790556040517f0c7722a7dae46fe8a3f6d65361d81aa005b20f34835c7458b5ddb2b99fa722f89061029690831515815260200190565b60405180910390a150565b6001546001600160a01b031633146102cc57604051632f8a273f60e21b815260040160405180910390fd5b5f8054336001600160a01b0319808316821784556001805490911690556040516001600160a01b0390921692909183917f6a6d1ba684804417c9f9397574713c5d48626964e9c276d705d2788475adec3d91a350565b5f546001600160a01b0316331461034c57604051632d5be4cb60e21b815260040160405180910390fd5b6005546001600160a01b0316156103765760405163ca39fa6d60e01b815260040160405180910390fd5b604080516060810182526002546001600160a01b03908116808352600354602084015260045490911692820192909252906103c457604051637420adf960e11b815260040160405180910390fd5b6103da815f0151826020015183604001516106dd565b8051600580546001600160a01b039283166001600160a01b0319918216811790925560208085015160068190556040808701516007805491909716908516811790965560028054851690555f6003556004805490941690935591519182527f171436e7724fdcf319d7a64b229440ca391bdcdb85fcb6b360fb823cdf3edfed910160405180910390a350565b5f546001600160a01b0316331461049057604051632d5be4cb60e21b815260040160405180910390fd5b6005546001600160a01b0316156104ba5760405163ca39fa6d60e01b815260040160405180910390fd5b6104c58383836106dd565b604080516060810182526001600160a01b038581168083526020808401879052918516928401839052600280546001600160a01b031990811683179091556003879055600480549091168417905592518581529192917febe73ad2d784e48521214f2cef6e9cf75434b74bd1a75ec06f57b115c92b7232910160405180910390a3505050565b5f546001600160a01b0316331461057557604051632d5be4cb60e21b815260040160405180910390fd5b6001600160a01b03811661059c5760405163e6c4247b60e01b815260040160405180910390fd5b600180546001600160a01b0319166001600160a01b038381169182179092555f8054604051929316917f7c4d96924f12913ea4497be340c588e727913bc71595eb2f44cdb892bdc6f3379190a350565b6001545f90600160a01b900460ff168061060f57506005546001600160a01b0316155b1561062d5760405163af755c4b60e01b815260040160405180910390fd5b604080516060810182526005546001600160a01b0390811680835260065460208401819052600754909216938301849052919261066b9291906106dd565b8051604051637f74ce3960e11b81526001600160a01b0385811660048301529091169063fee99c7290602401602060405180830381865afa1580156106b2573d5f5f3e3d5ffd5b505050506040513d601f19601f820116820180604052508101906106d6919061095f565b9392505050565b6001600160a01b03831615806106fb57506001600160a01b0383163b155b15610719576040516303777f6960e51b815260040160405180910390fd5b8161073757604051637f0243a560e01b815260040160405180910390fd5b6001600160a01b03811661075e5760405163e6c4247b60e01b815260040160405180910390fd5b81836001600160a01b03163f14610788576040516396f9bd4f60e01b815260040160405180910390fd5b7f00000000000000000000000000000000000000000000000000000000000000006001600160a01b0316836001600160a01b0316638a95a7466040518163ffffffff1660e01b8152600401602060405180830381865afa1580156107ee573d5f5f3e3d5ffd5b505050506040513d601f19601f820116820180604052508101906108129190610986565b6001600160a01b03161461083957604051630304f7a760e11b815260040160405180910390fd5b806001600160a01b0316836001600160a01b0316638da5cb5b6040518163ffffffff1660e01b8152600401602060405180830381865afa15801561087f573d5f5f3e3d5ffd5b505050506040513d601f19601f820116820180604052508101906108a39190610986565b6001600160a01b0316146108ca576040516305be37ff60e41b815260040160405180910390fd5b505050565b5f602082840312156108df575f5ffd5b813580151581146106d6575f5ffd5b6001600160a01b0381168114610902575f5ffd5b50565b5f5f5f60608486031215610917575f5ffd5b8335610922816108ee565b9250602084013591506040840135610939816108ee565b809150509250925092565b5f60208284031215610954575f5ffd5b81356106d6816108ee565b5f6020828403121561096f575f5ffd5b815167ffffffffffffffff811681146106d6575f5ffd5b5f60208284031215610996575f5ffd5b81516106d6816108ee56fea26469706673582212203b67de16cd2eb6c9596c32510b0fc8f0fb41b70502254180e57e85c6da28c26664736f6c63430008220033",
+  "immutableReferences": {
+    "11413": [
+      {
+        "length": 32,
+        "start": 446
+      },
+      {
+        "length": 32,
+        "start": 1930
+      }
+    ]
+  },
+  "methodIdentifiers": {
+    "acceptGovernance()": "238efcbc",
+    "activatePolicy()": "660d403f",
+    "activeSource()": "0144354a",
+    "governance()": "5aa6e675",
+    "paused()": "5c975abb",
+    "pendingGovernance()": "f39c38a0",
+    "pieCore()": "ce1ad0b6",
+    "proposeGovernance(address)": "c373a08e",
+    "proposePolicy(address,bytes32,address)": "9c441492",
+    "proposedSource()": "8c517616",
+    "setPaused(bool)": "16c38b3c",
+    "totalXP(address)": "fee99c72"
+  },
+  "metadata": "{\"compiler\":{\"version\":\"0.8.34+commit.80d5c536\"},\"language\":\"Solidity\",\"output\":{\"abi\":[{\"inputs\":[{\"internalType\":\"address\",\"name\":\"core\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"initialGovernance\",\"type\":\"address\"}],\"stateMutability\":\"nonpayable\",\"type\":\"constructor\"},{\"inputs\":[],\"name\":\"EmptyExpectedHash\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InvalidAddress\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InvalidContract\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"NoPendingPolicy\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"NotGovernance\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"NotPendingGovernance\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"PolicyAlreadyActivated\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"PolicyCodeHashMismatch\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"PolicyCoreMismatch\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"PolicyOwnerMismatch\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"RegistryInactive\",\"type\":\"error\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"previousGovernance\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"newGovernance\",\"type\":\"address\"}],\"name\":\"GovernanceAccepted\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"previousGovernance\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"proposedGovernance\",\"type\":\"address\"}],\"name\":\"GovernanceProposed\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"policy\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"bytes32\",\"name\":\"runtimeCodehash\",\"type\":\"bytes32\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"policyOwner\",\"type\":\"address\"}],\"name\":\"PolicyActivated\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"policy\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"bytes32\",\"name\":\"runtimeCodehash\",\"type\":\"bytes32\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"policyOwner\",\"type\":\"address\"}],\"name\":\"PolicyProposed\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"bool\",\"name\":\"paused\",\"type\":\"bool\"}],\"name\":\"RegistryPaused\",\"type\":\"event\"},{\"inputs\":[],\"name\":\"acceptGovernance\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"activatePolicy\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"activeSource\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"policy\",\"type\":\"address\"},{\"internalType\":\"bytes32\",\"name\":\"runtimeCodehash\",\"type\":\"bytes32\"},{\"internalType\":\"address\",\"name\":\"policyOwner\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"governance\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"paused\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"pendingGovernance\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"pieCore\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"nextGovernance\",\"type\":\"address\"}],\"name\":\"proposeGovernance\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"policy\",\"type\":\"address\"},{\"internalType\":\"bytes32\",\"name\":\"expectedRuntimeCodehash\",\"type\":\"bytes32\"},{\"internalType\":\"address\",\"name\":\"expectedOwner\",\"type\":\"address\"}],\"name\":\"proposePolicy\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"proposedSource\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"policy\",\"type\":\"address\"},{\"internalType\":\"bytes32\",\"name\":\"runtimeCodehash\",\"type\":\"bytes32\"},{\"internalType\":\"address\",\"name\":\"policyOwner\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"bool\",\"name\":\"shouldPause\",\"type\":\"bool\"}],\"name\":\"setPaused\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"user\",\"type\":\"address\"}],\"name\":\"totalXP\",\"outputs\":[{\"internalType\":\"uint64\",\"name\":\"\",\"type\":\"uint64\"}],\"stateMutability\":\"view\",\"type\":\"function\"}],\"devdoc\":{\"details\":\"PILOT ONLY. Governance approval is the trust root; a codehash alone is      not proof of safety. Designed so governance can later be a smart account      with passkey-backed approval, without embedding WebAuthn verification here.\",\"kind\":\"dev\",\"methods\":{\"totalXP(address)\":{\"details\":\"Fails closed when paused, policy code changes, ownership changes,      or the policy linkage no longer matches the intended PIE Core.\"}},\"title\":\"TrustedXPSourceRegistryV02\",\"version\":1},\"userdoc\":{\"kind\":\"user\",\"methods\":{\"activatePolicy()\":{\"notice\":\"Two transactions, but not two independent signers. Use trusted governance.\"},\"proposePolicy(address,bytes32,address)\":{\"notice\":\"Governance MUST independently verify build provenance before proposing.\"},\"totalXP(address)\":{\"notice\":\"The future Ignition must use this approved address, not arbitrary totalXP().\"}},\"notice\":\"Governance-controlled, one-time XP source activation for PIE Core v0.2.\",\"version\":1}},\"settings\":{\"compilationTarget\":{\"contracts/TrustedXPSourceRegistryV02.sol\":\"TrustedXPSourceRegistryV02\"},\"evmVersion\":\"cancun\",\"libraries\":{},\"metadata\":{\"bytecodeHash\":\"ipfs\"},\"optimizer\":{\"enabled\":true,\"runs\":200},\"remappings\":[]},\"sources\":{\"contracts/TrustedXPSourceRegistryV02.sol\":{\"keccak256\":\"0x5b898d8e349b68ded2f34903f25171bf011f66f08653d5594c5874068252a7e0\",\"license\":\"MIT\",\"urls\":[\"bzz-raw://202da25bac5405b84787778f3cdf1c8099412bbfe04d83d4272f57ba2cfca366\",\"dweb:/ipfs/QmSATRyYCss9aCx4HHD5KgZc7m5cxZfVW2C43A3j1aVDDg\"]}},\"version\":1}"
+}

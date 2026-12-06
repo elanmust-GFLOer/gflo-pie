@@ -1,0 +1,395 @@
+{
+  "contractName": "PIECoreIgnitionV01",
+  "sourceName": "contracts/PIECoreIgnitionV01.sol",
+  "compiler": "0.8.34+commit.80d5c536.Emscripten.clang",
+  "abi": [
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "initialBindingAuthority",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "nonpayable",
+      "type": "constructor"
+    },
+    {
+      "inputs": [],
+      "name": "IdentityAlreadyExists",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "IgnitionAlreadyBound",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "InvalidIgnition",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "InvalidPath",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "InvalidTierTransition",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "MissingIdentity",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "NotBindingAuthority",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "NotIgnition",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "TargetPathTooLow",
+      "type": "error"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "account",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "enum PIECoreIgnitionV01.Path",
+          "name": "selectedPath",
+          "type": "uint8"
+        }
+      ],
+      "name": "IdentityCreated",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "ignition",
+          "type": "address"
+        }
+      ],
+      "name": "IgnitionBound",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "account",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint8",
+          "name": "previousTier",
+          "type": "uint8"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint8",
+          "name": "newTier",
+          "type": "uint8"
+        }
+      ],
+      "name": "TierUpgraded",
+      "type": "event"
+    },
+    {
+      "inputs": [],
+      "name": "GENESIS_XP",
+      "outputs": [
+        {
+          "internalType": "uint64",
+          "name": "",
+          "type": "uint64"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "candidate",
+          "type": "address"
+        }
+      ],
+      "name": "bindIgnition",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "bindingAuthority",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "enum PIECoreIgnitionV01.Path",
+          "name": "target",
+          "type": "uint8"
+        }
+      ],
+      "name": "createIdentity",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "account",
+          "type": "address"
+        }
+      ],
+      "name": "getCurrentPath",
+      "outputs": [
+        {
+          "internalType": "enum PIECoreIgnitionV01.Path",
+          "name": "",
+          "type": "uint8"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "account",
+          "type": "address"
+        }
+      ],
+      "name": "getIdentity",
+      "outputs": [
+        {
+          "components": [
+            {
+              "internalType": "bool",
+              "name": "exists",
+              "type": "bool"
+            },
+            {
+              "internalType": "uint64",
+              "name": "xp",
+              "type": "uint64"
+            },
+            {
+              "internalType": "enum PIECoreIgnitionV01.Path",
+              "name": "selectedPath",
+              "type": "uint8"
+            },
+            {
+              "internalType": "uint8",
+              "name": "tier",
+              "type": "uint8"
+            }
+          ],
+          "internalType": "struct PIECoreIgnitionV01.Identity",
+          "name": "",
+          "type": "tuple"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "ignition",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "enum PIECoreIgnitionV01.Path",
+          "name": "target",
+          "type": "uint8"
+        }
+      ],
+      "name": "setSelectedPath",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "account",
+          "type": "address"
+        },
+        {
+          "internalType": "uint8",
+          "name": "targetTier",
+          "type": "uint8"
+        }
+      ],
+      "name": "upgradeTier",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    }
+  ],
+  "storageLayout": {
+    "storage": [
+      {
+        "astId": 10383,
+        "contract": "contracts/PIECoreIgnitionV01.sol:PIECoreIgnitionV01",
+        "label": "ignition",
+        "offset": 0,
+        "slot": "0",
+        "type": "t_address"
+      },
+      {
+        "astId": 10388,
+        "contract": "contracts/PIECoreIgnitionV01.sol:PIECoreIgnitionV01",
+        "label": "identities",
+        "offset": 0,
+        "slot": "1",
+        "type": "t_mapping(t_address,t_struct(Identity)10376_storage)"
+      }
+    ],
+    "types": {
+      "t_address": {
+        "encoding": "inplace",
+        "label": "address",
+        "numberOfBytes": "20"
+      },
+      "t_bool": {
+        "encoding": "inplace",
+        "label": "bool",
+        "numberOfBytes": "1"
+      },
+      "t_enum(Path)10366": {
+        "encoding": "inplace",
+        "label": "enum PIECoreIgnitionV01.Path",
+        "numberOfBytes": "1"
+      },
+      "t_mapping(t_address,t_struct(Identity)10376_storage)": {
+        "encoding": "mapping",
+        "key": "t_address",
+        "label": "mapping(address => struct PIECoreIgnitionV01.Identity)",
+        "numberOfBytes": "32",
+        "value": "t_struct(Identity)10376_storage"
+      },
+      "t_struct(Identity)10376_storage": {
+        "encoding": "inplace",
+        "label": "struct PIECoreIgnitionV01.Identity",
+        "members": [
+          {
+            "astId": 10368,
+            "contract": "contracts/PIECoreIgnitionV01.sol:PIECoreIgnitionV01",
+            "label": "exists",
+            "offset": 0,
+            "slot": "0",
+            "type": "t_bool"
+          },
+          {
+            "astId": 10370,
+            "contract": "contracts/PIECoreIgnitionV01.sol:PIECoreIgnitionV01",
+            "label": "xp",
+            "offset": 1,
+            "slot": "0",
+            "type": "t_uint64"
+          },
+          {
+            "astId": 10373,
+            "contract": "contracts/PIECoreIgnitionV01.sol:PIECoreIgnitionV01",
+            "label": "selectedPath",
+            "offset": 9,
+            "slot": "0",
+            "type": "t_enum(Path)10366"
+          },
+          {
+            "astId": 10375,
+            "contract": "contracts/PIECoreIgnitionV01.sol:PIECoreIgnitionV01",
+            "label": "tier",
+            "offset": 10,
+            "slot": "0",
+            "type": "t_uint8"
+          }
+        ],
+        "numberOfBytes": "32"
+      },
+      "t_uint64": {
+        "encoding": "inplace",
+        "label": "uint64",
+        "numberOfBytes": "8"
+      },
+      "t_uint8": {
+        "encoding": "inplace",
+        "label": "uint8",
+        "numberOfBytes": "1"
+      }
+    }
+  },
+  "bytecode": "0x60a0604052348015600e575f5ffd5b506040516109a53803806109a5833981016040819052602b916061565b6001600160a01b038116605157604051632d4953bb60e11b815260040160405180910390fd5b6001600160a01b0316608052608c565b5f602082840312156070575f5ffd5b81516001600160a01b03811681146085575f5ffd5b9392505050565b6080516108fb6100aa5f395f81816099015261069f01526108fb5ff3fe608060405234801561000f575f5ffd5b5060043610610090575f3560e01c806393531f131161006357806393531f131461012e578063c182aded14610140578063c75a2e4e14610153578063ea31656e14610173578063f5c4c49f14610186575f5ffd5b80632028d39b146100945780632fea7b81146100d85780637d68d6a7146100f857806389108ec614610119575b5f5ffd5b6100bb7f000000000000000000000000000000000000000000000000000000000000000081565b6040516001600160a01b0390911681526020015b60405180910390f35b6100eb6100e63660046107a2565b610199565b6040516100cf91906107ef565b610100601981565b60405167ffffffffffffffff90911681526020016100cf565b61012c610127366004610834565b610247565b005b5f546100bb906001600160a01b031681565b61012c61014e36600461086e565b6103d1565b6101666101613660046107a2565b6104b4565b6040516100cf919061088c565b61012c61018136600461086e565b61050c565b61012c6101943660046107a2565b610694565b60408051608080820183525f8083526020808401829052838501829052606084018290526001600160a01b0386168252600181529084902084519283018552805460ff80821615158552610100820467ffffffffffffffff1693850193909352939492939092840191600160481b90910416600381111561021c5761021c6107bb565b600381111561022d5761022d6107bb565b81529054600160501b900460ff1660209091015292915050565b5f546001600160a01b03163314158061026857505f546001600160a01b0316155b1561028657604051637d90610d60e01b815260040160405180910390fd5b6001600160a01b0382165f908152600160205260409020805460ff166102bf57604051634bc2e29f60e11b815260040160405180910390fd5b80546002600160501b90910460ff161015806102f7575080546102ed90600160501b900460ff1660016108a0565b60ff168260ff1614155b1561031557604051633522aefd60e11b815260040160405180910390fd5b6103208260016108a0565b815460ff91821691600160481b909104166003811115610342576103426107bb565b60ff161015610364576040516332a60f3b60e11b815260040160405180910390fd5b805460ff838116600160501b81810260ff60501b19851617855560408051919094049092168083526020830191909152916001600160a01b038616917fcbbf00b5f55f1857f9362f521999f79036413e420d1b236d6bc143af30db731a910160405180910390a250505050565b335f908152600160205260409020805460ff1661040157604051634bc2e29f60e11b815260040160405180910390fd5b6001826003811115610415576104156107bb565b108061043257506003826003811115610430576104306107bb565b115b806104695750805461044f90600160501b900460ff1660016108a0565b60ff16826003811115610464576104646107bb565b60ff16105b15610487576040516320db826760e01b815260040160405180910390fd5b80548290829060ff60481b1916600160481b8360038111156104ab576104ab6107bb565b02179055505050565b6001600160a01b0381165f908152600160205260408120805460ff166104da575f610505565b80546104f190600160501b900460ff1660016108a0565b60ff166003811115610505576105056107bb565b9392505050565b335f9081526001602052604090205460ff161561053c576040516335a081ab60e11b815260040160405180910390fd5b6001816003811115610550576105506107bb565b108061056d5750600381600381111561056b5761056b6107bb565b115b1561058b576040516320db826760e01b815260040160405180910390fd5b6040805160808101825260018152601960208201529081018260038111156105b5576105b56107bb565b81525f602091820181905233815260018252604090819020835181549385015168ffffffffffffffffff1990941690151568ffffffffffffffff0019161761010067ffffffffffffffff90941693909302929092178083559083015190829060ff60481b1916600160481b836003811115610632576106326107bb565b021790555060609190910151815460ff909116600160501b0260ff60501b1990911617905560405133907f294d9b7c5035e19ed808723fcc013c393ce7bbf5c0a7acbf6d4997a404c2abf09061068990849061088c565b60405180910390a250565b336001600160a01b037f000000000000000000000000000000000000000000000000000000000000000016146106dc5760405162758c9160e71b815260040160405180910390fd5b5f546001600160a01b0316156107045760405162a5421b60e11b815260040160405180910390fd5b6001600160a01b038116158061072257506001600160a01b0381163b155b1561074057604051632d4953bb60e11b815260040160405180910390fd5b5f80546001600160a01b0319166001600160a01b038316908117825560405190917f80b5173b6730dff0a2a4f0b24e116e46e799a8e461b9195351a145e7cc978b5091a250565b80356001600160a01b038116811461079d575f5ffd5b919050565b5f602082840312156107b2575f5ffd5b61050582610787565b634e487b7160e01b5f52602160045260245ffd5b600481106107eb57634e487b7160e01b5f52602160045260245ffd5b9052565b5f60808201905082511515825267ffffffffffffffff6020840151166020830152604083015161082260408401826107cf565b5060609283015160ff16919092015290565b5f5f60408385031215610845575f5ffd5b61084e83610787565b9150602083013560ff81168114610863575f5ffd5b809150509250929050565b5f6020828403121561087e575f5ffd5b813560048110610505575f5ffd5b6020810161089a82846107cf565b92915050565b60ff818116838216019081111561089a57634e487b7160e01b5f52601160045260245ffdfea26469706673582212204cac8c7b806878f613c3024a9e32c826a80684279b02dee236032efac195f10a64736f6c63430008220033",
+  "deployedBytecode": "0x608060405234801561000f575f5ffd5b5060043610610090575f3560e01c806393531f131161006357806393531f131461012e578063c182aded14610140578063c75a2e4e14610153578063ea31656e14610173578063f5c4c49f14610186575f5ffd5b80632028d39b146100945780632fea7b81146100d85780637d68d6a7146100f857806389108ec614610119575b5f5ffd5b6100bb7f000000000000000000000000000000000000000000000000000000000000000081565b6040516001600160a01b0390911681526020015b60405180910390f35b6100eb6100e63660046107a2565b610199565b6040516100cf91906107ef565b610100601981565b60405167ffffffffffffffff90911681526020016100cf565b61012c610127366004610834565b610247565b005b5f546100bb906001600160a01b031681565b61012c61014e36600461086e565b6103d1565b6101666101613660046107a2565b6104b4565b6040516100cf919061088c565b61012c61018136600461086e565b61050c565b61012c6101943660046107a2565b610694565b60408051608080820183525f8083526020808401829052838501829052606084018290526001600160a01b0386168252600181529084902084519283018552805460ff80821615158552610100820467ffffffffffffffff1693850193909352939492939092840191600160481b90910416600381111561021c5761021c6107bb565b600381111561022d5761022d6107bb565b81529054600160501b900460ff1660209091015292915050565b5f546001600160a01b03163314158061026857505f546001600160a01b0316155b1561028657604051637d90610d60e01b815260040160405180910390fd5b6001600160a01b0382165f908152600160205260409020805460ff166102bf57604051634bc2e29f60e11b815260040160405180910390fd5b80546002600160501b90910460ff161015806102f7575080546102ed90600160501b900460ff1660016108a0565b60ff168260ff1614155b1561031557604051633522aefd60e11b815260040160405180910390fd5b6103208260016108a0565b815460ff91821691600160481b909104166003811115610342576103426107bb565b60ff161015610364576040516332a60f3b60e11b815260040160405180910390fd5b805460ff838116600160501b81810260ff60501b19851617855560408051919094049092168083526020830191909152916001600160a01b038616917fcbbf00b5f55f1857f9362f521999f79036413e420d1b236d6bc143af30db731a910160405180910390a250505050565b335f908152600160205260409020805460ff1661040157604051634bc2e29f60e11b815260040160405180910390fd5b6001826003811115610415576104156107bb565b108061043257506003826003811115610430576104306107bb565b115b806104695750805461044f90600160501b900460ff1660016108a0565b60ff16826003811115610464576104646107bb565b60ff16105b15610487576040516320db826760e01b815260040160405180910390fd5b80548290829060ff60481b1916600160481b8360038111156104ab576104ab6107bb565b02179055505050565b6001600160a01b0381165f908152600160205260408120805460ff166104da575f610505565b80546104f190600160501b900460ff1660016108a0565b60ff166003811115610505576105056107bb565b9392505050565b335f9081526001602052604090205460ff161561053c576040516335a081ab60e11b815260040160405180910390fd5b6001816003811115610550576105506107bb565b108061056d5750600381600381111561056b5761056b6107bb565b115b1561058b576040516320db826760e01b815260040160405180910390fd5b6040805160808101825260018152601960208201529081018260038111156105b5576105b56107bb565b81525f602091820181905233815260018252604090819020835181549385015168ffffffffffffffffff1990941690151568ffffffffffffffff0019161761010067ffffffffffffffff90941693909302929092178083559083015190829060ff60481b1916600160481b836003811115610632576106326107bb565b021790555060609190910151815460ff909116600160501b0260ff60501b1990911617905560405133907f294d9b7c5035e19ed808723fcc013c393ce7bbf5c0a7acbf6d4997a404c2abf09061068990849061088c565b60405180910390a250565b336001600160a01b037f000000000000000000000000000000000000000000000000000000000000000016146106dc5760405162758c9160e71b815260040160405180910390fd5b5f546001600160a01b0316156107045760405162a5421b60e11b815260040160405180910390fd5b6001600160a01b038116158061072257506001600160a01b0381163b155b1561074057604051632d4953bb60e11b815260040160405180910390fd5b5f80546001600160a01b0319166001600160a01b038316908117825560405190917f80b5173b6730dff0a2a4f0b24e116e46e799a8e461b9195351a145e7cc978b5091a250565b80356001600160a01b038116811461079d575f5ffd5b919050565b5f602082840312156107b2575f5ffd5b61050582610787565b634e487b7160e01b5f52602160045260245ffd5b600481106107eb57634e487b7160e01b5f52602160045260245ffd5b9052565b5f60808201905082511515825267ffffffffffffffff6020840151166020830152604083015161082260408401826107cf565b5060609283015160ff16919092015290565b5f5f60408385031215610845575f5ffd5b61084e83610787565b9150602083013560ff81168114610863575f5ffd5b809150509250929050565b5f6020828403121561087e575f5ffd5b813560048110610505575f5ffd5b6020810161089a82846107cf565b92915050565b60ff818116838216019081111561089a57634e487b7160e01b5f52601160045260245ffdfea26469706673582212204cac8c7b806878f613c3024a9e32c826a80684279b02dee236032efac195f10a64736f6c63430008220033",
+  "immutableReferences": {
+    "10381": [
+      {
+        "length": 32,
+        "start": 153
+      },
+      {
+        "length": 32,
+        "start": 1695
+      }
+    ]
+  },
+  "methodIdentifiers": {
+    "GENESIS_XP()": "7d68d6a7",
+    "bindIgnition(address)": "f5c4c49f",
+    "bindingAuthority()": "2028d39b",
+    "createIdentity(uint8)": "ea31656e",
+    "getCurrentPath(address)": "c75a2e4e",
+    "getIdentity(address)": "2fea7b81",
+    "ignition()": "93531f13",
+    "setSelectedPath(uint8)": "c182aded",
+    "upgradeTier(address,uint8)": "89108ec6"
+  },
+  "metadata": "{\"compiler\":{\"version\":\"0.8.34+commit.80d5c536\"},\"language\":\"Solidity\",\"output\":{\"abi\":[{\"inputs\":[{\"internalType\":\"address\",\"name\":\"initialBindingAuthority\",\"type\":\"address\"}],\"stateMutability\":\"nonpayable\",\"type\":\"constructor\"},{\"inputs\":[],\"name\":\"IdentityAlreadyExists\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"IgnitionAlreadyBound\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InvalidIgnition\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InvalidPath\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InvalidTierTransition\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"MissingIdentity\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"NotBindingAuthority\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"NotIgnition\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"TargetPathTooLow\",\"type\":\"error\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"enum PIECoreIgnitionV01.Path\",\"name\":\"selectedPath\",\"type\":\"uint8\"}],\"name\":\"IdentityCreated\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"ignition\",\"type\":\"address\"}],\"name\":\"IgnitionBound\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"uint8\",\"name\":\"previousTier\",\"type\":\"uint8\"},{\"indexed\":false,\"internalType\":\"uint8\",\"name\":\"newTier\",\"type\":\"uint8\"}],\"name\":\"TierUpgraded\",\"type\":\"event\"},{\"inputs\":[],\"name\":\"GENESIS_XP\",\"outputs\":[{\"internalType\":\"uint64\",\"name\":\"\",\"type\":\"uint64\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"candidate\",\"type\":\"address\"}],\"name\":\"bindIgnition\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"bindingAuthority\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"enum PIECoreIgnitionV01.Path\",\"name\":\"target\",\"type\":\"uint8\"}],\"name\":\"createIdentity\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"}],\"name\":\"getCurrentPath\",\"outputs\":[{\"internalType\":\"enum PIECoreIgnitionV01.Path\",\"name\":\"\",\"type\":\"uint8\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"}],\"name\":\"getIdentity\",\"outputs\":[{\"components\":[{\"internalType\":\"bool\",\"name\":\"exists\",\"type\":\"bool\"},{\"internalType\":\"uint64\",\"name\":\"xp\",\"type\":\"uint64\"},{\"internalType\":\"enum PIECoreIgnitionV01.Path\",\"name\":\"selectedPath\",\"type\":\"uint8\"},{\"internalType\":\"uint8\",\"name\":\"tier\",\"type\":\"uint8\"}],\"internalType\":\"struct PIECoreIgnitionV01.Identity\",\"name\":\"\",\"type\":\"tuple\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"ignition\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"enum PIECoreIgnitionV01.Path\",\"name\":\"target\",\"type\":\"uint8\"}],\"name\":\"setSelectedPath\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"},{\"internalType\":\"uint8\",\"name\":\"targetTier\",\"type\":\"uint8\"}],\"name\":\"upgradeTier\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"}],\"devdoc\":{\"details\":\"Fresh deployment only: v0.2 wallet identities are NOT migrated.\",\"kind\":\"dev\",\"methods\":{},\"version\":1},\"userdoc\":{\"kind\":\"user\",\"methods\":{},\"notice\":\"PIE Core v0.3 pilot for atomic GFLO Ignition.\",\"version\":1}},\"settings\":{\"compilationTarget\":{\"contracts/PIECoreIgnitionV01.sol\":\"PIECoreIgnitionV01\"},\"evmVersion\":\"cancun\",\"libraries\":{},\"metadata\":{\"bytecodeHash\":\"ipfs\"},\"optimizer\":{\"enabled\":true,\"runs\":200},\"remappings\":[]},\"sources\":{\"contracts/PIECoreIgnitionV01.sol\":{\"keccak256\":\"0xf9c20e7fa1b32b3a1584edf1d7f6a56a633f4cecdd934626c2f190c948840b21\",\"license\":\"MIT\",\"urls\":[\"bzz-raw://1e6dfe0bb261e28a57887a0db6beb248901362668c89362b32502c2fe72fe199\",\"dweb:/ipfs/QmWtqJxcSXWp2hYTsfV8yGkfm4GpYUjrZqrmzN83D9LjVX\"]}},\"version\":1}"
+}

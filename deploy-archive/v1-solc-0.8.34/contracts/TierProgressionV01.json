@@ -1,0 +1,438 @@
+{
+  "contractName": "TierProgressionV01",
+  "sourceName": "contracts/TierProgressionV01.sol",
+  "compiler": "0.8.34+commit.80d5c536.Emscripten.clang",
+  "abi": [
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "core",
+          "type": "address"
+        },
+        {
+          "internalType": "address",
+          "name": "registry",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "nonpayable",
+      "type": "constructor"
+    },
+    {
+      "inputs": [],
+      "name": "AlreadyQualifying",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "GoalNotSelected",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "InsufficientSustainedActivity",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "InsufficientXP",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "InvalidSetup",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "MaximumTier",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "MissingIdentity",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "NotQualifying",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "QualificationInvalidated",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "StillQualified",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "TierChanged",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "TooEarly",
+      "type": "error"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "account",
+          "type": "address"
+        },
+        {
+          "indexed": true,
+          "internalType": "uint8",
+          "name": "targetTier",
+          "type": "uint8"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint64",
+          "name": "xp",
+          "type": "uint64"
+        }
+      ],
+      "name": "QualificationCancelled",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "account",
+          "type": "address"
+        },
+        {
+          "indexed": true,
+          "internalType": "uint8",
+          "name": "targetTier",
+          "type": "uint8"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint64",
+          "name": "xp",
+          "type": "uint64"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint64",
+          "name": "completesAt",
+          "type": "uint64"
+        }
+      ],
+      "name": "QualificationStarted",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "account",
+          "type": "address"
+        },
+        {
+          "indexed": true,
+          "internalType": "uint8",
+          "name": "tier",
+          "type": "uint8"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint64",
+          "name": "xp",
+          "type": "uint64"
+        }
+      ],
+      "name": "TierEarned",
+      "type": "event"
+    },
+    {
+      "inputs": [],
+      "name": "PRAXIS_XP",
+      "outputs": [
+        {
+          "internalType": "uint64",
+          "name": "",
+          "type": "uint64"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "QUALIFY_PERIOD",
+      "outputs": [
+        {
+          "internalType": "uint64",
+          "name": "",
+          "type": "uint64"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "REFORMER_XP",
+      "outputs": [
+        {
+          "internalType": "uint64",
+          "name": "",
+          "type": "uint64"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "SUSTAIN_XP",
+      "outputs": [
+        {
+          "internalType": "uint64",
+          "name": "",
+          "type": "uint64"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "account",
+          "type": "address"
+        }
+      ],
+      "name": "cancelIfBelow",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "canonicalXP",
+      "outputs": [
+        {
+          "internalType": "contract ICanonicalXPForProgression",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "complete",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "pie",
+      "outputs": [
+        {
+          "internalType": "contract IPIEForProgression",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "name": "qualifications",
+      "outputs": [
+        {
+          "internalType": "uint64",
+          "name": "startedAt",
+          "type": "uint64"
+        },
+        {
+          "internalType": "uint64",
+          "name": "xpAtStart",
+          "type": "uint64"
+        },
+        {
+          "internalType": "uint8",
+          "name": "targetTier",
+          "type": "uint8"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "start",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint8",
+          "name": "tier",
+          "type": "uint8"
+        }
+      ],
+      "name": "threshold",
+      "outputs": [
+        {
+          "internalType": "uint64",
+          "name": "",
+          "type": "uint64"
+        }
+      ],
+      "stateMutability": "pure",
+      "type": "function"
+    }
+  ],
+  "storageLayout": {
+    "storage": [
+      {
+        "astId": 10965,
+        "contract": "contracts/TierProgressionV01.sol:TierProgressionV01",
+        "label": "qualifications",
+        "offset": 0,
+        "slot": "0",
+        "type": "t_mapping(t_address,t_struct(Qualification)10954_storage)"
+      }
+    ],
+    "types": {
+      "t_address": {
+        "encoding": "inplace",
+        "label": "address",
+        "numberOfBytes": "20"
+      },
+      "t_mapping(t_address,t_struct(Qualification)10954_storage)": {
+        "encoding": "mapping",
+        "key": "t_address",
+        "label": "mapping(address => struct TierProgressionV01.Qualification)",
+        "numberOfBytes": "32",
+        "value": "t_struct(Qualification)10954_storage"
+      },
+      "t_struct(Qualification)10954_storage": {
+        "encoding": "inplace",
+        "label": "struct TierProgressionV01.Qualification",
+        "members": [
+          {
+            "astId": 10949,
+            "contract": "contracts/TierProgressionV01.sol:TierProgressionV01",
+            "label": "startedAt",
+            "offset": 0,
+            "slot": "0",
+            "type": "t_uint64"
+          },
+          {
+            "astId": 10951,
+            "contract": "contracts/TierProgressionV01.sol:TierProgressionV01",
+            "label": "xpAtStart",
+            "offset": 8,
+            "slot": "0",
+            "type": "t_uint64"
+          },
+          {
+            "astId": 10953,
+            "contract": "contracts/TierProgressionV01.sol:TierProgressionV01",
+            "label": "targetTier",
+            "offset": 16,
+            "slot": "0",
+            "type": "t_uint8"
+          }
+        ],
+        "numberOfBytes": "32"
+      },
+      "t_uint64": {
+        "encoding": "inplace",
+        "label": "uint64",
+        "numberOfBytes": "8"
+      },
+      "t_uint8": {
+        "encoding": "inplace",
+        "label": "uint8",
+        "numberOfBytes": "1"
+      }
+    }
+  },
+  "bytecode": "0x60c060405234801561000f575f5ffd5b50604051610e9a380380610e9a83398101604081905261002e9161012e565b6001600160a01b0382163b158061004d57506001600160a01b0381163b155b1561006b57604051633007073760e01b815260040160405180910390fd5b816001600160a01b0316816001600160a01b031663ce1ad0b66040518163ffffffff1660e01b8152600401602060405180830381865afa1580156100b1573d5f5f3e3d5ffd5b505050506040513d601f19601f820116820180604052508101906100d5919061015f565b6001600160a01b0316146100fc57604051633007073760e01b815260040160405180910390fd5b6001600160a01b039182166080521660a05261017f565b80516001600160a01b0381168114610129575f5ffd5b919050565b5f5f6040838503121561013f575f5ffd5b61014883610113565b915061015660208401610113565b90509250929050565b5f6020828403121561016f575f5ffd5b61017882610113565b9392505050565b60805160a051610cd06101ca5f395f81816101c601528181610324015281816105970152818161072d01526109c301525f81816101620152818161046101526108bf0152610cd05ff3fe608060405234801561000f575f5ffd5b50600436106100a5575f3560e01c80638a95a7461161006e5780638a95a7461461015d5780638fc80c4e1461019c5780639ac7a5aa146101a6578063be9a6555146101b9578063f1dbb576146101c1578063fedb2ab6146101e8575f5ffd5b806288bc60146100a95780631bc6dca7146101175780633c33d24c14610142578063522e11771461014b57806353775daa14610155575b5f5ffd5b6100e96100b7366004610ae3565b5f602081905290815260409020546001600160401b0380821691600160401b810490911690600160801b900460ff1683565b604080516001600160401b03948516815293909216602084015260ff16908201526060015b60405180910390f35b61012a610125366004610b13565b6101f1565b6040516001600160401b03909116815260200161010e565b61012a6103e881565b61015361020f565b005b61012a60c881565b6101847f000000000000000000000000000000000000000000000000000000000000000081565b6040516001600160a01b03909116815260200161010e565b61012a62278d0081565b6101536101b4366004610ae3565b610505565b6101536106cb565b6101847f000000000000000000000000000000000000000000000000000000000000000081565b61012a61138881565b5f8160ff1660011461020557611388610209565b6103e85b92915050565b335f90815260208181526040808320815160608101835290546001600160401b03808216808452600160401b830490911694830194909452600160801b900460ff169181019190915291036102775760405163078a3a9960e51b815260040160405180910390fd5b80516102909062278d00906001600160401b0316610b42565b4210156102b05760405163085de62560e01b815260040160405180910390fd5b806040015160ff166102c13361089c565b60ff16146102e2576040516393e79ce760e01b815260040160405180910390fd5b6102ef33825f01516109bf565b1561030d57604051632c0c840160e11b815260040160405180910390fd5b604051637f74ce3960e11b81523360048201525f907f00000000000000000000000000000000000000000000000000000000000000006001600160a01b03169063fee99c7290602401602060405180830381865afa158015610371573d5f5f3e3d5ffd5b505050506040513d601f19601f820116820180604052508101906103959190610b70565b90506103a482604001516101f1565b6001600160401b0316816001600160401b031610156103d65760405163490cd80160e11b815260040160405180910390fd5b60c882602001516103e79190610b89565b6001600160401b0316816001600160401b03161015610419576040516376fa769760e11b815260040160405180910390fd5b335f818152602081905260409081902080546001600160881b0319169055838101519051634488476360e11b8152600481019290925260ff1660248201526001600160a01b037f000000000000000000000000000000000000000000000000000000000000000016906389108ec6906044015f604051808303815f87803b1580156104a2575f5ffd5b505af11580156104b4573d5f5f3e3d5ffd5b50505060408084015190516001600160401b038416815260ff909116915033907f95cffb341407ed79dcd9f9c4ec22220a079bda6be31712a118787796fb283df99060200160405180910390a35050565b6001600160a01b0381165f90815260208181526040808320815160608101835290546001600160401b03808216808452600160401b830490911694830194909452600160801b900460ff169181019190915291036105765760405163078a3a9960e51b815260040160405180910390fd5b604051637f74ce3960e11b81526001600160a01b0383811660048301525f917f00000000000000000000000000000000000000000000000000000000000000009091169063fee99c7290602401602060405180830381865afa1580156105de573d5f5f3e3d5ffd5b505050506040513d601f19601f820116820180604052508101906106029190610b70565b905061061182604001516101f1565b6001600160401b0316816001600160401b03161015801561063c575061063a83835f01516109bf565b155b1561065a57604051630f43819960e41b815260040160405180910390fd5b6001600160a01b0383165f818152602081815260409182902080546001600160881b03191690558482015191516001600160401b038516815260ff90921692917f54fde79e46cf0dd3521c0a312f43c6c7d24eb6525e9be930c4c19ba373cac6be91015b60405180910390a3505050565b335f908152602081905260409020546001600160401b03161561070157604051630d4a507d60e41b815260040160405180910390fd5b5f61070b3361089c565b604051637f74ce3960e11b81523360048201529091505f906001600160a01b037f0000000000000000000000000000000000000000000000000000000000000000169063fee99c7290602401602060405180830381865afa158015610772573d5f5f3e3d5ffd5b505050506040513d601f19601f820116820180604052508101906107969190610b70565b90506107a1826101f1565b6001600160401b0316816001600160401b031610156107d35760405163490cd80160e11b815260040160405180910390fd5b5f6107e162278d0042610b89565b604080516060810182526001600160401b034281168252858116602080840182815260ff8a8116868801818152335f8181528087528a90209851895495519251909416600160801b0260ff60801b19928916600160401b026fffffffffffffffffffffffffffffffff1990961694891694909417949094171691909117909555855192835292861690820152939450909290917f92eda67b8bb5db91cacfc963e6e1c4be9761be4b8fa3b5de2516ff367b2eccf891016106be565b604051632fea7b8160e01b81526001600160a01b0382811660048301525f9182917f00000000000000000000000000000000000000000000000000000000000000001690632fea7b8190602401608060405180830381865afa158015610904573d5f5f3e3d5ffd5b505050506040513d601f19601f820116820180604052508101906109289190610bb3565b805190915061094a57604051634bc2e29f60e11b815260040160405180910390fd5b6002816060015160ff161061097257604051631d7a2cdd60e31b815260040160405180910390fd5b6060810151610982906001610c41565b915061098f826001610c41565b60ff16816040015160ff1610156109b95760405163f49e40ed60e01b815260040160405180910390fd5b50919050565b5f5f7f00000000000000000000000000000000000000000000000000000000000000006001600160a01b0316630144354a6040518163ffffffff1660e01b8152600401606060405180830381865afa158015610a1d573d5f5f3e3d5ffd5b505050506040513d601f19601f82011682018060405250810190610a419190610c5a565b5050604051632598af7560e21b81526001600160a01b0386811660048301529192506001600160401b03851691831690639662bdd490602401602060405180830381865afa158015610a95573d5f5f3e3d5ffd5b505050506040513d601f19601f82011682018060405250810190610ab99190610b70565b6001600160401b03161015949350505050565b6001600160a01b0381168114610ae0575f5ffd5b50565b5f60208284031215610af3575f5ffd5b8135610afe81610acc565b9392505050565b60ff81168114610ae0575f5ffd5b5f60208284031215610b23575f5ffd5b8135610afe81610b05565b634e487b7160e01b5f52601160045260245ffd5b8082018082111561020957610209610b2e565b80516001600160401b0381168114610b6b575f5ffd5b919050565b5f60208284031215610b80575f5ffd5b610afe82610b55565b6001600160401b03818116838216019081111561020957610209610b2e565b8051610b6b81610b05565b5f6080828403128015610bc4575f5ffd5b50604051608081016001600160401b0381118282101715610bf357634e487b7160e01b5f52604160045260245ffd5b60405282518015158114610c05575f5ffd5b8152610c1360208401610b55565b6020820152610c2460408401610ba8565b6040820152610c3560608401610ba8565b60608201529392505050565b60ff818116838216019081111561020957610209610b2e565b5f5f5f60608486031215610c6c575f5ffd5b8351610c7781610acc565b602085015160408601519194509250610c8f81610acc565b80915050925092509256fea26469706673582212206dae0310c31a2cd5c3cc6f978610e7f3a9bea0cf7f0b01030bb001d42c2ee85964736f6c63430008220033",
+  "deployedBytecode": "0x608060405234801561000f575f5ffd5b50600436106100a5575f3560e01c80638a95a7461161006e5780638a95a7461461015d5780638fc80c4e1461019c5780639ac7a5aa146101a6578063be9a6555146101b9578063f1dbb576146101c1578063fedb2ab6146101e8575f5ffd5b806288bc60146100a95780631bc6dca7146101175780633c33d24c14610142578063522e11771461014b57806353775daa14610155575b5f5ffd5b6100e96100b7366004610ae3565b5f602081905290815260409020546001600160401b0380821691600160401b810490911690600160801b900460ff1683565b604080516001600160401b03948516815293909216602084015260ff16908201526060015b60405180910390f35b61012a610125366004610b13565b6101f1565b6040516001600160401b03909116815260200161010e565b61012a6103e881565b61015361020f565b005b61012a60c881565b6101847f000000000000000000000000000000000000000000000000000000000000000081565b6040516001600160a01b03909116815260200161010e565b61012a62278d0081565b6101536101b4366004610ae3565b610505565b6101536106cb565b6101847f000000000000000000000000000000000000000000000000000000000000000081565b61012a61138881565b5f8160ff1660011461020557611388610209565b6103e85b92915050565b335f90815260208181526040808320815160608101835290546001600160401b03808216808452600160401b830490911694830194909452600160801b900460ff169181019190915291036102775760405163078a3a9960e51b815260040160405180910390fd5b80516102909062278d00906001600160401b0316610b42565b4210156102b05760405163085de62560e01b815260040160405180910390fd5b806040015160ff166102c13361089c565b60ff16146102e2576040516393e79ce760e01b815260040160405180910390fd5b6102ef33825f01516109bf565b1561030d57604051632c0c840160e11b815260040160405180910390fd5b604051637f74ce3960e11b81523360048201525f907f00000000000000000000000000000000000000000000000000000000000000006001600160a01b03169063fee99c7290602401602060405180830381865afa158015610371573d5f5f3e3d5ffd5b505050506040513d601f19601f820116820180604052508101906103959190610b70565b90506103a482604001516101f1565b6001600160401b0316816001600160401b031610156103d65760405163490cd80160e11b815260040160405180910390fd5b60c882602001516103e79190610b89565b6001600160401b0316816001600160401b03161015610419576040516376fa769760e11b815260040160405180910390fd5b335f818152602081905260409081902080546001600160881b0319169055838101519051634488476360e11b8152600481019290925260ff1660248201526001600160a01b037f000000000000000000000000000000000000000000000000000000000000000016906389108ec6906044015f604051808303815f87803b1580156104a2575f5ffd5b505af11580156104b4573d5f5f3e3d5ffd5b50505060408084015190516001600160401b038416815260ff909116915033907f95cffb341407ed79dcd9f9c4ec22220a079bda6be31712a118787796fb283df99060200160405180910390a35050565b6001600160a01b0381165f90815260208181526040808320815160608101835290546001600160401b03808216808452600160401b830490911694830194909452600160801b900460ff169181019190915291036105765760405163078a3a9960e51b815260040160405180910390fd5b604051637f74ce3960e11b81526001600160a01b0383811660048301525f917f00000000000000000000000000000000000000000000000000000000000000009091169063fee99c7290602401602060405180830381865afa1580156105de573d5f5f3e3d5ffd5b505050506040513d601f19601f820116820180604052508101906106029190610b70565b905061061182604001516101f1565b6001600160401b0316816001600160401b03161015801561063c575061063a83835f01516109bf565b155b1561065a57604051630f43819960e41b815260040160405180910390fd5b6001600160a01b0383165f818152602081815260409182902080546001600160881b03191690558482015191516001600160401b038516815260ff90921692917f54fde79e46cf0dd3521c0a312f43c6c7d24eb6525e9be930c4c19ba373cac6be91015b60405180910390a3505050565b335f908152602081905260409020546001600160401b03161561070157604051630d4a507d60e41b815260040160405180910390fd5b5f61070b3361089c565b604051637f74ce3960e11b81523360048201529091505f906001600160a01b037f0000000000000000000000000000000000000000000000000000000000000000169063fee99c7290602401602060405180830381865afa158015610772573d5f5f3e3d5ffd5b505050506040513d601f19601f820116820180604052508101906107969190610b70565b90506107a1826101f1565b6001600160401b0316816001600160401b031610156107d35760405163490cd80160e11b815260040160405180910390fd5b5f6107e162278d0042610b89565b604080516060810182526001600160401b034281168252858116602080840182815260ff8a8116868801818152335f8181528087528a90209851895495519251909416600160801b0260ff60801b19928916600160401b026fffffffffffffffffffffffffffffffff1990961694891694909417949094171691909117909555855192835292861690820152939450909290917f92eda67b8bb5db91cacfc963e6e1c4be9761be4b8fa3b5de2516ff367b2eccf891016106be565b604051632fea7b8160e01b81526001600160a01b0382811660048301525f9182917f00000000000000000000000000000000000000000000000000000000000000001690632fea7b8190602401608060405180830381865afa158015610904573d5f5f3e3d5ffd5b505050506040513d601f19601f820116820180604052508101906109289190610bb3565b805190915061094a57604051634bc2e29f60e11b815260040160405180910390fd5b6002816060015160ff161061097257604051631d7a2cdd60e31b815260040160405180910390fd5b6060810151610982906001610c41565b915061098f826001610c41565b60ff16816040015160ff1610156109b95760405163f49e40ed60e01b815260040160405180910390fd5b50919050565b5f5f7f00000000000000000000000000000000000000000000000000000000000000006001600160a01b0316630144354a6040518163ffffffff1660e01b8152600401606060405180830381865afa158015610a1d573d5f5f3e3d5ffd5b505050506040513d601f19601f82011682018060405250810190610a419190610c5a565b5050604051632598af7560e21b81526001600160a01b0386811660048301529192506001600160401b03851691831690639662bdd490602401602060405180830381865afa158015610a95573d5f5f3e3d5ffd5b505050506040513d601f19601f82011682018060405250810190610ab99190610b70565b6001600160401b03161015949350505050565b6001600160a01b0381168114610ae0575f5ffd5b50565b5f60208284031215610af3575f5ffd5b8135610afe81610acc565b9392505050565b60ff81168114610ae0575f5ffd5b5f60208284031215610b23575f5ffd5b8135610afe81610b05565b634e487b7160e01b5f52601160045260245ffd5b8082018082111561020957610209610b2e565b80516001600160401b0381168114610b6b575f5ffd5b919050565b5f60208284031215610b80575f5ffd5b610afe82610b55565b6001600160401b03818116838216019081111561020957610209610b2e565b8051610b6b81610b05565b5f6080828403128015610bc4575f5ffd5b50604051608081016001600160401b0381118282101715610bf357634e487b7160e01b5f52604160045260245ffd5b60405282518015158114610c05575f5ffd5b8152610c1360208401610b55565b6020820152610c2460408401610ba8565b6040820152610c3560608401610ba8565b60608201529392505050565b60ff818116838216019081111561020957610209610b2e565b5f5f5f60608486031215610c6c575f5ffd5b8351610c7781610acc565b602085015160408601519194509250610c8f81610acc565b80915050925092509256fea26469706673582212206dae0310c31a2cd5c3cc6f978610e7f3a9bea0cf7f0b01030bb001d42c2ee85964736f6c63430008220033",
+  "immutableReferences": {
+    "10957": [
+      {
+        "length": 32,
+        "start": 354
+      },
+      {
+        "length": 32,
+        "start": 1121
+      },
+      {
+        "length": 32,
+        "start": 2239
+      }
+    ],
+    "10960": [
+      {
+        "length": 32,
+        "start": 454
+      },
+      {
+        "length": 32,
+        "start": 804
+      },
+      {
+        "length": 32,
+        "start": 1431
+      },
+      {
+        "length": 32,
+        "start": 1837
+      },
+      {
+        "length": 32,
+        "start": 2499
+      }
+    ]
+  },
+  "methodIdentifiers": {
+    "PRAXIS_XP()": "fedb2ab6",
+    "QUALIFY_PERIOD()": "8fc80c4e",
+    "REFORMER_XP()": "3c33d24c",
+    "SUSTAIN_XP()": "53775daa",
+    "cancelIfBelow(address)": "9ac7a5aa",
+    "canonicalXP()": "f1dbb576",
+    "complete()": "522e1177",
+    "pie()": "8a95a746",
+    "qualifications(address)": "0088bc60",
+    "start()": "be9a6555",
+    "threshold(uint8)": "1bc6dca7"
+  },
+  "metadata": "{\"compiler\":{\"version\":\"0.8.34+commit.80d5c536\"},\"language\":\"Solidity\",\"output\":{\"abi\":[{\"inputs\":[{\"internalType\":\"address\",\"name\":\"core\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"registry\",\"type\":\"address\"}],\"stateMutability\":\"nonpayable\",\"type\":\"constructor\"},{\"inputs\":[],\"name\":\"AlreadyQualifying\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"GoalNotSelected\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InsufficientSustainedActivity\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InsufficientXP\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InvalidSetup\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"MaximumTier\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"MissingIdentity\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"NotQualifying\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"QualificationInvalidated\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"StillQualified\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"TierChanged\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"TooEarly\",\"type\":\"error\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"uint8\",\"name\":\"targetTier\",\"type\":\"uint8\"},{\"indexed\":false,\"internalType\":\"uint64\",\"name\":\"xp\",\"type\":\"uint64\"}],\"name\":\"QualificationCancelled\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"uint8\",\"name\":\"targetTier\",\"type\":\"uint8\"},{\"indexed\":false,\"internalType\":\"uint64\",\"name\":\"xp\",\"type\":\"uint64\"},{\"indexed\":false,\"internalType\":\"uint64\",\"name\":\"completesAt\",\"type\":\"uint64\"}],\"name\":\"QualificationStarted\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"uint8\",\"name\":\"tier\",\"type\":\"uint8\"},{\"indexed\":false,\"internalType\":\"uint64\",\"name\":\"xp\",\"type\":\"uint64\"}],\"name\":\"TierEarned\",\"type\":\"event\"},{\"inputs\":[],\"name\":\"PRAXIS_XP\",\"outputs\":[{\"internalType\":\"uint64\",\"name\":\"\",\"type\":\"uint64\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"QUALIFY_PERIOD\",\"outputs\":[{\"internalType\":\"uint64\",\"name\":\"\",\"type\":\"uint64\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"REFORMER_XP\",\"outputs\":[{\"internalType\":\"uint64\",\"name\":\"\",\"type\":\"uint64\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"SUSTAIN_XP\",\"outputs\":[{\"internalType\":\"uint64\",\"name\":\"\",\"type\":\"uint64\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"}],\"name\":\"cancelIfBelow\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"canonicalXP\",\"outputs\":[{\"internalType\":\"contract ICanonicalXPForProgression\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"complete\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"pie\",\"outputs\":[{\"internalType\":\"contract IPIEForProgression\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"name\":\"qualifications\",\"outputs\":[{\"internalType\":\"uint64\",\"name\":\"startedAt\",\"type\":\"uint64\"},{\"internalType\":\"uint64\",\"name\":\"xpAtStart\",\"type\":\"uint64\"},{\"internalType\":\"uint8\",\"name\":\"targetTier\",\"type\":\"uint8\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"start\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint8\",\"name\":\"tier\",\"type\":\"uint8\"}],\"name\":\"threshold\",\"outputs\":[{\"internalType\":\"uint64\",\"name\":\"\",\"type\":\"uint64\"}],\"stateMutability\":\"pure\",\"type\":\"function\"}],\"devdoc\":{\"details\":\"PILOT ONLY, not audited. No token, balance or payment is read here: patience and verified      work are the only inputs. Canonical XP comes from TrustedXPSourceRegistryV02; a paused or      failing registry reverts every step (fail closed).\",\"kind\":\"dev\",\"methods\":{},\"title\":\"TierProgressionV01\",\"version\":1},\"userdoc\":{\"kind\":\"user\",\"methods\":{\"cancelIfBelow(address)\":{\"notice\":\"Permissionless: ends a qualification whose canonical XP is below the threshold, or         that a VALID-XP decrease voided since it started.\"}},\"notice\":\"Tier steps by verified XP and time, with no purchase (DESIGN-004 \\u00a75, decision D3).         Replaces GFLOIgnitionV01 (burn-for-tier) for new deployments: it is bound to         PIECoreIgnitionV01 as its one-time tier authority.           1. start():    canonical XP has reached the next threshold, and the next tier is the                          member's selected goal; the qualification clock starts.           2. complete(): after QUALIFY_PERIOD, XP is still at or above the threshold AND grew by                          at least SUSTAIN_XP during the period (sustained activity, not a peak).         Any decrease of VALID XP during the period (a revocation) voids the qualification, even if         XP recovers before anyone notices: the threshold must be HELD, so the clock restarts.         Anyone may cancel a qualification that is below the threshold or voided.\",\"version\":1}},\"settings\":{\"compilationTarget\":{\"contracts/TierProgressionV01.sol\":\"TierProgressionV01\"},\"evmVersion\":\"cancun\",\"libraries\":{},\"metadata\":{\"bytecodeHash\":\"ipfs\"},\"optimizer\":{\"enabled\":true,\"runs\":200},\"remappings\":[]},\"sources\":{\"contracts/TierProgressionV01.sol\":{\"keccak256\":\"0x7f978e74d57b213e98ee44f68f96de347451133ed1a39562ac31555314b142df\",\"license\":\"MIT\",\"urls\":[\"bzz-raw://36ec2574fcd4e756c33c9a3b318fc411179b7d50fb21e99e1a174a4861ba1d06\",\"dweb:/ipfs/QmUjLBQuctkrKoHqHRcc7M3NCXWbstC9dAYi5xiTbv3UbK\"]}},\"version\":1}"
+}
