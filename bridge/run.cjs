@@ -33,12 +33,15 @@ async function main() {
   const resolver = new ethers.Contract(address("GFLO_XP_RESOLVER"), ABI.resolver, provider);
   const core = new ethers.Contract(address("GFLO_PIE_CORE"), ABI.core, provider);
   const tierGate = new ethers.Contract(address("GFLO_EFFECTIVE_TIER_GATE"), ABI.gate, provider);
-  // SEC-04 migration: earlier resolver deployments (comma-separated), so a review credited there is
-  // never credited again here, and their attestations stay revocable. Empty by default.
+  // SEC-04 migration: earlier resolver deployments as comma-separated `address:deployBlock` pairs, so
+  // a review credited there is never credited again here, their attestations stay revocable, and
+  // recovery searches their history too. Empty by default.
   const legacy = [];
-  for (const a of (process.env.GFLO_XP_RESOLVER_LEGACY || "").split(",").map((x) => x.trim()).filter(Boolean)) {
+  for (const entry of (process.env.GFLO_XP_RESOLVER_LEGACY || "").split(",").map((x) => x.trim()).filter(Boolean)) {
+    const [a, block, extra] = entry.split(":");
+    if (extra !== undefined || !/^\d+$/.test(block || "")) throw new Error("GFLO_XP_RESOLVER_LEGACY entries must be address:deployBlock");
     const c = new ethers.Contract(validAddress("GFLO_XP_RESOLVER_LEGACY", a), ABI.resolver, provider);
-    legacy.push({ resolver: c, schemaUID: await c.schemaUID() });
+    legacy.push({ resolver: c, schemaUID: await c.schemaUID(), deployBlock: Number(block) });
   }
   const ctx = {
     ethers, eas, resolver, core, tierGate, legacy,

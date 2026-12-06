@@ -18,9 +18,12 @@
 //     resolver rejects any other with StaleAttesterEpoch). An epoch that changes between the read
 //     and the send is transient: the event is retried, never rejected for it.
 //   - SEC-04 migration (Notion PIE-SEC04-D1): `legacy` lists earlier resolver deployments
-//     ([{ resolver, schemaUID }]). A review already used on any of them is never attested again
-//     (no second credit), and an attestation under any known schema stays revocable with its
-//     own schema. An attestation under an unknown schema is never revoked by this bridge.
+//     ([{ resolver, schemaUID, deployBlock }], deployBlock required). A review already used on any
+//     of them is never attested again (no second credit), and an attestation under any known schema
+//     stays revocable with its own schema. An attestation under an unknown schema is never revoked by
+//     this bridge. History lookups (recovery, earlier revocations) start at the earliest deployBlock
+//     of the current and the legacy deployments, so an earlier deployment's attestations are found
+//     even when `deployBlock` is the new resolver's.
 
 const ISSUER_DOMAIN = { name: "OctoPush GFLO Issuer", version: "1", chainId: 84532 };
 const REVIEW_EVENT_TYPES = {
@@ -107,6 +110,11 @@ async function tick(ctx) {
   } = ctx;
   if (deployBlock === undefined || deployBlock === null) throw new Error("deployBlock is required");
   if (!issuerAddress || !ethers.isAddress(issuerAddress)) throw new Error("issuerAddress is required");
+  for (const d of legacy) {
+    if (d.deployBlock === undefined || d.deployBlock === null) throw new Error("legacy deployBlock is required");
+  }
+  // History starts at the earliest deployment this bridge must know about (SEC-04 migration).
+  const historyFrom = Math.min(Number(deployBlock), ...legacy.map((d) => Number(d.deployBlock)));
   const call = bridgeApi(ctx);
   const bridgeAddress = await eas.runner.getAddress();
   const coder = ethers.AbiCoder.defaultAbiCoder();
@@ -129,7 +137,7 @@ async function tick(ctx) {
   // Finds this bridge's earlier attestation for an eventId under any known schema (crash recovery,
   // and SEC-04 migration). The eventId is the second word in every schema version.
   const findOwnAttestation = async (recipient, eventId) => {
-    const logs = await eas.queryFilter(eas.filters.Attested(recipient, bridgeAddress), deployBlock, "latest");
+    const logs = await eas.queryFilter(eas.filters.Attested(recipient, bridgeAddress), historyFrom, "latest");
     for (const ev of logs) {
       if (!knownSchemas.has(ev.args.schemaUID)) continue;
       const att = await eas.getAttestation(ev.args.uid);
@@ -233,7 +241,7 @@ async function tick(ctx) {
         await tx.wait();
         txHash = tx.hash;
       } else {
-        const logs = await eas.queryFilter(eas.filters.Revoked(att.recipient, bridgeAddress), deployBlock, "latest");
+        const logs = await eas.queryFilter(eas.filters.Revoked(att.recipient, bridgeAddress), historyFrom, "latest");
         const found = logs.find((l) => l.args.uid === r.attestationUid);
         if (!found) { actions.push({ ...base, outcome: "retry_later", reason: "revoked_elsewhere" }); continue; }
         txHash = found.transactionHash;

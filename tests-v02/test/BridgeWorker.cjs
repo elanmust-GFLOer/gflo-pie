@@ -131,11 +131,12 @@ describe("DESIGN-005 — GFLO bridge worker (OctoPush review events → EAS)", f
     // SEC-04 migration tests: an earlier resolver deployment (the same code, deployed again: the
     // pre-SEC-04 code is no longer buildable from this tree) with the bridge as its attester.
     const deployLegacy = async () => {
+      const legacyBlock = await ethers.provider.getBlockNumber();
       const legacy = await deploy("XPAttestationResolverV02", await addr(eas), await addr(core), await addr(paths), gov.address);
       await schemaRegistry.register(await legacy.SCHEMA(), await addr(legacy), true);
       await legacy.registerRule(REF_RULE, 350, 1000);
       await legacy.setAttesterLevel(bridgeSigner.address, 1); await legacy.setRuleAttester(REF_RULE, bridgeSigner.address, true);
-      return { resolver: legacy, schemaUID: await legacy.schemaUID() };
+      return { resolver: legacy, schemaUID: await legacy.schemaUID(), deployBlock: legacyBlock };
     };
     return { gov, bridgeSigner, author, reviewer, newbie, eas, resolver, core, gate, schemaUID, issuer, ctx, reviewerGrants: [...u, g], deployLegacy };
   }
@@ -311,6 +312,25 @@ describe("DESIGN-005 — GFLO bridge worker (OctoPush review events → EAS)", f
     expect(acts.map((a) => a.outcome)).to.deep.equal(["revoked"]);
     expect((await legacy.resolver.grants(uid)).status).to.equal(3n); // REVOKED on the earlier resolver
     expect(await bridge.tick({ ...ctx, legacy: [legacy] })).to.deep.equal([]);
+  });
+
+  it("SEC-04 migration (Codex review): recovery searches an earlier deployment's history when deployBlock is the new resolver's", async function () {
+    const { author, reviewer, eas, ctx, deployLegacy } = await setup();
+    const legacy = await deployLegacy();
+    const row = await api.add({ author: author.address, reviewer: reviewer.address });
+    api.state.failNextResult = true;                        // attested on the earlier resolver, report lost
+    await bridge.tick({ ...ctx, ...legacy });
+    const legacyUid = (await eas.queryFilter(eas.filters.Attested(author.address))).at(-1).args.uid;
+    await network.provider.send("evm_mine");
+    const newDeployBlock = await ethers.provider.getBlockNumber(); // the new resolver's block: after the attestation
+    api.rows.get(row.id).leaseExpired = true;
+    const acts = await bridge.tick({ ...ctx, deployBlock: newDeployBlock, legacy: [legacy] });
+    expect(acts[0]).to.include({ outcome: "attested", recovered: true, uid: legacyUid });
+    expect(api.rows.get(row.id).result.attestationUid).to.equal(legacyUid);
+    // A legacy entry without its deployBlock is refused, rather than silently searching too little history.
+    let err;
+    try { await bridge.tick({ ...ctx, legacy: [{ resolver: legacy.resolver, schemaUID: legacy.schemaUID }] }); } catch (e) { err = e; }
+    expect(err && err.message).to.equal("legacy deployBlock is required");
   });
 
   it("the production runner's human-readable ABIs match the compiled contracts", async function () {

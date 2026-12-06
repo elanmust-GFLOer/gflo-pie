@@ -49,9 +49,9 @@ The bridge attests **directly** (`eas.attest`), not through delegation, but its 
 | Requirement | What the bridge does |
 |---|---|
 | **Epochs in the data** | Before each attestation it reads the two epochs for the rule and the bridge's own address, and encodes the new format. If the simulation reports `StaleAttesterEpoch` (the epoch changed between the read and the send), that is **transient**: the event is retried, never reported as rejected. |
-| **D1-1: no second credit for the same review** | The optional `legacy` list (`[{ resolver, schemaUID }]`; in production `GFLO_XP_RESOLVER_LEGACY`, comma-separated addresses) names earlier resolver deployments. A review whose `eventId` is used on the current deployment **or on any earlier one** is never attested again. The bridge reports the existing attestation if it is its own, and rejects the event with `event_already_used` otherwise. |
+| **D1-1: no second credit for the same review** | The optional `legacy` list (`[{ resolver, schemaUID, deployBlock }]`, with `deployBlock` required; in production `GFLO_XP_RESOLVER_LEGACY`, comma-separated `address:deployBlock` pairs) names earlier resolver deployments. A review whose `eventId` is used on the current deployment **or on any earlier one** is never attested again. The bridge reports the existing attestation if it is its own, and rejects the event with `event_already_used` otherwise. |
 | **D1-2: earlier evidence stays revocable** | A revocation uses the attestation's **own** schema (`att.schema`), because EAS only revokes under the matching schema. It does so only if that schema is the current one or an earlier one. An attestation under an unknown schema is never revoked by this bridge; the outcome is `skipped` / `unknown_schema`. |
-| **Crash recovery** | `findOwnAttestation` searches every known schema and reads the `eventId` from the second word, which every schema version has. |
+| **Crash recovery** | `findOwnAttestation` searches every known schema and reads the `eventId` from the second word, which every schema version has. Both history lookups (recovery, and earlier revocations) start at the **earliest** `deployBlock` of the current and the legacy deployments. An earlier deployment's attestations are therefore found even when `GFLO_DEPLOY_BLOCK` is the new resolver's block. This came from the Codex review on #55; before the fix, such an event was falsely rejected as `event_already_used`. |
 
 **Unchanged:**
 - the OctoPush event format (`OctoPushReviewEvent`), as D1 asks;
@@ -93,7 +93,7 @@ The helper `eas-epochs.cjs` is written separately from the bridge's own implemen
 | G03 | the pre-SEC-04 4-word data | `InvalidAttestation` |
 | G04 | a high-trust attestation prepared before a level drop and restore | stale |
 
-### Bridge (`tests-v02/test/BridgeWorker.cjs`, four new cases)
+### Bridge (`tests-v02/test/BridgeWorker.cjs`, five new cases)
 
 1. The attestation carries the bridge's current epochs, `[0, 0]`. After the bridge is removed and re-added, it attests under `[1, 0]`.
 2. An epoch race gives `retry_later`, with no report. The next tick attests. The race is simulated with a resolver view that returns the old epoch.
@@ -103,6 +103,8 @@ The helper `eas-epochs.cjs` is written separately from the bridge's own implemen
 4. **D1-2:**
    - Without `legacy` configured, a deleted source's attestation under the earlier schema is `skipped` / `unknown_schema`, and stays PENDING.
    - With `legacy` configured, it is revoked with its own schema; the grant on the earlier resolver is REVOKED.
+
+5. **Codex review on #55:** an attestation made on an earlier deployment, with its report lost, is recovered (not rejected) when the current `deployBlock` lies after it. A legacy entry without its `deployBlock` is refused. Against the code before the fix, this case fails with `rejected`; with the fix it passes.
 
 **Limitation:** the "earlier" resolver in these tests is a second deployment of the current code, because the pre-SEC-04 code is no longer buildable from this tree. The mechanism under test (another deployment, another schema UID, its `usedEvents`, revocation under its schema) is the same.
 
@@ -133,7 +135,7 @@ The expectations were written before the first run, and **every case behaved as 
 
 These are operator steps, each for its own authorization. **Base Sepolia BLOCK and production NO-GO still apply.**
 1. **Deploy** the new resolvers. Their schema UIDs are new. Register the schemas, configure the rules, levels and attesters, and approve the codehash in `TrustedXPSourceRegistryV02`.
-2. **Run the bridge with `GFLO_XP_RESOLVER_LEGACY`** set to the earlier resolver(s), so no review is credited twice and earlier evidence stays revocable.
+2. **Run the bridge with `GFLO_XP_RESOLVER_LEGACY`** set to the earlier resolver(s) as `address:deployBlock` pairs. Then no review is credited twice, earlier evidence stays revocable, and recovery searches their history.
 3. **Finalize pending grants on an earlier resolver,** if they should still count, by running a bridge tick against that resolver as its main resolver. The bridge finalizes only the main resolver's grants.
 4. **Let old delegated signatures expire.** Under the new resolvers they are rejected anyway, because of the length and schema.
 5. **Update external signers,** if any exist, to the new data format. This is the open external-signer inventory from SEC-02 and SEC-03.
