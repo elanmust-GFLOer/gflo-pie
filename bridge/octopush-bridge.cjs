@@ -14,6 +14,16 @@
 //     earlier attestation and reports that UID instead of attesting twice.
 //   - Grants this bridge attested are finalized once their challenge period is over.
 //   - dryRun never sends a transaction and never reports.
+//   - SEC-04: every attestation carries the bridge's current attester epochs for the rule (the
+//     resolver rejects any other with StaleAttesterEpoch). An epoch that changes between the read
+//     and the send is transient: the event is retried, never rejected for it.
+//   - SEC-04 migration (Notion PIE-SEC04-D1): `legacy` lists earlier resolver deployments
+//     ([{ resolver, schemaUID, deployBlock }], deployBlock required). A review already used on any
+//     of them is never attested again (no second credit), and an attestation under any known schema
+//     stays revocable with its own schema. An attestation under an unknown schema is never revoked by
+//     this bridge. History lookups (recovery, earlier revocations) start at the earliest deployBlock
+//     of the current and the legacy deployments, so an earlier deployment's attestations are found
+//     even when `deployBlock` is the new resolver's.
 
 const ISSUER_DOMAIN = { name: "OctoPush GFLO Issuer", version: "1", chainId: 84532 };
 const REVIEW_EVENT_TYPES = {
@@ -75,6 +85,14 @@ function issuerSignatureValid(ethers, ev, issuerAddress) {
   }
 }
 
+// SEC-04: the attester epochs a new attestation must carry for `ruleId`: the rule-attester
+// generation, and the level generation at the level the rule needs (amount >= HIGH_TRUST_FROM: 2).
+async function attesterEpochs(resolver, ruleId, attester) {
+  const rule = await resolver.rules(ruleId);
+  const required = BigInt(rule.amount) >= BigInt(await resolver.HIGH_TRUST_FROM()) ? 2 : 1;
+  return [await resolver.attesterGeneration(ruleId, attester), await resolver.attesterLevelGeneration(attester, required)];
+}
+
 function revertName(err, interfaces) {
   const data = err?.data ?? err?.info?.error?.data ?? err?.error?.data;
   if (typeof data === "string" && data.length >= 10) {
@@ -88,14 +106,22 @@ function revertName(err, interfaces) {
 async function tick(ctx) {
   const {
     ethers, eas, resolver, core, tierGate, schemaUID, ruleId, issuerAddress,
-    deployBlock, limit = 10, minReviewerTier = 1n, dryRun = false, log = () => {},
+    deployBlock, limit = 10, minReviewerTier = 1n, dryRun = false, log = () => {}, legacy = [],
   } = ctx;
   if (deployBlock === undefined || deployBlock === null) throw new Error("deployBlock is required");
   if (!issuerAddress || !ethers.isAddress(issuerAddress)) throw new Error("issuerAddress is required");
+  for (const d of legacy) {
+    if (d.deployBlock === undefined || d.deployBlock === null) throw new Error("legacy deployBlock is required");
+  }
+  // History starts at the earliest deployment this bridge must know about (SEC-04 migration).
+  const historyFrom = Math.min(Number(deployBlock), ...legacy.map((d) => Number(d.deployBlock)));
   const call = bridgeApi(ctx);
   const bridgeAddress = await eas.runner.getAddress();
   const coder = ethers.AbiCoder.defaultAbiCoder();
   const actions = [];
+  // The current deployment first, then earlier ones (SEC-04 migration).
+  const deployments = [{ resolver, schemaUID }, ...legacy];
+  const knownSchemas = new Set(deployments.map((d) => d.schemaUID));
 
   const report = async (id, body, record) => {
     actions.push({ ...record, reported: !dryRun });
@@ -108,14 +134,14 @@ async function tick(ctx) {
     }
   };
 
-  // Finds this bridge's earlier attestation for an eventId (crash recovery).
+  // Finds this bridge's earlier attestation for an eventId under any known schema (crash recovery,
+  // and SEC-04 migration). The eventId is the second word in every schema version.
   const findOwnAttestation = async (recipient, eventId) => {
-    const logs = await eas.queryFilter(eas.filters.Attested(recipient, bridgeAddress), deployBlock, "latest");
+    const logs = await eas.queryFilter(eas.filters.Attested(recipient, bridgeAddress), historyFrom, "latest");
     for (const ev of logs) {
-      if (ev.args.schemaUID !== schemaUID) continue;
+      if (!knownSchemas.has(ev.args.schemaUID)) continue;
       const att = await eas.getAttestation(ev.args.uid);
-      const [, evId] = coder.decode(["bytes32", "bytes32", "bytes32"], att.data);
-      if (evId === eventId) return { uid: ev.args.uid, txHash: ev.transactionHash };
+      if (ethers.dataSlice(att.data, 32, 64) === eventId) return { uid: ev.args.uid, txHash: ev.transactionHash };
     }
     return null;
   };
@@ -135,7 +161,9 @@ async function tick(ctx) {
       // Recovery first: an attestation that already exists must be reported, whatever the
       // eligibility of a NEW attestation would be now (e.g. the reviewer's tier dropped since).
       const eventId = msg.reviewId;
-      if (await resolver.usedEvents(eventId)) {
+      let used = false;
+      for (const d of deployments) if (await d.resolver.usedEvents(eventId)) { used = true; break; }
+      if (used) {
         const existing = await findOwnAttestation(author, eventId);
         if (existing) {
           await report(ev.id, { status: "attested", attestationUid: existing.uid, txHash: existing.txHash },
@@ -162,14 +190,17 @@ async function tick(ctx) {
         continue;
       }
 
+      const [ruleEpoch, levelEpoch] = await attesterEpochs(resolver, ruleId, bridgeAddress);
       const request = { schema: schemaUID, data: {
         recipient: author, expirationTime: 0, revocable: true, refUID: ethers.ZeroHash,
-        data: coder.encode(["bytes32", "bytes32", "bytes32"], [ruleId, eventId, msg.contentFingerprint]), value: 0 } };
+        data: coder.encode(["bytes32", "bytes32", "bytes32", "uint256", "uint256"],
+          [ruleId, eventId, msg.contentFingerprint, ruleEpoch, levelEpoch]), value: 0 } };
       try {
         await eas.attest.staticCall(request);
       } catch (err) {
         const name = revertName(err, [resolver.interface, eas.interface]);
         if (!name) throw new TransientError(`attest simulation: ${err.message}`);
+        if (name === "StaleAttesterEpoch") throw new TransientError("attester epoch changed since it was read");
         await report(ev.id, { status: "rejected", reason: `resolver:${name}` }, { ...base, outcome: "rejected", reason: `resolver:${name}` });
         continue;
       }
@@ -195,16 +226,22 @@ async function tick(ctx) {
     const base = { type: "revocation", id: r.id, uid: r.attestationUid };
     try {
       const att = await eas.getAttestation(r.attestationUid);
+      if (!knownSchemas.has(att.schema)) {
+        log(`revocation ${r.id}: attestation schema ${att.schema} is not a known GFLO schema; not revoked`);
+        actions.push({ ...base, outcome: "skipped", reason: "unknown_schema" });
+        continue;
+      }
       let txHash;
       if (att.revocationTime === 0n) {
-        const req = { schema: schemaUID, data: { uid: r.attestationUid, value: 0 } };
+        // SEC-04 migration: revoke with the attestation's own schema (EAS requires the match).
+        const req = { schema: att.schema, data: { uid: r.attestationUid, value: 0 } };
         await eas.revoke.staticCall(req);
         if (dryRun) { actions.push({ ...base, outcome: "would_revoke", reported: false }); continue; }
         const tx = await eas.revoke(req);
         await tx.wait();
         txHash = tx.hash;
       } else {
-        const logs = await eas.queryFilter(eas.filters.Revoked(att.recipient, bridgeAddress), deployBlock, "latest");
+        const logs = await eas.queryFilter(eas.filters.Revoked(att.recipient, bridgeAddress), historyFrom, "latest");
         const found = logs.find((l) => l.args.uid === r.attestationUid);
         if (!found) { actions.push({ ...base, outcome: "retry_later", reason: "revoked_elsewhere" }); continue; }
         txHash = found.transactionHash;
@@ -244,4 +281,4 @@ async function tick(ctx) {
   return actions;
 }
 
-module.exports = { tick, ISSUER_DOMAIN, REVIEW_EVENT_TYPES, reviewMessage, issuerSignatureValid };
+module.exports = { tick, attesterEpochs, ISSUER_DOMAIN, REVIEW_EVENT_TYPES, reviewMessage, issuerSignatureValid };

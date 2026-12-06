@@ -28,7 +28,9 @@ interface IPIEForAttestedXP {
 ///      Keeps the `pie()`, `owner()` and `totalXP()` ABI that
 ///      TrustedXPSourceRegistryV02 and EffectiveTierGateV01 already check.
 contract XPAttestationResolverV01 is SchemaResolver {
-    string public constant SCHEMA = "bytes32 ruleId,bytes32 eventId,bytes32 evidenceDigest";
+    // SEC-04: the data carries the attester's epochs for the rule (see _checkAttesterEpochs), so a
+    // signature made before a removal or a level drop is unusable after a re-add or a restore.
+    string public constant SCHEMA = "bytes32 ruleId,bytes32 eventId,bytes32 evidenceDigest,uint256 ruleEpoch,uint256 levelEpoch";
 
     uint16 public constant MIN_REWARD = 25;
     uint16 public constant MAX_REWARD = 1000;
@@ -84,6 +86,7 @@ contract XPAttestationResolverV01 is SchemaResolver {
     error InvalidAttestation();
     error InvalidAttester();
     error AttesterAuthorizationInvalidated();
+    error StaleAttesterEpoch();
     error InvalidIdentity();
     error Replay();
     error LimitReached();
@@ -161,6 +164,7 @@ contract XPAttestationResolverV01 is SchemaResolver {
         if (!rule.active) revert InvalidRule();
         if (!ruleAttesters[ruleId][a.attester] ||
             attesterLevels[a.attester] < (rule.amount >= HIGH_TRUST_FROM ? 2 : 1)) revert InvalidAttester();
+        _checkAttesterEpochs(a.data, ruleId, a.attester);
         if (!pie.getIdentity(a.recipient).exists) revert InvalidIdentity();
         if (usedEvents[eventId] || usedEvidence[evidenceDigest] ||
             grants[a.uid].status != Status.NONE) revert Replay();
@@ -203,6 +207,18 @@ contract XPAttestationResolverV01 is SchemaResolver {
         IPIEForAttestedXP.Identity memory identity = pie.getIdentity(wallet);
         if (!identity.exists) return 0;
         return identity.xp + validEarnedXP[wallet];
+    }
+
+    /// @dev SEC-04: the attestation data must have exactly the schema's 5 words, and its
+    ///      ruleEpoch and levelEpoch must equal the attester's current attesterGeneration for the rule
+    ///      and attesterLevelGeneration at the level the rule needs. A signature made earlier (for
+    ///      example an unsubmitted EAS-delegated attestation) is rejected once either changed.
+    function _checkAttesterEpochs(bytes calldata data, bytes32 ruleId, address attester) private view {
+        if (data.length != 5 * 32) revert InvalidAttestation();
+        (, , , uint256 ruleEpoch, uint256 levelEpoch) =
+            abi.decode(data, (bytes32, bytes32, bytes32, uint256, uint256));
+        if (ruleEpoch != attesterGeneration[ruleId][attester] ||
+            levelEpoch != attesterLevelGeneration[attester][_requiredLevel(ruleId)]) revert StaleAttesterEpoch();
     }
 
     function _requiredLevel(bytes32 ruleId) private view returns (uint8) {

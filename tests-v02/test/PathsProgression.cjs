@@ -5,6 +5,7 @@ const { ethers, network } = require("hardhat");
 // verified XP + time (TierProgressionV01), with no token, balance or payment anywhere.
 const EAS_ART = require("@ethereum-attestation-service/eas-contracts/artifacts/contracts/EAS.sol/EAS.json");
 const REG_ART = require("@ethereum-attestation-service/eas-contracts/artifacts/contracts/SchemaRegistry.sol/SchemaRegistry.json");
+const { attesterEpochs } = require("../fixtures/eas-epochs.cjs");
 
 const coder = ethers.AbiCoder.defaultAbiCoder();
 const id = (s) => ethers.id(s);
@@ -49,9 +50,10 @@ describe("DESIGN-004 — Paths and tier progression by XP + time (no purchase)",
 
     const schemaUID = await resolver.schemaUID();
     let n = 0;
-    const attestTx = (recipient, rule) => {
+    const attestTx = async (recipient, rule) => {
       n++;
-      const data = coder.encode(["bytes32", "bytes32", "bytes32"], [rule, id("ev" + n), id("evd" + n)]);
+      const [ruleEpoch, levelEpoch] = await attesterEpochs(resolver, rule, attester); // SEC-04
+      const data = coder.encode(["bytes32", "bytes32", "bytes32", "uint256", "uint256"], [rule, id("ev" + n), id("evd" + n), ruleEpoch, levelEpoch]);
       return eas.connect(attester).attest({ schema: schemaUID, data: {
         recipient, expirationTime: 0, revocable: true, refUID: ethers.ZeroHash, data, value: 0 } });
     };

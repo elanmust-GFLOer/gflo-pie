@@ -26,7 +26,9 @@ interface IAgentBindingForXP {
 /// @dev PILOT ONLY, not audited. Human XP stays in XPAttestationResolverV01; ERC-8004 agentId 0
 ///      is valid, so humans and agents use separate schemas and resolvers.
 contract AgentXPResolverV01 is SchemaResolver {
-    string public constant SCHEMA = "bytes32 ruleId,bytes32 eventId,bytes32 evidenceDigest,uint256 agentId";
+    // SEC-04: the data carries the attester's epochs for the rule (see _checkAttesterEpochs), so a
+    // signature made before a removal or a level drop is unusable after a re-add or a restore.
+    string public constant SCHEMA = "bytes32 ruleId,bytes32 eventId,bytes32 evidenceDigest,uint256 agentId,uint256 ruleEpoch,uint256 levelEpoch";
 
     uint16 public constant MIN_REWARD = 25;
     uint16 public constant MAX_REWARD = 1000;
@@ -87,6 +89,7 @@ contract AgentXPResolverV01 is SchemaResolver {
     error InactiveAgent();
     error InvalidAttester();
     error AttesterAuthorizationInvalidated();
+    error StaleAttesterEpoch();
     error AgentBindingInvalidated();
     error SelfDealing();
     error Replay();
@@ -187,6 +190,7 @@ contract AgentXPResolverV01 is SchemaResolver {
         if (!rule.active) revert InvalidRule();
         if (!ruleAttesters[ruleId][a.attester] ||
             attesterLevels[a.attester] < (rule.amount >= HIGH_TRUST_FROM ? 2 : 1)) revert InvalidAttester();
+        _checkAttesterEpochs(a.data, ruleId, a.attester);
         if (usedEvents[eventId] || usedEvidence[evidenceDigest] ||
             grants[a.uid].status != Status.NONE) revert Replay();
 
@@ -263,6 +267,18 @@ contract AgentXPResolverV01 is SchemaResolver {
         uint32 used = quotaUsed[key];
         if (uint256(used) + amount > cap) revert LimitReached(bound);
         quotaUsed[key] = used + amount;
+    }
+
+    /// @dev SEC-04: the attestation data must have exactly the schema's 6 words, and its
+    ///      ruleEpoch and levelEpoch must equal the attester's current attesterGeneration for the rule
+    ///      and attesterLevelGeneration at the level the rule needs. A signature made earlier (for
+    ///      example an unsubmitted EAS-delegated attestation) is rejected once either changed.
+    function _checkAttesterEpochs(bytes calldata data, bytes32 ruleId, address attester) private view {
+        if (data.length != 6 * 32) revert InvalidAttestation();
+        (, , , , uint256 ruleEpoch, uint256 levelEpoch) =
+            abi.decode(data, (bytes32, bytes32, bytes32, uint256, uint256, uint256));
+        if (ruleEpoch != attesterGeneration[ruleId][attester] ||
+            levelEpoch != attesterLevelGeneration[attester][_requiredLevel(ruleId)]) revert StaleAttesterEpoch();
     }
 
     function _requiredLevel(bytes32 ruleId) private view returns (uint8) {

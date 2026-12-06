@@ -2,7 +2,7 @@
 
 **Status:**
 - **SEC-03:** fixed on this branch, in review. It covers `XPAttestationResolverV01`, `XPAttestationResolverV02` and `AgentXPResolverV01`.
-- **SEC-04:** OPEN, the EAS-delegation analogue of SEC-02. **The owner chose option A on 2026-12-04:** an epoch field in the schema. The implementation is a separate PR; there is no code for it yet.
+- **SEC-04:** the EAS-delegation analogue of SEC-02. The owner chose option A on 2026-12-04 (epoch fields in the schema). **It is implemented on the next branch, in review:** see [../p0-sec04-eas-delegation/README.md](../p0-sec04-eas-delegation/README.md).
 
 **Release decision:** Base Sepolia BLOCK; Production BLOCK / NO-GO. These resolvers are pilots and are not deployed. Nothing here deploys, signs or touches a chain.
 
@@ -72,7 +72,7 @@ The required level is `rules[ruleId].amount >= HIGH_TRUST_FROM ? 2 : 1`, exactly
 | R11 | VALID grant, then removal, then a governance revoke | no cascade; the revoke subtracts XP once |
 | R12 | finalize while paused, then unpause, with a removed attester | `Paused`, then invalidated |
 | R13 | the 6-field `grants()` getter, the new getters, a fresh Registry | unchanged, present, accepted |
-| R14 | an EAS-delegated attestation signed before a removal, submitted after re-add | **still accepted and finalizes:** the residual SEC-04 risk, asserted as it is today |
+| R14 | an EAS-delegated attestation signed before a removal, submitted after re-add | `StaleAttesterEpoch`, no XP or quota used, since SEC-04. Until then it asserted the residual risk: still accepted, and it finalized. |
 
 **A01–A05, run against `AgentXPResolverV01`:**
 
@@ -114,7 +114,7 @@ The expectations were written before the first run.
 
 The expectation was corrected, and R03 was added as the unaffected control. Every other case matched on the first run. No scenario was changed to fit the result.
 
-## SEC-04 (PROPOSED): EAS-delegated attestations signed before a removal
+## SEC-04 (decided: option A; implemented in p0-sec04-eas-delegation): EAS-delegated attestations signed before a removal
 
 SEC-03 protects attestations that the resolver has **accepted**. It does not protect EAS-delegated attestations that were **signed but not yet submitted**. R14 asserts the residual behaviour as it is today:
 1. An attester signs a delegated attestation, bound to its current EAS nonce and a deadline.
@@ -140,7 +140,7 @@ This mirrors SEC-02 on `XPPolicyV03`, but the fix cannot be the same. The resolv
 
 ## Still open
 
-- **SEC-04:** decided (option A); the implementation is the next PR.
+- **SEC-04:** decided (option A) and implemented; see [../p0-sec04-eas-delegation/README.md](../p0-sec04-eas-delegation/README.md).
 - **The same items as for SEC-01 and SEC-02:**
   - a second toolchain, solc 0.8.34;
   - the deployment compiler pin and archive;

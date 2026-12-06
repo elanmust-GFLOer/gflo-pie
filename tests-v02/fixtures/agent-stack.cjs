@@ -1,4 +1,5 @@
 const { expect } = require("chai");
+const { attesterEpochs } = require("./eas-epochs.cjs");
 const { ethers, network } = require("hardhat");
 
 // Shared deployment fixture for the agent stack (DESIGN-003): official ERC-8004 registries
@@ -117,15 +118,20 @@ async function setup() {
     return agentId;
   };
   let n = 0;
-  const attestTx = (attester, agentId, recipient, { rule = RULE, ev, evd, schema = schemaUID } = {}) => {
+  // SEC-04: the data carries the attester's epochs for the rule (fixtures/eas-epochs.cjs).
+  const attestTx = async (attester, agentId, recipient, { rule = RULE, ev, evd, schema = schemaUID, ruleEpoch, levelEpoch } = {}) => {
     n++;
-    const data = coder.encode(["bytes32", "bytes32", "bytes32", "uint256"], [rule, id(ev || "ev" + n), id(evd || "evd" + n), agentId]);
+    const [re, le] = await attesterEpochs(agentRes, rule, attester);
+    const data = coder.encode(["bytes32", "bytes32", "bytes32", "uint256", "uint256", "uint256"],
+      [rule, id(ev || "ev" + n), id(evd || "evd" + n), agentId, ruleEpoch ?? re, levelEpoch ?? le]);
     return eas.connect(attester).attest({ schema, data: {
       recipient, expirationTime: 0, revocable: true, refUID: ethers.ZeroHash, data, value: 0 } });
   };
   const attest = async (...args) => event(await (await attestTx(...args)).wait(), eas.interface, "Attested").args.uid;
   const promoteToTier1 = async (human) => {
-    const hdata = coder.encode(["bytes32", "bytes32", "bytes32"], [HUMAN_RULE, id("h" + human.address), id("hd" + human.address)]);
+    const [hre, hle] = await attesterEpochs(humanRes, HUMAN_RULE, attHuman);
+    const hdata = coder.encode(["bytes32", "bytes32", "bytes32", "uint256", "uint256"],
+      [HUMAN_RULE, id("h" + human.address), id("hd" + human.address), hre, hle]);
     const rc = await (await eas.connect(attHuman).attest({ schema: await humanRes.schemaUID(), data: {
       recipient: human.address, expirationTime: 0, revocable: true, refUID: ethers.ZeroHash, data: hdata, value: 0 } })).wait();
     await advance(3 * DAY);

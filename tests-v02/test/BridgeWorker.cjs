@@ -9,6 +9,7 @@ const { randomUUID, randomBytes } = require("node:crypto");
 const bridge = require("../../bridge/octopush-bridge.cjs");
 const EAS_ART = require("@ethereum-attestation-service/eas-contracts/artifacts/contracts/EAS.sol/EAS.json");
 const REG_ART = require("@ethereum-attestation-service/eas-contracts/artifacts/contracts/SchemaRegistry.sol/SchemaRegistry.json");
+const { attesterEpochs } = require("../fixtures/eas-epochs.cjs");
 
 const id = (s) => ethers.id(s);
 const DAY = 86400;
@@ -111,7 +112,8 @@ describe("DESIGN-005 — GFLO bridge worker (OctoPush review events → EAS)", f
     let n = 0;
     const govGrant = async (to) => {
       n++;
-      const data = ethers.AbiCoder.defaultAbiCoder().encode(["bytes32", "bytes32", "bytes32"], [SOV_RULE, id("g" + n), id("gd" + n)]);
+      const [ruleEpoch, levelEpoch] = await attesterEpochs(resolver, SOV_RULE, govAttester); // SEC-04
+      const data = ethers.AbiCoder.defaultAbiCoder().encode(["bytes32", "bytes32", "bytes32", "uint256", "uint256"], [SOV_RULE, id("g" + n), id("gd" + n), ruleEpoch, levelEpoch]);
       const rc = await (await eas.connect(govAttester).attest({ schema: schemaUID, data: { recipient: to, expirationTime: 0, revocable: true, refUID: ethers.ZeroHash, data, value: 0 } })).wait();
       return rc.logs.map((l) => { try { return eas.interface.parseLog(l); } catch { return null; } }).find((l) => l && l.name === "Attested").args.uid;
     };
@@ -126,7 +128,17 @@ describe("DESIGN-005 — GFLO bridge worker (OctoPush review events → EAS)", f
     api = await startOctoPush({ issuer });
     const ctx = { ethers, eas: eas.connect(bridgeSigner), resolver, core, tierGate: gate, schemaUID, ruleId: REF_RULE,
       issuerAddress: issuer.address, deployBlock, baseUrl: api.url, token: TOKEN };
-    return { gov, bridgeSigner, author, reviewer, newbie, eas, resolver, core, gate, schemaUID, issuer, ctx, reviewerGrants: [...u, g] };
+    // SEC-04 migration tests: an earlier resolver deployment (the same code, deployed again: the
+    // pre-SEC-04 code is no longer buildable from this tree) with the bridge as its attester.
+    const deployLegacy = async () => {
+      const legacyBlock = await ethers.provider.getBlockNumber();
+      const legacy = await deploy("XPAttestationResolverV02", await addr(eas), await addr(core), await addr(paths), gov.address);
+      await schemaRegistry.register(await legacy.SCHEMA(), await addr(legacy), true);
+      await legacy.registerRule(REF_RULE, 350, 1000);
+      await legacy.setAttesterLevel(bridgeSigner.address, 1); await legacy.setRuleAttester(REF_RULE, bridgeSigner.address, true);
+      return { resolver: legacy, schemaUID: await legacy.schemaUID(), deployBlock: legacyBlock };
+    };
+    return { gov, bridgeSigner, author, reviewer, newbie, eas, resolver, core, gate, schemaUID, issuer, ctx, reviewerGrants: [...u, g], deployLegacy };
   }
 
   it("attests a valid review event for the author, with the Reformer Path bonus, and reports the UID", async function () {
@@ -234,6 +246,91 @@ describe("DESIGN-005 — GFLO bridge worker (OctoPush review events → EAS)", f
     expect(acts.map((a) => a.outcome)).to.deep.equal(["would_attest"]);
     expect(api.state.reports).to.deep.equal([]);
     expect(await resolver.usedEvents(ethers.keccak256(ethers.toUtf8Bytes(row.reviewId)))).to.equal(false);
+  });
+
+  it("SEC-04: the attestation carries the bridge's current epochs; after a remove and re-add it attests under epoch 1", async function () {
+    const { gov, bridgeSigner, author, reviewer, eas, resolver, ctx } = await setup();
+    await api.add({ author: author.address, reviewer: reviewer.address });
+    await bridge.tick(ctx);
+    const words = async (uid) => ethers.AbiCoder.defaultAbiCoder().decode(["bytes32", "bytes32", "bytes32", "uint256", "uint256"], (await eas.getAttestation(uid)).data);
+    expect((await words(api.state.reports[0].attestationUid)).slice(3)).to.deep.equal([0n, 0n]);
+    await resolver.connect(gov).setRuleAttester(REF_RULE, bridgeSigner.address, false);
+    await resolver.connect(gov).setRuleAttester(REF_RULE, bridgeSigner.address, true);
+    await api.add({ author: author.address, reviewer: reviewer.address });
+    const acts = await bridge.tick(ctx);
+    expect(acts.map((a) => a.outcome)).to.deep.equal(["attested"]);
+    expect((await words(api.state.reports[1].attestationUid)).slice(3)).to.deep.equal([1n, 0n]);
+  });
+
+  it("SEC-04: an epoch that changes between the read and the send is retried, never reported as rejected", async function () {
+    const { gov, bridgeSigner, author, reviewer, resolver, ctx } = await setup();
+    const row = await api.add({ author: author.address, reviewer: reviewer.address });
+    await resolver.connect(gov).setRuleAttester(REF_RULE, bridgeSigner.address, false);
+    await resolver.connect(gov).setRuleAttester(REF_RULE, bridgeSigner.address, true);
+    // A resolver view that still returns the epoch from before the change (the race).
+    const stale = new Proxy(resolver, { get: (t, p) => (p === "attesterGeneration" ? async () => 0n : Reflect.get(t, p)) });
+    const acts = await bridge.tick({ ...ctx, resolver: stale });
+    expect(acts.map((a) => a.outcome)).to.deep.equal(["retry_later"]);
+    expect(api.state.reports).to.deep.equal([]);
+    api.rows.get(row.id).leaseExpired = true;
+    expect((await bridge.tick(ctx)).map((a) => a.outcome)).to.deep.equal(["attested"]);
+  });
+
+  it("SEC-04 migration (D1): a review credited on an earlier resolver is never credited again on the new one", async function () {
+    const { author, reviewer, eas, resolver, ctx, deployLegacy } = await setup();
+    const legacy = await deployLegacy();
+    const row = await api.add({ author: author.address, reviewer: reviewer.address });
+    api.state.failNextResult = true;                        // attested on the earlier resolver, report lost
+    expect((await bridge.tick({ ...ctx, ...legacy })).map((a) => a.outcome)).to.deep.equal(["attested"]);
+    const eventId = ethers.keccak256(ethers.toUtf8Bytes(row.reviewId));
+    expect(await legacy.resolver.usedEvents(eventId)).to.equal(true);
+    // Without the earlier deployment configured, the new resolver would credit the same review again:
+    api.rows.get(row.id).leaseExpired = true;
+    expect((await bridge.tick({ ...ctx, dryRun: true })).map((a) => a.outcome)).to.deep.equal(["would_attest"]);
+    // With it configured, the bridge reports the existing attestation and attests nothing new.
+    api.rows.get(row.id).leaseExpired = true;
+    const before = (await eas.queryFilter(eas.filters.Attested())).length;
+    const acts = await bridge.tick({ ...ctx, legacy: [legacy] });
+    expect(acts[0]).to.include({ outcome: "attested", recovered: true });
+    expect((await eas.queryFilter(eas.filters.Attested())).length).to.equal(before);
+    expect(await resolver.usedEvents(eventId)).to.equal(false);
+    expect(api.rows.get(row.id).result.attestationUid).to.equal(acts[0].uid);
+    expect((await eas.getAttestation(acts[0].uid)).schema).to.equal(legacy.schemaUID);
+  });
+
+  it("SEC-04 migration (D1): an earlier resolver's attestation stays revocable with its own schema; an unknown schema is never revoked", async function () {
+    const { author, reviewer, ctx, deployLegacy } = await setup();
+    const legacy = await deployLegacy();
+    const row = await api.add({ author: author.address, reviewer: reviewer.address });
+    await bridge.tick({ ...ctx, ...legacy });              // attested and reported under the earlier schema
+    const uid = api.state.reports[0].attestationUid;
+    api.rows.get(row.id).sourceDeleted = true;
+    const skipped = await bridge.tick(ctx);                 // the earlier deployment is not configured
+    expect(skipped.map((a) => [a.outcome, a.reason])).to.deep.equal([["skipped", "unknown_schema"]]);
+    expect((await legacy.resolver.grants(uid)).status).to.equal(1n);
+    const acts = await bridge.tick({ ...ctx, legacy: [legacy] });
+    expect(acts.map((a) => a.outcome)).to.deep.equal(["revoked"]);
+    expect((await legacy.resolver.grants(uid)).status).to.equal(3n); // REVOKED on the earlier resolver
+    expect(await bridge.tick({ ...ctx, legacy: [legacy] })).to.deep.equal([]);
+  });
+
+  it("SEC-04 migration (Codex review): recovery searches an earlier deployment's history when deployBlock is the new resolver's", async function () {
+    const { author, reviewer, eas, ctx, deployLegacy } = await setup();
+    const legacy = await deployLegacy();
+    const row = await api.add({ author: author.address, reviewer: reviewer.address });
+    api.state.failNextResult = true;                        // attested on the earlier resolver, report lost
+    await bridge.tick({ ...ctx, ...legacy });
+    const legacyUid = (await eas.queryFilter(eas.filters.Attested(author.address))).at(-1).args.uid;
+    await network.provider.send("evm_mine");
+    const newDeployBlock = await ethers.provider.getBlockNumber(); // the new resolver's block: after the attestation
+    api.rows.get(row.id).leaseExpired = true;
+    const acts = await bridge.tick({ ...ctx, deployBlock: newDeployBlock, legacy: [legacy] });
+    expect(acts[0]).to.include({ outcome: "attested", recovered: true, uid: legacyUid });
+    expect(api.rows.get(row.id).result.attestationUid).to.equal(legacyUid);
+    // A legacy entry without its deployBlock is refused, rather than silently searching too little history.
+    let err;
+    try { await bridge.tick({ ...ctx, legacy: [{ resolver: legacy.resolver, schemaUID: legacy.schemaUID }] }); } catch (e) { err = e; }
+    expect(err && err.message).to.equal("legacy deployBlock is required");
   });
 
   it("the production runner's human-readable ABIs match the compiled contracts", async function () {

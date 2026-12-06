@@ -6,6 +6,7 @@ const { ethers, network } = require("hardhat");
 // period, both revocation paths, pause fail-closed and Registry/Gate compatibility.
 const EAS_ART = require("@ethereum-attestation-service/eas-contracts/artifacts/contracts/EAS.sol/EAS.json");
 const REG_ART = require("@ethereum-attestation-service/eas-contracts/artifacts/contracts/SchemaRegistry.sol/SchemaRegistry.json");
+const { attesterEpochs } = require("../fixtures/eas-epochs.cjs");
 
 const coder = ethers.AbiCoder.defaultAbiCoder();
 const id = (s) => ethers.id(s);
@@ -42,9 +43,10 @@ describe("XPAttestationResolverV01 — XPPolicyV03 rules on EAS", function () {
 
     const attest = async (signer, { recipient = alice.address, rule = RULE, ev = "e1", evd = "d1",
       revocable = true, expirationTime = 0, schema = schemaUID } = {}) => {
+      const [ruleEpoch, levelEpoch] = await attesterEpochs(resolver, rule, signer); // SEC-04
       const tx = await eas.connect(signer).attest({ schema, data: {
         recipient, expirationTime, revocable, refUID: ethers.ZeroHash,
-        data: coder.encode(["bytes32", "bytes32", "bytes32"], [rule, id(ev), id(evd)]), value: 0 } });
+        data: coder.encode(["bytes32", "bytes32", "bytes32", "uint256", "uint256"], [rule, id(ev), id(evd), ruleEpoch, levelEpoch]), value: 0 } });
       const rc = await tx.wait();
       return rc.logs.map((l) => { try { return eas.interface.parseLog(l); } catch { return null; } })
         .find((l) => l && l.name === "Attested").args.uid;
@@ -156,7 +158,8 @@ describe("XPAttestationResolverV01 — XPPolicyV03 rules on EAS", function () {
     const { alice, attester, relayer, eas, resolver, schemaUID } = await setup();
     const domain = await eas.eip712Domain();
     const deadline = BigInt((await ethers.provider.getBlock("latest")).timestamp + 3600);
-    const data = coder.encode(["bytes32", "bytes32", "bytes32"], [RULE, id("dlg"), id("dlg")]);
+    const [ruleEpoch, levelEpoch] = await attesterEpochs(resolver, RULE, attester); // SEC-04: the signature covers the epochs
+    const data = coder.encode(["bytes32", "bytes32", "bytes32", "uint256", "uint256"], [RULE, id("dlg"), id("dlg"), ruleEpoch, levelEpoch]);
     const msg = { attester: attester.address, schema: schemaUID, recipient: alice.address, expirationTime: 0,
       revocable: true, refUID: ethers.ZeroHash, data, value: 0, nonce: await eas.getNonce(attester.address), deadline };
     const sig = ethers.Signature.from(await attester.signTypedData(
