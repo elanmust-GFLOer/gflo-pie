@@ -1,0 +1,47 @@
+name: DT-01 dependency traps (pilot)
+# Each trap takes one dependency of the P0 security chain away, or changes it, in a fresh copy of the
+# repository, and checks that the result is exactly what was declared beforehand: a loud, named
+# failure where the dependency is real, or a pass where nothing should depend on it
+# (docs/security/dependency-traps/README.md). A pilot: weekly, on demand, and on changes to the traps;
+# not part of the P0 release gate. Local EVM only: no RPC, wallet, deployment or secret.
+on:
+  schedule:
+    - cron: '23 4 * * 3'   # weekly, Wednesday 04:23 UTC
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'tests-v02/traps/**'
+      - '.github/workflows/dependency-traps.yml'
+permissions:
+  contents: read
+jobs:
+  dependency-traps:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: tests-v02
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.23.3'
+      - name: Locked install (tests-v02)
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Locked install of the deployment compiler (tests-redteam5b, solc 0.8.34)
+        working-directory: tests-redteam5b
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          git diff --exit-code -- package.json package-lock.json
+      - name: Dependency traps TR-01..TR-08
+        run: node traps/dependency-traps.cjs
+      - name: Upload the trap report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dependency-traps-report
+          path: tests-v02/evidence/dependency-traps/
+          if-no-files-found: error
+          retention-days: 30
