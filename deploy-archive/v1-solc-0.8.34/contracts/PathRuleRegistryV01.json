@@ -1,0 +1,249 @@
+{
+  "contractName": "PathRuleRegistryV01",
+  "sourceName": "contracts/PathRuleRegistryV01.sol",
+  "compiler": "0.8.34+commit.80d5c536.Emscripten.clang",
+  "abi": [
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "governance_",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "nonpayable",
+      "type": "constructor"
+    },
+    {
+      "inputs": [],
+      "name": "AlreadyAssigned",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "BadSetup",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "InvalidPath",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "NotGovernance",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "UnassignedRule",
+      "type": "error"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "ruleId",
+          "type": "bytes32"
+        },
+        {
+          "indexed": true,
+          "internalType": "uint8",
+          "name": "path",
+          "type": "uint8"
+        }
+      ],
+      "name": "RulePathAssigned",
+      "type": "event"
+    },
+    {
+      "inputs": [],
+      "name": "PRAXIS",
+      "outputs": [
+        {
+          "internalType": "uint8",
+          "name": "",
+          "type": "uint8"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "REFORMER",
+      "outputs": [
+        {
+          "internalType": "uint8",
+          "name": "",
+          "type": "uint8"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "SELECTED_PATH_BONUS_BPS",
+      "outputs": [
+        {
+          "internalType": "uint16",
+          "name": "",
+          "type": "uint16"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "SOVEREIGN",
+      "outputs": [
+        {
+          "internalType": "uint8",
+          "name": "",
+          "type": "uint8"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "ruleId",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "uint8",
+          "name": "path",
+          "type": "uint8"
+        }
+      ],
+      "name": "assignRule",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "ruleId",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "uint16",
+          "name": "baseAmount",
+          "type": "uint16"
+        },
+        {
+          "internalType": "uint8",
+          "name": "selectedPath",
+          "type": "uint8"
+        }
+      ],
+      "name": "effectiveAmount",
+      "outputs": [
+        {
+          "internalType": "uint16",
+          "name": "",
+          "type": "uint16"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "governance",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "name": "pathOf",
+      "outputs": [
+        {
+          "internalType": "uint8",
+          "name": "",
+          "type": "uint8"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    }
+  ],
+  "storageLayout": {
+    "storage": [
+      {
+        "astId": 10736,
+        "contract": "contracts/PathRuleRegistryV01.sol:PathRuleRegistryV01",
+        "label": "pathOf",
+        "offset": 0,
+        "slot": "0",
+        "type": "t_mapping(t_bytes32,t_uint8)"
+      }
+    ],
+    "types": {
+      "t_bytes32": {
+        "encoding": "inplace",
+        "label": "bytes32",
+        "numberOfBytes": "32"
+      },
+      "t_mapping(t_bytes32,t_uint8)": {
+        "encoding": "mapping",
+        "key": "t_bytes32",
+        "label": "mapping(bytes32 => uint8)",
+        "numberOfBytes": "32",
+        "value": "t_uint8"
+      },
+      "t_uint8": {
+        "encoding": "inplace",
+        "label": "uint8",
+        "numberOfBytes": "1"
+      }
+    }
+  },
+  "bytecode": "0x60a0604052348015600e575f5ffd5b506040516104b33803806104b3833981016040819052602b916060565b6001600160a01b03811660505760405162de0e3560e11b815260040160405180910390fd5b6001600160a01b0316608052608b565b5f60208284031215606f575f5ffd5b81516001600160a01b03811681146084575f5ffd5b9392505050565b60805161040a6100a95f395f818160f601526101e5015261040a5ff3fe608060405234801561000f575f5ffd5b5060043610610085575f3560e01c80635dc8b1cc116100585780635dc8b1cc146101305780638d3bc36a14610138578063aee4062b14610140578063b432063814610148575f5ffd5b80632c9c1497146100895780634ecdb41d146100b457806358e3b28e146100e85780635aa6e675146100f1575b5f5ffd5b61009c6100973660046102ef565b61015d565b60405161ffff90911681526020015b60405180910390f35b6100d66100c2366004610330565b5f6020819052908152604090205460ff1681565b60405160ff90911681526020016100ab565b61009c6107d081565b6101187f000000000000000000000000000000000000000000000000000000000000000081565b6040516001600160a01b0390911681526020016100ab565b6100d6600281565b6100d6600181565b6100d6600381565b61015b610156366004610347565b6101da565b005b5f8381526020819052604081205460ff1680820361018e5760405163026f6a3560e11b815260040160405180910390fd5b8260ff168160ff16146101a457839150506101d3565b6127106101b76107d061ffff8716610385565b6101c191906103a2565b6101cf9061ffff86166103c1565b9150505b9392505050565b336001600160a01b037f0000000000000000000000000000000000000000000000000000000000000000161461022357604051632d5be4cb60e21b815260040160405180910390fd5b8115806102335750600160ff8216105b806102415750600360ff8216115b1561025f576040516320db826760e01b815260040160405180910390fd5b5f8281526020819052604090205460ff161561028e57604051639688dc5160e01b815260040160405180910390fd5b5f82815260208190526040808220805460ff191660ff85169081179091559051909184917f28bd0db238d2448ccc2b2e36a0447a27c64f77da2749178bc1043b57ec550fdd9190a35050565b803560ff811681146102ea575f5ffd5b919050565b5f5f5f60608486031215610301575f5ffd5b83359250602084013561ffff81168114610319575f5ffd5b9150610327604085016102da565b90509250925092565b5f60208284031215610340575f5ffd5b5035919050565b5f5f60408385031215610358575f5ffd5b82359150610368602084016102da565b90509250929050565b634e487b7160e01b5f52601160045260245ffd5b808202811582820484141761039c5761039c610371565b92915050565b5f826103bc57634e487b7160e01b5f52601260045260245ffd5b500490565b8082018082111561039c5761039c61037156fea2646970667358221220d7a7b62f2763933a450fb0f685f1496512f524af85d6b8b43bba19a461abf02c64736f6c63430008220033",
+  "deployedBytecode": "0x608060405234801561000f575f5ffd5b5060043610610085575f3560e01c80635dc8b1cc116100585780635dc8b1cc146101305780638d3bc36a14610138578063aee4062b14610140578063b432063814610148575f5ffd5b80632c9c1497146100895780634ecdb41d146100b457806358e3b28e146100e85780635aa6e675146100f1575b5f5ffd5b61009c6100973660046102ef565b61015d565b60405161ffff90911681526020015b60405180910390f35b6100d66100c2366004610330565b5f6020819052908152604090205460ff1681565b60405160ff90911681526020016100ab565b61009c6107d081565b6101187f000000000000000000000000000000000000000000000000000000000000000081565b6040516001600160a01b0390911681526020016100ab565b6100d6600281565b6100d6600181565b6100d6600381565b61015b610156366004610347565b6101da565b005b5f8381526020819052604081205460ff1680820361018e5760405163026f6a3560e11b815260040160405180910390fd5b8260ff168160ff16146101a457839150506101d3565b6127106101b76107d061ffff8716610385565b6101c191906103a2565b6101cf9061ffff86166103c1565b9150505b9392505050565b336001600160a01b037f0000000000000000000000000000000000000000000000000000000000000000161461022357604051632d5be4cb60e21b815260040160405180910390fd5b8115806102335750600160ff8216105b806102415750600360ff8216115b1561025f576040516320db826760e01b815260040160405180910390fd5b5f8281526020819052604090205460ff161561028e57604051639688dc5160e01b815260040160405180910390fd5b5f82815260208190526040808220805460ff191660ff85169081179091559051909184917f28bd0db238d2448ccc2b2e36a0447a27c64f77da2749178bc1043b57ec550fdd9190a35050565b803560ff811681146102ea575f5ffd5b919050565b5f5f5f60608486031215610301575f5ffd5b83359250602084013561ffff81168114610319575f5ffd5b9150610327604085016102da565b90509250925092565b5f60208284031215610340575f5ffd5b5035919050565b5f5f60408385031215610358575f5ffd5b82359150610368602084016102da565b90509250929050565b634e487b7160e01b5f52601160045260245ffd5b808202811582820484141761039c5761039c610371565b92915050565b5f826103bc57634e487b7160e01b5f52601260045260245ffd5b500490565b8082018082111561039c5761039c61037156fea2646970667358221220d7a7b62f2763933a450fb0f685f1496512f524af85d6b8b43bba19a461abf02c64736f6c63430008220033",
+  "immutableReferences": {
+    "10732": [
+      {
+        "length": 32,
+        "start": 246
+      },
+      {
+        "length": 32,
+        "start": 485
+      }
+    ]
+  },
+  "methodIdentifiers": {
+    "PRAXIS()": "aee4062b",
+    "REFORMER()": "5dc8b1cc",
+    "SELECTED_PATH_BONUS_BPS()": "58e3b28e",
+    "SOVEREIGN()": "8d3bc36a",
+    "assignRule(bytes32,uint8)": "b4320638",
+    "effectiveAmount(bytes32,uint16,uint8)": "2c9c1497",
+    "governance()": "5aa6e675",
+    "pathOf(bytes32)": "4ecdb41d"
+  },
+  "metadata": "{\"compiler\":{\"version\":\"0.8.34+commit.80d5c536\"},\"language\":\"Solidity\",\"output\":{\"abi\":[{\"inputs\":[{\"internalType\":\"address\",\"name\":\"governance_\",\"type\":\"address\"}],\"stateMutability\":\"nonpayable\",\"type\":\"constructor\"},{\"inputs\":[],\"name\":\"AlreadyAssigned\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"BadSetup\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InvalidPath\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"NotGovernance\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"UnassignedRule\",\"type\":\"error\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"bytes32\",\"name\":\"ruleId\",\"type\":\"bytes32\"},{\"indexed\":true,\"internalType\":\"uint8\",\"name\":\"path\",\"type\":\"uint8\"}],\"name\":\"RulePathAssigned\",\"type\":\"event\"},{\"inputs\":[],\"name\":\"PRAXIS\",\"outputs\":[{\"internalType\":\"uint8\",\"name\":\"\",\"type\":\"uint8\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"REFORMER\",\"outputs\":[{\"internalType\":\"uint8\",\"name\":\"\",\"type\":\"uint8\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"SELECTED_PATH_BONUS_BPS\",\"outputs\":[{\"internalType\":\"uint16\",\"name\":\"\",\"type\":\"uint16\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"SOVEREIGN\",\"outputs\":[{\"internalType\":\"uint8\",\"name\":\"\",\"type\":\"uint8\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"bytes32\",\"name\":\"ruleId\",\"type\":\"bytes32\"},{\"internalType\":\"uint8\",\"name\":\"path\",\"type\":\"uint8\"}],\"name\":\"assignRule\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"bytes32\",\"name\":\"ruleId\",\"type\":\"bytes32\"},{\"internalType\":\"uint16\",\"name\":\"baseAmount\",\"type\":\"uint16\"},{\"internalType\":\"uint8\",\"name\":\"selectedPath\",\"type\":\"uint8\"}],\"name\":\"effectiveAmount\",\"outputs\":[{\"internalType\":\"uint16\",\"name\":\"\",\"type\":\"uint16\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"governance\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"bytes32\",\"name\":\"\",\"type\":\"bytes32\"}],\"name\":\"pathOf\",\"outputs\":[{\"internalType\":\"uint8\",\"name\":\"\",\"type\":\"uint8\"}],\"stateMutability\":\"view\",\"type\":\"function\"}],\"devdoc\":{\"details\":\"PILOT ONLY, not audited. Assignments are write-once so past grants keep their meaning.      Money never enters here: a paid OctoPush plan has no effect on Paths, XP or tiers.\",\"kind\":\"dev\",\"methods\":{},\"title\":\"PathRuleRegistryV01\",\"version\":1},\"userdoc\":{\"kind\":\"user\",\"methods\":{\"effectiveAmount(bytes32,uint16,uint8)\":{\"notice\":\"Amount a member earns for `ruleId`: the base, plus the bonus when the rule belongs         to the member's selected Path. Reverts for a rule without a Path (fail closed).\"}},\"notice\":\"Assigns every XP rule to exactly one Path (DESIGN-004):           1 = Sovereign  (self-mastery: identity, consistency)          ~ OctoPush Free           2 = Reformer   (creative transformation: building with agents) ~ OctoPush Builder           3 = Praxis     (orchestration: coordinating agents and others) ~ OctoPush Orchestrator         A rule of the member's selected Path earns a bounded bonus. The bonus is applied by         the XP resolver inside its caps: it rewards focus, never raises the speed limit.\",\"version\":1}},\"settings\":{\"compilationTarget\":{\"contracts/PathRuleRegistryV01.sol\":\"PathRuleRegistryV01\"},\"evmVersion\":\"cancun\",\"libraries\":{},\"metadata\":{\"bytecodeHash\":\"ipfs\"},\"optimizer\":{\"enabled\":true,\"runs\":200},\"remappings\":[]},\"sources\":{\"contracts/PathRuleRegistryV01.sol\":{\"keccak256\":\"0x95445a766cfa05160d2f9809261d92ec88ac88d5344d73e6eaba361d103f0c7e\",\"license\":\"MIT\",\"urls\":[\"bzz-raw://a1ed5b65eed0fbe1db5b9d8b7e5c855f2a89dba3a43ddaa3474b90642802cc7b\",\"dweb:/ipfs/QmSXar4NQrcd6njzt8aKBVFgv1qvn5pn4qeLwUxTP476kN\"]}},\"version\":1}"
+}

@@ -8,6 +8,9 @@ name: P0 security (SEC-01 regression, mutation gates, SEC-02 release gate)
 # R01-R14 and A01-A05, plus mutation gates and baseline reproductions.
 # SEC-04: the EAS schema data carries the attester's epochs; a signature made before a removal or
 # a level drop is unusable after a re-add or a restore (D01-D09, G01-G04, the bridge's migration cases).
+# Deployment archive: deploy-archive/v1-solc-0.8.34 must equal a fresh solc 0.8.34 build of the 10
+# deployment contracts and the tested Hardhat 0.8.34 build (metadata aside); a contract change without
+# a regenerated archive turns this workflow red (docs/security/deployment-compiler-pin/).
 # Every suite and mutation gate also runs under the second toolchain, solc 0.8.34 (job solc-0834),
 # with the compiler locked by tests-redteam5b (docs/security/toolchain-solc-0.8.34/).
 # Local EVM only (Hardhat in-process network): no RPC, wallet, deployment or secret.
@@ -19,6 +22,14 @@ on:
       - 'contracts/XPAttestationResolverV02.sol'
       - 'contracts/AgentXPResolverV01.sol'
       - 'contracts/AgentBindingRegistryV01.sol'
+      - 'contracts/PIECoreIgnitionV01.sol'
+      - 'contracts/PathRuleRegistryV01.sol'
+      - 'contracts/TrustedXPSourceRegistryV02.sol'
+      - 'contracts/EffectiveTierGateV01.sol'
+      - 'contracts/TierProgressionV01.sol'
+      - 'contracts/AgentTierGateV01.sol'
+      - 'contracts/GFLOReputationPublisherV01.sol'
+      - 'deploy-archive/**'
       - 'keeper/**'
       - 'bridge/**'
       - 'tests-v02/**'
@@ -26,6 +37,7 @@ on:
       - 'docs/security/p0-sec01-sec02/**'
       - 'docs/security/p0-sec03-eas-resolvers/**'
       - 'docs/security/p0-sec04-eas-delegation/**'
+      - 'docs/security/deployment-compiler-pin/**'
       - '.github/workflows/p0-security.yml'
   push:
     branches: [main]
@@ -35,6 +47,14 @@ on:
       - 'contracts/XPAttestationResolverV02.sol'
       - 'contracts/AgentXPResolverV01.sol'
       - 'contracts/AgentBindingRegistryV01.sol'
+      - 'contracts/PIECoreIgnitionV01.sol'
+      - 'contracts/PathRuleRegistryV01.sol'
+      - 'contracts/TrustedXPSourceRegistryV02.sol'
+      - 'contracts/EffectiveTierGateV01.sol'
+      - 'contracts/TierProgressionV01.sol'
+      - 'contracts/AgentTierGateV01.sol'
+      - 'contracts/GFLOReputationPublisherV01.sol'
+      - 'deploy-archive/**'
       - 'keeper/**'
       - 'bridge/**'
       - 'tests-v02/**'
@@ -42,6 +62,7 @@ on:
       - 'docs/security/p0-sec01-sec02/**'
       - 'docs/security/p0-sec03-eas-resolvers/**'
       - 'docs/security/p0-sec04-eas-delegation/**'
+      - 'docs/security/deployment-compiler-pin/**'
       - '.github/workflows/p0-security.yml'
   workflow_dispatch:
 permissions:
@@ -133,6 +154,32 @@ jobs:
         run: npx hardhat test --no-compile test/BridgeWorker.cjs
       - name: SEC-04 mutation gates and baseline reproductions
         run: node mutation/sec04-mutations.cjs
+  deploy-archive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: tests-v02
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.23.3'
+      - name: Locked install (tests-v02)
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Locked install of the deployment compiler (tests-redteam5b, solc 0.8.34)
+        working-directory: tests-redteam5b
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          git diff --exit-code -- package.json package-lock.json
+      - name: Hardhat build under solc 0.8.34 (the tested build)
+        run: GFLO_SOLC=0.8.34 npm run compile
+      - name: The archive equals a fresh build and the tested build
+        run: node archive/build-archive.cjs --check
+      - name: Deploy from the archive and verify the code on chain
+        run: npx hardhat test --no-compile test/DeployArchive.cjs
   solc-0834:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -171,7 +218,7 @@ jobs:
       - name: SEC-04 mutation gates under solc 0.8.34
         run: node mutation/sec04-mutations.cjs
   security-release-gate:
-    needs: [sec01-regression, sec02-epoch, sec03-resolvers, sec04-delegation, solc-0834]
+    needs: [sec01-regression, sec02-epoch, sec03-resolvers, sec04-delegation, solc-0834, deploy-archive]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     defaults:
