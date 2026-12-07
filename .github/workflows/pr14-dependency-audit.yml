@@ -6,7 +6,7 @@ on:
       - 'tests-v02/package.json'
       - 'tests-v02/package-lock.json'
       - 'tests-v02/dependency-acceptance.cjs'
-      - 'docs/security/dependency-risk-register-v0.2/**'
+      - 'docs/security/dependency-risk-register-v0.3/**'
       - '.github/workflows/pr14-dependency-audit.yml'
   push:
     branches: [main, security/hardhat-dependency-hardening-20261021]
@@ -14,7 +14,7 @@ on:
       - 'tests-v02/package.json'
       - 'tests-v02/package-lock.json'
       - 'tests-v02/dependency-acceptance.cjs'
-      - 'docs/security/dependency-risk-register-v0.2/**'
+      - 'docs/security/dependency-risk-register-v0.3/**'
       - '.github/workflows/pr14-dependency-audit.yml'
   # Weekly on main: new advisories and expired acceptances turn the check red without any push.
   schedule:
@@ -102,6 +102,6 @@ jobs:
         run: |
           set -euo pipefail
           test -f evidence/dependencies/npm-audit-exit-code.txt
-          # Passes only if every reported advisory is accepted by the owner-decided register v0.2, for the
+          # Passes only if every reported advisory is accepted by the owner-decided register v0.3, for the
           # same package, unexpired, and the lockfile is the one the register measured.
-          node dependency-acceptance.cjs evidence/dependencies/npm-audit-raw.json evidence/dependencies/npm-audit-exit-code.txt ../docs/security/dependency-risk-register-v0.2/register.json package-lock.json
+          node dependency-acceptance.cjs evidence/dependencies/npm-audit-raw.json evidence/dependencies/npm-audit-exit-code.txt ../docs/security/dependency-risk-register-v0.3/register.json package-lock.json

@@ -7,18 +7,27 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { decide } = require("./dependency-acceptance.cjs");
 
-const REG_DIR = path.join(__dirname, "..", "docs", "security", "dependency-risk-register-v0.2");
+const SEC_DIR = path.join(__dirname, "..", "docs", "security");
+const REG_DIR = path.join(SEC_DIR, "dependency-risk-register-v0.3");
 const register = JSON.parse(fs.readFileSync(path.join(REG_DIR, "register.json"), "utf8"));
 const audit = JSON.parse(fs.readFileSync(path.join(REG_DIR, "npm-audit-raw.json"), "utf8"));
 const lockBytes = fs.readFileSync(path.join(__dirname, "package-lock.json"));
-const base = { audit, exitCode: 1, register, lockBytes, today: "2026-12-03" };
+const base = { audit, exitCode: 1, register, lockBytes, today: "2026-12-07" };
 const clone = (x) => JSON.parse(JSON.stringify(x));
 
 test("the decided register accepts exactly the measured advisories, before expiry", () => {
   const r = decide(base);
   assert.equal(r.ok, true, r.out.join("\n"));
-  assert.match(r.out[0], /^accepted \(9\):/);
+  assert.match(r.out[0], /^accepted \(10\):/);
   assert.equal(decide({ ...base, today: "2027-03-31" }).ok, true, "the expiry day itself is still accepted");
+});
+
+test("register v0.2 does not accept the 2026-12-07 measurement: glob GHSA-c6wh-w8c3-cv3g stays open", () => {
+  // The weekly run of 2026-12-07 on main (run 47879492736) failed exactly like this; v0.3 is the owner's answer.
+  const v02 = JSON.parse(fs.readFileSync(path.join(SEC_DIR, "dependency-risk-register-v0.2", "register.json"), "utf8"));
+  const r = decide({ ...base, register: v02 });
+  assert.equal(r.ok, false);
+  assert.ok(r.out.some((l) => /not accepted or expired \(1\): glob GHSA-c6wh-w8c3-cv3g/.test(l)), r.out.join("\n"));
 });
 
 test("a clean audit passes without the register", () => {
