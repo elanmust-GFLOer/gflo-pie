@@ -56,7 +56,17 @@ The bridge attests **directly** (`eas.attest`), not through delegation, but its 
 **Unchanged:**
 - the OctoPush event format (`OctoPushReviewEvent`), as D1 asks;
 - the issuer-signature check;
-- the tier check, dry run and finalization.
+- the tier check.
+
+**Changed after INDEP-REVIEW-01 IR-05 ([#63](https://github.com/elanmust-GFLOer/gflo-pie/issues/63)):**
+
+| Behaviour | Before | Now |
+|---|---|---|
+| **Dry run** | It leased events and revocations (POSTs), which hid them from the live bridge until the lease expired | It leases nothing by default; only the finalize step is simulated. `dryRunLease: true` (`BRIDGE_DRY_RUN_LEASE=1`) asks for the preview, with a logged warning |
+| **`reported`** | Set to `true` before the result POST, even if it failed | `true` only when OctoPush accepted the report (HTTP < 400); a lost report is `false` and is re-reported after the lease expires |
+| **Finalization** | Only the current resolver's pending grants | The current resolver's and every legacy resolver's pending grants by this bridge, each from its own `deployBlock` |
+
+**Boundary:** the legacy handling (no second credit, revocation, recovery, finalization) holds only under **the same EAS instance and the same bridge attester address**. An earlier resolver on another EAS, or attested by another address, needs its own cutover plan.
 
 ## Tests
 
@@ -149,7 +159,7 @@ From the independent review INDEP-REVIEW-01 ([#63](https://github.com/elanmust-G
 These are operator steps, each for its own authorization. **Base Sepolia BLOCK and production NO-GO still apply.**
 1. **Deploy** the new resolvers. Their schema UIDs are new. Register the schemas, configure the rules, levels and attesters, and approve the codehash in `TrustedXPSourceRegistryV02`.
 2. **Run the bridge with `GFLO_XP_RESOLVER_LEGACY`** set to the earlier resolver(s) as `address:deployBlock` pairs. Then no review is credited twice, earlier evidence stays revocable, and recovery searches their history.
-3. **Finalize pending grants on an earlier resolver,** if they should still count, by running a bridge tick against that resolver as its main resolver. The bridge finalizes only the main resolver's grants.
+3. **Pending grants on an earlier resolver** are finalized by the bridge once it lists that resolver in `GFLO_XP_RESOLVER_LEGACY` (IR-05). Grants attested there by another address, or on another EAS, are outside the bridge and need their own plan.
 4. **Let old delegated signatures expire.** Under the new resolvers they are rejected anyway, because of the length and schema.
 5. **Update external signers,** if any exist, to the new data format. This is the open external-signer inventory from SEC-02 and SEC-03.
 
