@@ -1,5 +1,8 @@
 # GFLO PIE — Proof of Verified Activity
 
+GFLO PIE is the canonical protocol and smart-contract repository for GFLO Sovereign. It develops identity, revocable activity attestations, XP-based tiers, and agent reputation integrations, alongside tests and design records. The project is experimental and unaudited; legacy Sepolia v3 contracts are deprecated and must not be integrated. See `docs/` for architecture, decisions, trust limits, and test guidance.
+
+
 **Activity → XP → Identity → Sovereignty.** The anti-plutocratic identity and XP core of GFLO Sovereign.
 
 > Status: development line. Nothing here is audited. No v0.2 contract is deployed to a public network yet.
