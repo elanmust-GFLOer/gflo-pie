@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 "use strict";
-// Migration map v0.1 mutation gate (docs/security/migration-map-v0.1/README.md).
+// Migration map v0.2 mutation gate (docs/security/migration-map-v0.2/README.md).
 // Run from tests-v02 after `npm ci` and a compile: node mutation/migration-mutations.cjs
 // (GFLO_SOLC selects the toolchain and must match the compile.)
 //
@@ -9,7 +9,8 @@
 // folder, with every edit matching exactly once, and runs MAP-DRY-RUN from test/MigrationMap.cjs
 // against it alone. A case counts as caught only when that test fails with the expected message; a
 // harness error is an error, never a catch. The committed map and archive are never touched.
-// The expectations below were written before the first run of this script.
+// The expectations below were written before the first run of this script (MM1-MM7 for v0.1 and
+// carried to v0.2 with the new invariant ids; MM8-MM14 for v0.2, after INDEP-REVIEW-01, gflo-pie #63).
 const { spawnSync } = require("node:child_process");
 const crypto = require("node:crypto");
 const fs = require("node:fs");
@@ -17,7 +18,7 @@ const os = require("node:os");
 const path = require("node:path");
 
 const ROOT = path.join(__dirname, "..");
-const MAP = path.join(ROOT, "..", "docs", "security", "migration-map-v0.1", "migration-map.json");
+const MAP = path.join(ROOT, "..", "docs", "security", "migration-map-v0.2", "migration-map.json");
 const ARCHIVE = path.join(ROOT, "..", "deploy-archive", "v1-solc-0.8.34");
 const TMP = fs.mkdtempSync(path.join(process.env.GFLO_MUTATION_TMPDIR || os.tmpdir(), "migration-mutations-"));
 
@@ -68,6 +69,27 @@ const CASES = [
   { id: "MM7", what: "one archived file changed and SHA256SUMS recomputed to match",
     archive: (dir) => { tamperRuntime(dir); resum(dir); },
     fail: /archive pin: SHA256SUMS sha256 [0-9a-f]{64} differs from the map's 151c660d/ },
+  { id: "MM8", what: "M13's core and tier-gate arguments swapped (same type, same immutable set: IR-01)",
+    map: (m) => { const a = m.steps[step(m, "M13")].args; const i = only(a, (x) => x === "step:M01", "step:M01"), j = only(a, (x) => x === "step:M04", "step:M04"); [a[i], a[j]] = [a[j], a[i]]; },
+    fail: /M13: pie\(\) is 0x[0-9a-fA-F]{40}, expected step:M01/ },
+  { id: "MM9", what: "the pinned governance address is another account (IR-03)",
+    map: (m) => { m.external.gov.expected = "OWNER_INPUT:humanAttester"; },
+    fail: /gov signer 0x[0-9a-fA-F]{40} differs from OWNER_INPUT:humanAttester/ },
+  { id: "MM10", what: "M20 (the Registry's enable step) moved before M13 (IR-03)",
+    map: (m) => { const [s] = m.steps.splice(step(m, "M20"), 1); m.steps.splice(step(m, "M13"), 0, s); },
+    fail: /enable step M20 must come after every setup step/ },
+  { id: "MM11", what: "M23 (the publisher's enable step) removed (IR-04)",
+    map: (m) => removeStep(m, "M23"),
+    fail: /invariant I26 failed: step:M18\.paused is true, expected false/ },
+  { id: "MM12", what: "M08 registers the human schema as non-revocable",
+    map: (m) => { const s = m.steps[step(m, "M08")]; if (s.revocable !== true) throw new Error("harness: M08 is not revocable"); s.revocable = false; },
+    fail: /M08: the registered UID differs from the resolver's schemaUID/ },
+  { id: "MM13", what: "M07p (pausing the human resolver before its schema exists) removed (IR-03)",
+    map: (m) => removeStep(m, "M07p"),
+    fail: /invariant I20 failed: step:M07\.paused is false, expected true/ },
+  { id: "MM14", what: "the EAS codehash pin names the SchemaRegistry's codehash (IR-02)",
+    map: (m) => { if (m.external.EAS.codehash !== "OWNER_INPUT:easCodehash") throw new Error("harness: EAS codehash pin"); m.external.EAS.codehash = "OWNER_INPUT:schemaRegistryCodehash"; },
+    fail: /external EAS: codehash 0x[0-9a-f]{64} differs from OWNER_INPUT:schemaRegistryCodehash/ },
 ];
 
 let ok = true;

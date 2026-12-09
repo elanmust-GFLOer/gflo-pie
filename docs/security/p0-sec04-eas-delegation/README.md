@@ -131,6 +131,19 @@ The expectations were written before the first run, and **every case behaved as 
 
 **Both compilers:** CI runs SEC-04 under 0.8.28 (job `sec04-delegation`) and 0.8.34 (the SEC-04 gate in job `solc-0834`). The local results under both are recorded in the PR.
 
+## Known limit: an epoch match is not proof of signing time
+
+From the independent review INDEP-REVIEW-01 ([#63](https://github.com/elanmust-GFLOer/gflo-pie/issues/63), question 5); this is a note, not a code change.
+
+**The epochs bind a signature to an authorization generation, not to a time.** An attester can sign delegated data for a **future** epoch, for example `ruleEpoch + 1`. That signature is rejected now, but it becomes valid if the attester is removed and re-added later, as long as its EAS nonce and deadline still allow it.
+
+**The mitigations are operational:**
+- **Short deadlines** on delegated signatures.
+- **Never re-adding an attester whose key may be compromised.** Add a new attester address instead; a fresh address starts with no pre-signed data.
+- **A fresh EAS nonce** after a re-add, when the attester is a contract (ERC-1271) whose internal signer rotated.
+
+**The Solidity epochs do not follow an ERC-1271 signer's internal policy.** If the attester address stays the same while its internal signer changes, the epochs do not change.
+
 ## Migration: what this PR does **not** do
 
 These are operator steps, each for its own authorization. **Base Sepolia BLOCK and production NO-GO still apply.**
