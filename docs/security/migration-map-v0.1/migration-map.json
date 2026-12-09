@@ -1,0 +1,127 @@
+{
+  "format": "gflo-migration-map/v0.1",
+  "status": "DRY_RUN_ONLY",
+  "release": "Pilot OFF · Base Sepolia BLOCK · Production NO-GO",
+  "purpose": "The #24 plan item 6 migration map: the order, arguments, wiring and checks for deploying the decided 10-contract set from the deployment archive. v0.1 holds no chain ID and no address; test/MigrationMap.cjs runs it on the Hardhat network only.",
+  "sources": [
+    "deploy-archive/v1-solc-0.8.34 (docs/security/deployment-compiler-pin/README.md)",
+    "tests-v02/test/DeployArchive.cjs (verified deployment order)",
+    "docs/security/p0-sec04-eas-delegation/README.md (schema epochs; bridge legacy list)",
+    "gflo-pie #60 RO-02 and #61 RO-03 (read-only evidence on earlier deployments)"
+  ],
+  "archive": {
+    "path": "deploy-archive/v1-solc-0.8.34",
+    "sha256sums": "151c660dd8a4185d18548b40c69d58fd9beb38043172bcae484d3aadd910a7a6",
+    "compiler": "0.8.34+commit.80d5c536",
+    "settings": "optimizer 200, cancun, no viaIR"
+  },
+  "network": {
+    "chainId": "OWNER_INPUT",
+    "addresses": "none in v0.1: a real deployment fills the record, not this map"
+  },
+  "external": {
+    "gov": {
+      "kind": "account",
+      "role": "the governance Safe: every constructor receives it explicitly and it sends every call, so the deploying key holds no authority"
+    },
+    "EAS": {
+      "kind": "contract",
+      "expect": "EAS 1.4.0 (eas-contracts 1.9.0) bound to the SchemaRegistry below",
+      "checks": [
+        { "fn": "function version() view returns (string)", "equals": "1.4.0" },
+        { "fn": "function getSchemaRegistry() view returns (address)", "equals": "ext:SchemaRegistry" }
+      ]
+    },
+    "SchemaRegistry": {
+      "kind": "contract",
+      "expect": "the EAS SchemaRegistry of the same deployment",
+      "checks": [
+        { "fn": "function version() view returns (string)", "equals": "1.4.0" }
+      ]
+    },
+    "ERC8004Identity": {
+      "kind": "contract",
+      "expect": "the official ERC-8004 IdentityRegistry, version 2.0.0",
+      "checks": [
+        { "fn": "function getVersion() view returns (string)", "equals": "2.0.0" }
+      ]
+    },
+    "ERC8004Reputation": {
+      "kind": "contract",
+      "expect": "the official ERC-8004 ReputationRegistry bound to the IdentityRegistry above",
+      "checks": [
+        { "fn": "function getIdentityRegistry() view returns (address)", "equals": "ext:ERC8004Identity" }
+      ]
+    }
+  },
+  "steps": [
+    { "id": "M01", "action": "deploy", "contract": "PIECoreIgnitionV01", "args": ["gov"], "post": { "immutables": ["gov"] } },
+    { "id": "M02", "action": "deploy", "contract": "PathRuleRegistryV01", "args": ["gov"], "post": { "immutables": ["gov"] } },
+    { "id": "M03", "action": "deploy", "contract": "TrustedXPSourceRegistryV02", "args": ["step:M01", "gov"], "post": { "immutables": ["step:M01"] } },
+    { "id": "M04", "action": "deploy", "contract": "EffectiveTierGateV01", "args": ["step:M01", "step:M03"], "post": { "immutables": ["step:M01", "step:M03"] } },
+    { "id": "M05", "action": "deploy", "contract": "TierProgressionV01", "args": ["step:M01", "step:M03"], "post": { "immutables": ["step:M01", "step:M03"] } },
+    { "id": "M06", "action": "call", "target": "step:M01", "fn": "function bindIgnition(address)", "args": ["step:M05"], "from": "gov",
+      "note": "one-shot; only the binding authority (gov) may call it; TierProgressionV01 becomes the only tier writer" },
+    { "id": "M07", "action": "deploy", "contract": "XPAttestationResolverV02", "args": ["ext:EAS", "step:M01", "step:M02", "gov"], "post": { "immutables": ["ext:EAS", "step:M01", "step:M02"] } },
+    { "id": "M08", "action": "registerSchema", "resolver": "step:M07", "revocable": true,
+      "note": "the UID depends on the resolver address, so it exists only after M07; it must equal M07.schemaUID()" },
+    { "id": "M09", "action": "call", "target": "step:M03", "fn": "function proposePolicy(address,bytes32,address)", "args": ["step:M07", "codehash:M07", "gov"], "from": "gov",
+      "note": "the codehash is the verified runtime codehash of the deployed M07 (archive/verify-runtime.cjs), never a value computed elsewhere" },
+    { "id": "M10", "action": "call", "target": "step:M03", "fn": "function activatePolicy()", "args": [], "from": "gov" },
+    { "id": "M11", "action": "call", "target": "step:M03", "fn": "function setPaused(bool)", "args": [false], "from": "gov" },
+    { "id": "M12a", "action": "call", "target": "step:M02", "fn": "function assignRule(bytes32,uint8)", "args": ["OWNER_INPUT:humanRuleId", "OWNER_INPUT:humanRulePath"], "from": "gov" },
+    { "id": "M12b", "action": "call", "target": "step:M07", "fn": "function registerRule(bytes32,uint16,uint32)", "args": ["OWNER_INPUT:humanRuleId", "OWNER_INPUT:humanRuleAmount", "OWNER_INPUT:humanRuleMaxClaims"], "from": "gov" },
+    { "id": "M12c", "action": "call", "target": "step:M07", "fn": "function setAttesterLevel(address,uint8)", "args": ["OWNER_INPUT:humanAttester", "OWNER_INPUT:humanAttesterLevel"], "from": "gov" },
+    { "id": "M12d", "action": "call", "target": "step:M07", "fn": "function setRuleAttester(bytes32,address,bool)", "args": ["OWNER_INPUT:humanRuleId", "OWNER_INPUT:humanAttester", true], "from": "gov" },
+    { "id": "M13", "action": "deploy", "contract": "AgentBindingRegistryV01", "args": ["ext:ERC8004Identity", "step:M01", "step:M04", "gov"], "post": { "immutables": ["ext:ERC8004Identity", "step:M01", "step:M04"] } },
+    { "id": "M14", "action": "deploy", "contract": "AgentXPResolverV01", "args": ["ext:EAS", "step:M13", "gov"], "post": { "immutables": ["ext:EAS", "step:M13"] } },
+    { "id": "M15", "action": "call", "target": "step:M13", "fn": "function setXPResolver(address)", "args": ["step:M14"], "from": "gov" },
+    { "id": "M16", "action": "registerSchema", "resolver": "step:M14", "revocable": true },
+    { "id": "M17", "action": "deploy", "contract": "AgentTierGateV01", "args": ["step:M13", "step:M14", "step:M04"], "post": { "immutables": ["step:M13", "step:M14", "step:M04"] } },
+    { "id": "M18", "action": "deploy", "contract": "GFLOReputationPublisherV01", "args": ["ext:ERC8004Reputation", "step:M14", "gov"], "post": { "immutables": ["ext:ERC8004Reputation", "step:M14"] } },
+    { "id": "M19a", "action": "call", "target": "step:M14", "fn": "function registerRule(bytes32,uint16,uint32)", "args": ["OWNER_INPUT:agentRuleId", "OWNER_INPUT:agentRuleAmount", "OWNER_INPUT:agentRuleMaxClaims"], "from": "gov" },
+    { "id": "M19b", "action": "call", "target": "step:M14", "fn": "function setAttesterLevel(address,uint8)", "args": ["OWNER_INPUT:agentAttester", "OWNER_INPUT:agentAttesterLevel"], "from": "gov" },
+    { "id": "M19c", "action": "call", "target": "step:M14", "fn": "function setRuleAttester(bytes32,address,bool)", "args": ["OWNER_INPUT:agentRuleId", "OWNER_INPUT:agentAttester", true], "from": "gov" }
+  ],
+  "invariants": [
+    { "id": "I01", "target": "step:M01", "fn": "function ignition() view returns (address)", "equals": "step:M05" },
+    { "id": "I02", "target": "step:M03", "fn": "function activeSource() view returns (address,bytes32,address)", "index": 0, "equals": "step:M07" },
+    { "id": "I03", "target": "step:M03", "fn": "function activeSource() view returns (address,bytes32,address)", "index": 1, "equals": "codehash:M07" },
+    { "id": "I04", "target": "step:M03", "fn": "function paused() view returns (bool)", "equals": false },
+    { "id": "I05", "schemaRegistered": "step:M07" },
+    { "id": "I06", "schemaRegistered": "step:M14" },
+    { "id": "I07", "target": "step:M13", "fn": "function xpResolver() view returns (address)", "equals": "step:M14" },
+    { "id": "I08", "target": "step:M01", "fn": "function bindingAuthority() view returns (address)", "equals": "gov" },
+    { "id": "I09", "target": "step:M02", "fn": "function governance() view returns (address)", "equals": "gov" },
+    { "id": "I10", "target": "step:M03", "fn": "function governance() view returns (address)", "equals": "gov" },
+    { "id": "I11", "target": "step:M07", "fn": "function owner() view returns (address)", "equals": "gov" },
+    { "id": "I12", "target": "step:M13", "fn": "function owner() view returns (address)", "equals": "gov" },
+    { "id": "I13", "target": "step:M14", "fn": "function owner() view returns (address)", "equals": "gov" },
+    { "id": "I14", "target": "step:M18", "fn": "function owner() view returns (address)", "equals": "gov" },
+    { "id": "I15", "target": "step:M07", "fn": "function paused() view returns (bool)", "equals": false },
+    { "id": "I16", "target": "step:M14", "fn": "function paused() view returns (bool)", "equals": false }
+  ],
+  "bridge": {
+    "env": {
+      "GFLO_EAS": "ext:EAS",
+      "GFLO_XP_RESOLVER": "step:M07",
+      "GFLO_PIE_CORE": "step:M01",
+      "GFLO_EFFECTIVE_TIER_GATE": "step:M04",
+      "GFLO_DEPLOY_BLOCK": "block:M07",
+      "GFLO_RULE_NAME": "OWNER_INPUT:bridgeRuleName",
+      "GFLO_XP_RESOLVER_LEGACY": ""
+    },
+    "ruleMustEqual": "OWNER_INPUT:humanRuleId",
+    "notInMap": ["GFLO_RPC_URL", "BRIDGE_ATTESTER_KEY (a secret, never in a file)", "OCTOPUSH_ISSUER_ADDRESS", "OCTOPUSH_BRIDGE_URL"],
+    "legacyBasis": "Empty within the scope of gflo-pie #61 (RO-03): the dated pilot checkpoints of 2026-11-06, 2026-12-04 and 2026-12-06 record no deployed EAS resolver. That is scope-limited evidence, not proof that no earlier instance exists. If one is found, it goes here as address:deployBlock before the bridge runs."
+  },
+  "gates": [
+    "#24 plan item 8: independent review of the map, the archive and the record format",
+    "separate owner authorization for any Base Sepolia or production action",
+    "Pilot OFF · Base Sepolia BLOCK · Production NO-GO"
+  ],
+  "record": {
+    "format": "gflo-migration-record/v0.1",
+    "fields": ["chainId", "external addresses", "per step: address, deploy tx hash, block, verified runtime codehash, immutable values", "schema UIDs", "invariant results", "bridge environment"]
+  }
+}

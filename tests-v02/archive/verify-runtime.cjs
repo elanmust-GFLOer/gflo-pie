@@ -17,14 +17,15 @@ const { keccak256 } = require("ethers");
 
 const ARCHIVE = path.resolve(__dirname, "..", "..", "deploy-archive", "v1-solc-0.8.34");
 
-function loadArchived(name) {
-  const file = path.join(ARCHIVE, "contracts", `${name}.json`);
+// `dir` defaults to the committed archive; the migration-map mutation gate passes a tampered copy.
+function loadArchived(name, dir = ARCHIVE) {
+  const file = path.join(dir, "contracts", `${name}.json`);
   if (!/^[A-Za-z0-9]+$/.test(name) || !fs.existsSync(file)) throw new Error(`not in the deployment archive: ${name}`);
   return JSON.parse(fs.readFileSync(file, "utf8"));
 }
 
-function verifyRuntime(name, runtimeHex) {
-  const archived = loadArchived(name);
+function verifyRuntime(name, runtimeHex, dir = ARCHIVE) {
+  const archived = loadArchived(name, dir);
   const expected = Buffer.from(archived.deployedBytecode.replace(/^0x/, ""), "hex");
   if (!/^0x[0-9a-fA-F]*$/.test(runtimeHex)) return { ok: false, reason: "runtime code is not 0x-prefixed hex" };
   const actual = Buffer.from(runtimeHex.slice(2), "hex");
