@@ -1,5 +1,7 @@
 # Migration map v0.1 (#24 plan item 6): a dry run
 
+> **Superseded by [v0.2](../migration-map-v0.2/README.md)** after the independent review INDEP-REVIEW-01 ([#63](https://github.com/elanmust-GFLOer/gflo-pie/issues/63)). This version is kept unchanged as the reviewed baseline (`03c2901`); the tests and the mutation gate now run v0.2.
+
 **Status:** DRY RUN ONLY, in review. The map holds **no chain ID and no address**. It runs only on the local Hardhat network, from the deployment archive's bytecode. Nothing here deploys, signs or reads a real chain.
 
 **Release decision:** Pilot OFF · Base Sepolia BLOCK · Production NO-GO.

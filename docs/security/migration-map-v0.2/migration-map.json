@@ -1,0 +1,861 @@
+{
+  "format": "gflo-migration-map/v0.2",
+  "status": "DRY_RUN_ONLY",
+  "release": "Pilot OFF · Base Sepolia BLOCK · Production NO-GO",
+  "purpose": "The #24 plan item 6 migration map, revised after the independent review INDEP-REVIEW-01 (gflo-pie #63): constructor roles bound by name, external instances pinned by codehash, ERC-1967 implementation and owner, the governance signer pinned, a paused setup phase with a final enable phase, full schema readback and the publisher in the final state. v0.2 holds no chain ID and no address; test/MigrationMap.cjs runs it on the Hardhat network only.",
+  "supersedes": "docs/security/migration-map-v0.1 (kept unchanged)",
+  "sources": [
+    "deploy-archive/v1-solc-0.8.34 (docs/security/deployment-compiler-pin/README.md)",
+    "tests-v02/test/DeployArchive.cjs (verified deployment order)",
+    "docs/security/p0-sec04-eas-delegation/README.md (schema epochs; bridge legacy list)",
+    "gflo-pie #60 RO-02 and #61 RO-03 (read-only evidence on earlier deployments)",
+    "gflo-pie #63 INDEP-REVIEW-01 (IR-01 to IR-06)"
+  ],
+  "archive": {
+    "path": "deploy-archive/v1-solc-0.8.34",
+    "sha256sums": "151c660dd8a4185d18548b40c69d58fd9beb38043172bcae484d3aadd910a7a6",
+    "compiler": "0.8.34+commit.80d5c536",
+    "settings": "optimizer 200, cancun, no viaIR"
+  },
+  "network": {
+    "chainId": "OWNER_INPUT",
+    "addresses": "none in v0.1: a real deployment fills the record, not this map"
+  },
+  "external": {
+    "gov": {
+      "kind": "account",
+      "expected": "OWNER_INPUT:govAddress",
+      "role": "the governance Safe: every constructor receives it and it sends every call; the signer must equal the pinned address. Its threshold, owners, modules and guard are owner evidence outside this map."
+    },
+    "EAS": {
+      "kind": "contract",
+      "expect": "EAS 1.4.0 (eas-contracts 1.9.0) bound to the SchemaRegistry below",
+      "codehash": "OWNER_INPUT:easCodehash",
+      "checks": [
+        {
+          "fn": "function version() view returns (string)",
+          "equals": "1.4.0"
+        },
+        {
+          "fn": "function getSchemaRegistry() view returns (address)",
+          "equals": "ext:SchemaRegistry"
+        }
+      ]
+    },
+    "SchemaRegistry": {
+      "kind": "contract",
+      "expect": "the EAS SchemaRegistry of the same deployment",
+      "codehash": "OWNER_INPUT:schemaRegistryCodehash",
+      "checks": [
+        {
+          "fn": "function version() view returns (string)",
+          "equals": "1.4.0"
+        }
+      ]
+    },
+    "ERC8004Identity": {
+      "kind": "contract",
+      "expect": "the official ERC-8004 IdentityRegistry (UUPS), version 2.0.0",
+      "proxy": {
+        "implementationCodehash": "OWNER_INPUT:identityImplementationCodehash",
+        "owner": "OWNER_INPUT:identityOwner"
+      },
+      "checks": [
+        {
+          "fn": "function getVersion() view returns (string)",
+          "equals": "2.0.0"
+        }
+      ]
+    },
+    "ERC8004Reputation": {
+      "kind": "contract",
+      "expect": "the official ERC-8004 ReputationRegistry (UUPS) bound to the IdentityRegistry above",
+      "proxy": {
+        "implementationCodehash": "OWNER_INPUT:reputationImplementationCodehash",
+        "owner": "OWNER_INPUT:reputationOwner"
+      },
+      "checks": [
+        {
+          "fn": "function getIdentityRegistry() view returns (address)",
+          "equals": "ext:ERC8004Identity"
+        }
+      ]
+    }
+  },
+  "steps": [
+    {
+      "id": "M01",
+      "action": "deploy",
+      "contract": "PIECoreIgnitionV01",
+      "args": [
+        "gov"
+      ],
+      "post": {
+        "immutables": [
+          "gov"
+        ],
+        "getters": [
+          {
+            "fn": "function bindingAuthority() view returns (address)",
+            "equals": "gov"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M02",
+      "action": "deploy",
+      "contract": "PathRuleRegistryV01",
+      "args": [
+        "gov"
+      ],
+      "post": {
+        "immutables": [
+          "gov"
+        ],
+        "getters": [
+          {
+            "fn": "function governance() view returns (address)",
+            "equals": "gov"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M03",
+      "action": "deploy",
+      "contract": "TrustedXPSourceRegistryV02",
+      "args": [
+        "step:M01",
+        "gov"
+      ],
+      "post": {
+        "immutables": [
+          "step:M01"
+        ],
+        "getters": [
+          {
+            "fn": "function pieCore() view returns (address)",
+            "equals": "step:M01"
+          },
+          {
+            "fn": "function governance() view returns (address)",
+            "equals": "gov"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M04",
+      "action": "deploy",
+      "contract": "EffectiveTierGateV01",
+      "args": [
+        "step:M01",
+        "step:M03"
+      ],
+      "post": {
+        "immutables": [
+          "step:M01",
+          "step:M03"
+        ],
+        "getters": [
+          {
+            "fn": "function core() view returns (address)",
+            "equals": "step:M01"
+          },
+          {
+            "fn": "function registry() view returns (address)",
+            "equals": "step:M03"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M05",
+      "action": "deploy",
+      "contract": "TierProgressionV01",
+      "args": [
+        "step:M01",
+        "step:M03"
+      ],
+      "post": {
+        "immutables": [
+          "step:M01",
+          "step:M03"
+        ],
+        "getters": [
+          {
+            "fn": "function pie() view returns (address)",
+            "equals": "step:M01"
+          },
+          {
+            "fn": "function canonicalXP() view returns (address)",
+            "equals": "step:M03"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M06",
+      "action": "call",
+      "target": "step:M01",
+      "fn": "function bindIgnition(address)",
+      "args": [
+        "step:M05"
+      ],
+      "from": "gov",
+      "note": "one-shot; only the binding authority (gov) may call it; TierProgressionV01 becomes the only tier writer"
+    },
+    {
+      "id": "M07",
+      "action": "deploy",
+      "contract": "XPAttestationResolverV02",
+      "args": [
+        "ext:EAS",
+        "step:M01",
+        "step:M02",
+        "gov"
+      ],
+      "post": {
+        "immutables": [
+          "ext:EAS",
+          "step:M01",
+          "step:M02"
+        ],
+        "getters": [
+          {
+            "fn": "function pie() view returns (address)",
+            "equals": "step:M01"
+          },
+          {
+            "fn": "function paths() view returns (address)",
+            "equals": "step:M02"
+          },
+          {
+            "fn": "function owner() view returns (address)",
+            "equals": "gov"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M07p",
+      "action": "call",
+      "target": "step:M07",
+      "fn": "function setPaused(bool)",
+      "args": [
+        true
+      ],
+      "from": "gov",
+      "note": "paused before its schema exists, so it is never reachable unpaused before the enable phase"
+    },
+    {
+      "id": "M08",
+      "action": "registerSchema",
+      "resolver": "step:M07",
+      "revocable": true,
+      "note": "the UID depends on the resolver address, so it exists only after M07; it must equal M07.schemaUID()"
+    },
+    {
+      "id": "M09",
+      "action": "call",
+      "target": "step:M03",
+      "fn": "function proposePolicy(address,bytes32,address)",
+      "args": [
+        "step:M07",
+        "codehash:M07",
+        "gov"
+      ],
+      "from": "gov",
+      "note": "the codehash is the verified runtime codehash of the deployed M07 (archive/verify-runtime.cjs), never a value computed elsewhere"
+    },
+    {
+      "id": "M10",
+      "action": "call",
+      "target": "step:M03",
+      "fn": "function activatePolicy()",
+      "args": [],
+      "from": "gov"
+    },
+    {
+      "id": "M12a",
+      "action": "call",
+      "target": "step:M02",
+      "fn": "function assignRule(bytes32,uint8)",
+      "args": [
+        "OWNER_INPUT:humanRuleId",
+        "OWNER_INPUT:humanRulePath"
+      ],
+      "from": "gov"
+    },
+    {
+      "id": "M12b",
+      "action": "call",
+      "target": "step:M07",
+      "fn": "function registerRule(bytes32,uint16,uint32)",
+      "args": [
+        "OWNER_INPUT:humanRuleId",
+        "OWNER_INPUT:humanRuleAmount",
+        "OWNER_INPUT:humanRuleMaxClaims"
+      ],
+      "from": "gov"
+    },
+    {
+      "id": "M12c",
+      "action": "call",
+      "target": "step:M07",
+      "fn": "function setAttesterLevel(address,uint8)",
+      "args": [
+        "OWNER_INPUT:humanAttester",
+        "OWNER_INPUT:humanAttesterLevel"
+      ],
+      "from": "gov"
+    },
+    {
+      "id": "M12d",
+      "action": "call",
+      "target": "step:M07",
+      "fn": "function setRuleAttester(bytes32,address,bool)",
+      "args": [
+        "OWNER_INPUT:humanRuleId",
+        "OWNER_INPUT:humanAttester",
+        true
+      ],
+      "from": "gov"
+    },
+    {
+      "id": "M13",
+      "action": "deploy",
+      "contract": "AgentBindingRegistryV01",
+      "args": [
+        "ext:ERC8004Identity",
+        "step:M01",
+        "step:M04",
+        "gov"
+      ],
+      "post": {
+        "immutables": [
+          "ext:ERC8004Identity",
+          "step:M01",
+          "step:M04"
+        ],
+        "getters": [
+          {
+            "fn": "function identity() view returns (address)",
+            "equals": "ext:ERC8004Identity"
+          },
+          {
+            "fn": "function pie() view returns (address)",
+            "equals": "step:M01"
+          },
+          {
+            "fn": "function operatorGate() view returns (address)",
+            "equals": "step:M04"
+          },
+          {
+            "fn": "function owner() view returns (address)",
+            "equals": "gov"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M14",
+      "action": "deploy",
+      "contract": "AgentXPResolverV01",
+      "args": [
+        "ext:EAS",
+        "step:M13",
+        "gov"
+      ],
+      "post": {
+        "immutables": [
+          "ext:EAS",
+          "step:M13"
+        ],
+        "getters": [
+          {
+            "fn": "function binding() view returns (address)",
+            "equals": "step:M13"
+          },
+          {
+            "fn": "function owner() view returns (address)",
+            "equals": "gov"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M14p",
+      "action": "call",
+      "target": "step:M14",
+      "fn": "function setPaused(bool)",
+      "args": [
+        true
+      ],
+      "from": "gov",
+      "note": "paused before its schema exists"
+    },
+    {
+      "id": "M15",
+      "action": "call",
+      "target": "step:M13",
+      "fn": "function setXPResolver(address)",
+      "args": [
+        "step:M14"
+      ],
+      "from": "gov"
+    },
+    {
+      "id": "M16",
+      "action": "registerSchema",
+      "resolver": "step:M14",
+      "revocable": true
+    },
+    {
+      "id": "M17",
+      "action": "deploy",
+      "contract": "AgentTierGateV01",
+      "args": [
+        "step:M13",
+        "step:M14",
+        "step:M04"
+      ],
+      "post": {
+        "immutables": [
+          "step:M13",
+          "step:M14",
+          "step:M04"
+        ],
+        "getters": [
+          {
+            "fn": "function binding() view returns (address)",
+            "equals": "step:M13"
+          },
+          {
+            "fn": "function agentXP() view returns (address)",
+            "equals": "step:M14"
+          },
+          {
+            "fn": "function operatorGate() view returns (address)",
+            "equals": "step:M04"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M18",
+      "action": "deploy",
+      "contract": "GFLOReputationPublisherV01",
+      "args": [
+        "ext:ERC8004Reputation",
+        "step:M14",
+        "gov"
+      ],
+      "post": {
+        "immutables": [
+          "ext:ERC8004Reputation",
+          "step:M14"
+        ],
+        "getters": [
+          {
+            "fn": "function reputation() view returns (address)",
+            "equals": "ext:ERC8004Reputation"
+          },
+          {
+            "fn": "function agentXP() view returns (address)",
+            "equals": "step:M14"
+          },
+          {
+            "fn": "function binding() view returns (address)",
+            "equals": "step:M13"
+          },
+          {
+            "fn": "function owner() view returns (address)",
+            "equals": "gov"
+          }
+        ]
+      }
+    },
+    {
+      "id": "M18p",
+      "action": "call",
+      "target": "step:M18",
+      "fn": "function setPaused(bool)",
+      "args": [
+        true
+      ],
+      "from": "gov",
+      "note": "publishing stays off until the enable phase; unpublish always works"
+    },
+    {
+      "id": "M19a",
+      "action": "call",
+      "target": "step:M14",
+      "fn": "function registerRule(bytes32,uint16,uint32)",
+      "args": [
+        "OWNER_INPUT:agentRuleId",
+        "OWNER_INPUT:agentRuleAmount",
+        "OWNER_INPUT:agentRuleMaxClaims"
+      ],
+      "from": "gov"
+    },
+    {
+      "id": "M19b",
+      "action": "call",
+      "target": "step:M14",
+      "fn": "function setAttesterLevel(address,uint8)",
+      "args": [
+        "OWNER_INPUT:agentAttester",
+        "OWNER_INPUT:agentAttesterLevel"
+      ],
+      "from": "gov"
+    },
+    {
+      "id": "M19c",
+      "action": "call",
+      "target": "step:M14",
+      "fn": "function setRuleAttester(bytes32,address,bool)",
+      "args": [
+        "OWNER_INPUT:agentRuleId",
+        "OWNER_INPUT:agentAttester",
+        true
+      ],
+      "from": "gov"
+    },
+    {
+      "id": "M20",
+      "action": "call",
+      "target": "step:M03",
+      "fn": "function setPaused(bool)",
+      "args": [
+        false
+      ],
+      "from": "gov",
+      "phase": "enable",
+      "note": "the Registry deploys paused; reads open only after every beforeEnable invariant holds"
+    },
+    {
+      "id": "M21",
+      "action": "call",
+      "target": "step:M07",
+      "fn": "function setPaused(bool)",
+      "args": [
+        false
+      ],
+      "from": "gov",
+      "phase": "enable"
+    },
+    {
+      "id": "M22",
+      "action": "call",
+      "target": "step:M14",
+      "fn": "function setPaused(bool)",
+      "args": [
+        false
+      ],
+      "from": "gov",
+      "phase": "enable"
+    },
+    {
+      "id": "M23",
+      "action": "call",
+      "target": "step:M18",
+      "fn": "function setPaused(bool)",
+      "args": [
+        false
+      ],
+      "from": "gov",
+      "phase": "enable"
+    }
+  ],
+  "invariants": [
+    {
+      "id": "I01",
+      "when": "beforeEnable",
+      "target": "step:M01",
+      "fn": "function ignition() view returns (address)",
+      "equals": "step:M05"
+    },
+    {
+      "id": "I02",
+      "when": "beforeEnable",
+      "target": "step:M03",
+      "fn": "function activeSource() view returns (address,bytes32,address)",
+      "index": 0,
+      "equals": "step:M07"
+    },
+    {
+      "id": "I03",
+      "when": "beforeEnable",
+      "target": "step:M03",
+      "fn": "function activeSource() view returns (address,bytes32,address)",
+      "index": 1,
+      "equals": "codehash:M07"
+    },
+    {
+      "id": "I04",
+      "when": "beforeEnable",
+      "target": "step:M03",
+      "fn": "function activeSource() view returns (address,bytes32,address)",
+      "index": 2,
+      "equals": "gov"
+    },
+    {
+      "id": "I05",
+      "when": "beforeEnable",
+      "schemaRegistered": "step:M07"
+    },
+    {
+      "id": "I06",
+      "when": "beforeEnable",
+      "schemaRegistered": "step:M14"
+    },
+    {
+      "id": "I07",
+      "when": "beforeEnable",
+      "target": "step:M13",
+      "fn": "function xpResolver() view returns (address)",
+      "equals": "step:M14"
+    },
+    {
+      "id": "I08",
+      "when": "beforeEnable",
+      "target": "step:M02",
+      "fn": "function pathOf(bytes32) view returns (uint8)",
+      "args": [
+        "OWNER_INPUT:humanRuleId"
+      ],
+      "equals": "OWNER_INPUT:humanRulePath"
+    },
+    {
+      "id": "I09",
+      "when": "beforeEnable",
+      "target": "step:M07",
+      "fn": "function rules(bytes32) view returns (uint16,uint32,bool)",
+      "args": [
+        "OWNER_INPUT:humanRuleId"
+      ],
+      "index": 0,
+      "equals": "OWNER_INPUT:humanRuleAmount"
+    },
+    {
+      "id": "I10",
+      "when": "beforeEnable",
+      "target": "step:M07",
+      "fn": "function rules(bytes32) view returns (uint16,uint32,bool)",
+      "args": [
+        "OWNER_INPUT:humanRuleId"
+      ],
+      "index": 1,
+      "equals": "OWNER_INPUT:humanRuleMaxClaims"
+    },
+    {
+      "id": "I11",
+      "when": "beforeEnable",
+      "target": "step:M07",
+      "fn": "function rules(bytes32) view returns (uint16,uint32,bool)",
+      "args": [
+        "OWNER_INPUT:humanRuleId"
+      ],
+      "index": 2,
+      "equals": true
+    },
+    {
+      "id": "I12",
+      "when": "beforeEnable",
+      "target": "step:M07",
+      "fn": "function attesterLevels(address) view returns (uint8)",
+      "args": [
+        "OWNER_INPUT:humanAttester"
+      ],
+      "equals": "OWNER_INPUT:humanAttesterLevel"
+    },
+    {
+      "id": "I13",
+      "when": "beforeEnable",
+      "target": "step:M07",
+      "fn": "function ruleAttesters(bytes32,address) view returns (bool)",
+      "args": [
+        "OWNER_INPUT:humanRuleId",
+        "OWNER_INPUT:humanAttester"
+      ],
+      "equals": true
+    },
+    {
+      "id": "I14",
+      "when": "beforeEnable",
+      "target": "step:M14",
+      "fn": "function rules(bytes32) view returns (uint16,uint32,bool)",
+      "args": [
+        "OWNER_INPUT:agentRuleId"
+      ],
+      "index": 0,
+      "equals": "OWNER_INPUT:agentRuleAmount"
+    },
+    {
+      "id": "I15",
+      "when": "beforeEnable",
+      "target": "step:M14",
+      "fn": "function rules(bytes32) view returns (uint16,uint32,bool)",
+      "args": [
+        "OWNER_INPUT:agentRuleId"
+      ],
+      "index": 1,
+      "equals": "OWNER_INPUT:agentRuleMaxClaims"
+    },
+    {
+      "id": "I16",
+      "when": "beforeEnable",
+      "target": "step:M14",
+      "fn": "function rules(bytes32) view returns (uint16,uint32,bool)",
+      "args": [
+        "OWNER_INPUT:agentRuleId"
+      ],
+      "index": 2,
+      "equals": true
+    },
+    {
+      "id": "I17",
+      "when": "beforeEnable",
+      "target": "step:M14",
+      "fn": "function attesterLevels(address) view returns (uint8)",
+      "args": [
+        "OWNER_INPUT:agentAttester"
+      ],
+      "equals": "OWNER_INPUT:agentAttesterLevel"
+    },
+    {
+      "id": "I18",
+      "when": "beforeEnable",
+      "target": "step:M14",
+      "fn": "function ruleAttesters(bytes32,address) view returns (bool)",
+      "args": [
+        "OWNER_INPUT:agentRuleId",
+        "OWNER_INPUT:agentAttester"
+      ],
+      "equals": true
+    },
+    {
+      "id": "I19",
+      "when": "beforeEnable",
+      "target": "step:M03",
+      "fn": "function paused() view returns (bool)",
+      "equals": true
+    },
+    {
+      "id": "I20",
+      "when": "beforeEnable",
+      "target": "step:M07",
+      "fn": "function paused() view returns (bool)",
+      "equals": true
+    },
+    {
+      "id": "I21",
+      "when": "beforeEnable",
+      "target": "step:M14",
+      "fn": "function paused() view returns (bool)",
+      "equals": true
+    },
+    {
+      "id": "I22",
+      "when": "beforeEnable",
+      "target": "step:M18",
+      "fn": "function paused() view returns (bool)",
+      "equals": true
+    },
+    {
+      "id": "I23",
+      "when": "final",
+      "target": "step:M03",
+      "fn": "function paused() view returns (bool)",
+      "equals": false
+    },
+    {
+      "id": "I24",
+      "when": "final",
+      "target": "step:M07",
+      "fn": "function paused() view returns (bool)",
+      "equals": false
+    },
+    {
+      "id": "I25",
+      "when": "final",
+      "target": "step:M14",
+      "fn": "function paused() view returns (bool)",
+      "equals": false
+    },
+    {
+      "id": "I26",
+      "when": "final",
+      "target": "step:M18",
+      "fn": "function paused() view returns (bool)",
+      "equals": false
+    },
+    {
+      "id": "I27",
+      "when": "final",
+      "target": "step:M03",
+      "fn": "function activeSource() view returns (address,bytes32,address)",
+      "index": 0,
+      "equals": "step:M07"
+    },
+    {
+      "id": "I28",
+      "when": "final",
+      "target": "step:M03",
+      "fn": "function activeSource() view returns (address,bytes32,address)",
+      "index": 1,
+      "equals": "codehash:M07"
+    },
+    {
+      "id": "I29",
+      "when": "final",
+      "target": "step:M03",
+      "fn": "function activeSource() view returns (address,bytes32,address)",
+      "index": 2,
+      "equals": "gov"
+    }
+  ],
+  "bridge": {
+    "env": {
+      "GFLO_EAS": "ext:EAS",
+      "GFLO_XP_RESOLVER": "step:M07",
+      "GFLO_PIE_CORE": "step:M01",
+      "GFLO_EFFECTIVE_TIER_GATE": "step:M04",
+      "GFLO_DEPLOY_BLOCK": "block:M07",
+      "GFLO_RULE_NAME": "OWNER_INPUT:bridgeRuleName",
+      "GFLO_XP_RESOLVER_LEGACY": ""
+    },
+    "ruleMustEqual": "OWNER_INPUT:humanRuleId",
+    "notInMap": [
+      "GFLO_RPC_URL",
+      "BRIDGE_ATTESTER_KEY (a secret, never in a file)",
+      "OCTOPUSH_ISSUER_ADDRESS",
+      "OCTOPUSH_BRIDGE_URL"
+    ],
+    "legacyBasis": "Empty within the scope of gflo-pie #61 (RO-03): the dated pilot checkpoints of 2026-11-06, 2026-12-04 and 2026-12-06 record no deployed EAS resolver. That is scope-limited evidence, not proof that no earlier instance exists. If one is found, it goes here as address:deployBlock before the bridge runs.",
+    "attester": "OWNER_INPUT:bridgeAttesterAddress",
+    "attesterMustEqual": "OWNER_INPUT:humanAttester",
+    "boundary": "The bridge's legacy handling holds only under the same EAS instance and the same bridge attester address; a different EAS or attester needs a separate cutover plan."
+  },
+  "gates": [
+    "#24 plan item 8: independent review of the map, the archive and the record format",
+    "separate owner authorization for any Base Sepolia or production action",
+    "Pilot OFF · Base Sepolia BLOCK · Production NO-GO",
+    "INDEP-REVIEW-01 (gflo-pie #63) open items: the per-chain manifest of external instances and the Safe policy (owner inputs), the bridge fixes (IR-05), and the release-gate decision (IR-06)"
+  ],
+  "record": {
+    "format": "gflo-migration-record/v0.2",
+    "fields": [
+      "chainId",
+      "external addresses",
+      "per step: address, deploy tx hash, block, verified runtime codehash, immutable values",
+      "schema UIDs",
+      "invariant results",
+      "bridge environment",
+      "per deployment: the named getter values",
+      "the governance signer address"
+    ]
+  }
+}

@@ -100,7 +100,7 @@ The test passes under 0.8.28 and under 0.8.34, because it deploys the archived b
 
 ## Still open (#24 plan)
 
-- **Item 6:** the migration map. **v0.1 is a dry run:** [migration-map-v0.1](../migration-map-v0.1/README.md) covers the deployment order, constructor arguments, Registry approval with the verified codehash, the schema registrations for the new SEC-04 schema UIDs, and the bridge's `GFLO_XP_RESOLVER_LEGACY`. It runs on the local EVM from this archive. Real addresses come only with an authorized deployment.
+- **Item 6:** the migration map. **v0.2 is a dry run:** [migration-map-v0.2](../migration-map-v0.2/README.md), revised after the independent review [#63](https://github.com/elanmust-GFLOer/gflo-pie/issues/63), covers the deployment order, constructor arguments, Registry approval with the verified codehash, the schema registrations for the new SEC-04 schema UIDs, and the bridge's `GFLO_XP_RESOLVER_LEGACY`. It runs on the local EVM from this archive. Real addresses come only with an authorized deployment.
 - **Item 8:** independent review, and separate authorization before any Base Sepolia or production action.
 
 Pilot OFF · Base Sepolia BLOCK · Production NO-GO.

@@ -11,7 +11,7 @@ name: P0 security (SEC-01 regression, mutation gates, SEC-02 release gate)
 # Deployment archive: deploy-archive/v1-solc-0.8.34 must equal a fresh solc 0.8.34 build of the 10
 # deployment contracts and the tested Hardhat 0.8.34 build (metadata aside); a contract change without
 # a regenerated archive turns this workflow red (docs/security/deployment-compiler-pin/).
-# Migration map v0.1 (#24 plan item 6, docs/security/migration-map-v0.1/): the map runs on the local
+# Migration map v0.2 (#24 plan item 6, docs/security/migration-map-v0.2/; v0.1 revised after INDEP-REVIEW-01): the map runs on the local
 # EVM from the archive (test/MigrationMap.cjs) and its mutation gate must catch every listed mistake
 # (job migration-map, a pilot outside security-release-gate; the map's tests also run in the full suite).
 # Every suite and mutation gate also runs under the second toolchain, solc 0.8.34 (job solc-0834),
@@ -42,6 +42,7 @@ on:
       - 'docs/security/p0-sec04-eas-delegation/**'
       - 'docs/security/deployment-compiler-pin/**'
       - 'docs/security/migration-map-v0.1/**'
+      - 'docs/security/migration-map-v0.2/**'
       - '.github/workflows/p0-security.yml'
   push:
     branches: [main]
@@ -68,6 +69,7 @@ on:
       - 'docs/security/p0-sec04-eas-delegation/**'
       - 'docs/security/deployment-compiler-pin/**'
       - 'docs/security/migration-map-v0.1/**'
+      - 'docs/security/migration-map-v0.2/**'
       - '.github/workflows/p0-security.yml'
   workflow_dispatch:
 permissions:
