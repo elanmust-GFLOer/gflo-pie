@@ -13,15 +13,11 @@ const crypto = require("node:crypto");
 const agentStack = require("../fixtures/agent-stack.cjs");
 const { verifyRuntime, loadArchived, ARCHIVE } = require("../archive/verify-runtime.cjs");
 const { CONTRACTS } = require("../archive/build-archive.cjs");
+const shared = require("../archive/deploy-archived.cjs");
 
 const pad = (addr) => "0x" + addr.toLowerCase().replace(/^0x/, "").padStart(64, "0");
 
-async function deployArchived(name, signer, ...args) {
-  const a = loadArchived(name);
-  const c = await new ethers.ContractFactory(a.abi, a.bytecode, signer).deploy(...args);
-  await c.waitForDeployment();
-  return c;
-}
+const deployArchived = (name, signer, ...args) => shared.deployArchived(ethers, name, signer, args);
 
 async function deployAll() {
   const s = await agentStack.setup();

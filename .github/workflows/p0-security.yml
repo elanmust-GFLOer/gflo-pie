@@ -11,6 +11,9 @@ name: P0 security (SEC-01 regression, mutation gates, SEC-02 release gate)
 # Deployment archive: deploy-archive/v1-solc-0.8.34 must equal a fresh solc 0.8.34 build of the 10
 # deployment contracts and the tested Hardhat 0.8.34 build (metadata aside); a contract change without
 # a regenerated archive turns this workflow red (docs/security/deployment-compiler-pin/).
+# Migration map v0.1 (#24 plan item 6, docs/security/migration-map-v0.1/): the map runs on the local
+# EVM from the archive (test/MigrationMap.cjs) and its mutation gate must catch every listed mistake
+# (job migration-map, a pilot outside security-release-gate; the map's tests also run in the full suite).
 # Every suite and mutation gate also runs under the second toolchain, solc 0.8.34 (job solc-0834),
 # with the compiler locked by tests-redteam5b (docs/security/toolchain-solc-0.8.34/).
 # Local EVM only (Hardhat in-process network): no RPC, wallet, deployment or secret.
@@ -38,6 +41,7 @@ on:
       - 'docs/security/p0-sec03-eas-resolvers/**'
       - 'docs/security/p0-sec04-eas-delegation/**'
       - 'docs/security/deployment-compiler-pin/**'
+      - 'docs/security/migration-map-v0.1/**'
       - '.github/workflows/p0-security.yml'
   push:
     branches: [main]
@@ -63,6 +67,7 @@ on:
       - 'docs/security/p0-sec03-eas-resolvers/**'
       - 'docs/security/p0-sec04-eas-delegation/**'
       - 'docs/security/deployment-compiler-pin/**'
+      - 'docs/security/migration-map-v0.1/**'
       - '.github/workflows/p0-security.yml'
   workflow_dispatch:
 permissions:
@@ -181,6 +186,35 @@ jobs:
       - name: Deploy from the archive and verify the code on chain
         # The fixture's dependencies (EAS, ERC-8004) come from the Hardhat build compiled above.
         run: GFLO_SOLC=0.8.34 npx hardhat test --no-compile test/DeployArchive.cjs
+  migration-map:
+    # A pilot: security-release-gate does not need this job; promoting it is the owner's decision.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GFLO_SOLC: '0.8.34'
+    defaults:
+      run:
+        working-directory: tests-v02
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.23.3'
+      - name: Locked install (tests-v02)
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Locked install of the deployment compiler (tests-redteam5b, solc 0.8.34)
+        working-directory: tests-redteam5b
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          git diff --exit-code -- package.json package-lock.json
+      - name: Hardhat build under solc 0.8.34 (external fixtures; the map deploys the archived bytecode)
+        run: npm run compile
+      - name: Migration map dry run (MAP-FORMAT, MAP-DRY-RUN, MAP-E2E-HUMAN, MAP-E2E-AGENT)
+        run: npx hardhat test --no-compile test/MigrationMap.cjs
+      - name: Migration map mutation gate (MM1-MM7 and the baseline)
+        run: node mutation/migration-mutations.cjs
   solc-0834:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
