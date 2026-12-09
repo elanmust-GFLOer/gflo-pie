@@ -2,7 +2,8 @@
 "use strict";
 // Production runner for the GFLO ⇄ OctoPush bridge worker (Railway worker, Phase C).
 // Reads configuration from env only; no defaults for addresses or keys. Runs in DRY RUN unless
-// BRIDGE_LIVE=1. Retired Sepolia v3 contract addresses are refused.
+// BRIDGE_LIVE=1. A dry run never leases unless BRIDGE_DRY_RUN_LEASE=1 (a lease hides the events from the
+// live bridge until it expires). Retired Sepolia v3 contract addresses are refused.
 const { ethers } = require("ethers");
 const bridge = require("./octopush-bridge.cjs");
 
@@ -52,6 +53,8 @@ async function main() {
     baseUrl: required("OCTOPUSH_BRIDGE_URL"), // e.g. https://<octopush-domain>/api/public/gflo
     token: required("GFLO_BRIDGE_TOKEN"),
     dryRun: process.env.BRIDGE_LIVE !== "1",
+    // A dry run does not lease unless asked: a lease hides events from the live bridge until it expires.
+    dryRunLease: process.env.BRIDGE_DRY_RUN_LEASE === "1",
     log: (m) => console.log(new Date().toISOString(), m),
   };
   const every = Number(process.env.BRIDGE_INTERVAL_SECONDS || 60) * 1000;

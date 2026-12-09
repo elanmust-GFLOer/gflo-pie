@@ -12,8 +12,13 @@
 //     expires and the event is retried, never marked "failed" by accident.
 //   - Crash recovery: if an event's eventId is already used on chain, the bridge looks up its own
 //     earlier attestation and reports that UID instead of attesting twice.
-//   - Grants this bridge attested are finalized once their challenge period is over.
-//   - dryRun never sends a transaction and never reports.
+//   - Grants this bridge attested are finalized once their challenge period is over, on the current
+//     resolver and on every legacy one (INDEP-REVIEW-01 IR-05).
+//   - dryRun never sends a transaction, never reports and, by default, never leases: a lease hides the
+//     events from the live bridge until it expires. Only `dryRunLease: true` (BRIDGE_DRY_RUN_LEASE=1)
+//     previews leased events, with a warning (IR-05).
+//   - An action is `reported: true` only when OctoPush accepted the report (HTTP < 400); a lost report
+//     is `reported: false`, and the lease expiry plus recovery re-report it (IR-05).
 //   - SEC-04: every attestation carries the bridge's current attester epochs for the rule (the
 //     resolver rejects any other with StaleAttesterEpoch). An epoch that changes between the read
 //     and the send is transient: the event is retried, never rejected for it.
@@ -24,6 +29,9 @@
 //     this bridge. History lookups (recovery, earlier revocations) start at the earliest deployBlock
 //     of the current and the legacy deployments, so an earlier deployment's attestations are found
 //     even when `deployBlock` is the new resolver's.
+//   - Boundary: legacy handling holds only under the same EAS instance and the same bridge attester
+//     address. An earlier resolver on another EAS, or attested by another address, needs its own
+//     cutover plan; this bridge neither sees nor finalizes it.
 
 const ISSUER_DOMAIN = { name: "OctoPush GFLO Issuer", version: "1", chainId: 84532 };
 const REVIEW_EVENT_TYPES = {
@@ -106,7 +114,7 @@ function revertName(err, interfaces) {
 async function tick(ctx) {
   const {
     ethers, eas, resolver, core, tierGate, schemaUID, ruleId, issuerAddress,
-    deployBlock, limit = 10, minReviewerTier = 1n, dryRun = false, log = () => {}, legacy = [],
+    deployBlock, limit = 10, minReviewerTier = 1n, dryRun = false, dryRunLease = false, log = () => {}, legacy = [],
   } = ctx;
   if (deployBlock === undefined || deployBlock === null) throw new Error("deployBlock is required");
   if (!issuerAddress || !ethers.isAddress(issuerAddress)) throw new Error("issuerAddress is required");
@@ -124,15 +132,22 @@ async function tick(ctx) {
   const knownSchemas = new Set(deployments.map((d) => d.schemaUID));
 
   const report = async (id, body, record) => {
-    actions.push({ ...record, reported: !dryRun });
-    if (dryRun) return;
-    try {
-      const r = await call(`/outbox/${id}/result`, body);
-      if (r.status >= 400) log(`result ${id} -> HTTP ${r.status}`);
-    } catch (err) {
-      log(`result ${id} not reported (${err.message}); the lease will expire and recovery will re-report`);
+    let reported = false;
+    if (!dryRun) {
+      try {
+        const r = await call(`/outbox/${id}/result`, body);
+        if (r.status >= 400) log(`result ${id} -> HTTP ${r.status}; not reported`);
+        else reported = true;
+      } catch (err) {
+        log(`result ${id} not reported (${err.message}); the lease will expire and recovery will re-report`);
+      }
     }
+    actions.push({ ...record, reported });
   };
+  // A dry run leases only when asked to: a lease hides the events from the live bridge until it expires.
+  const mayLease = !dryRun || dryRunLease;
+  if (dryRun && dryRunLease) log("dry run with leasing: the previewed events stay hidden from the live bridge until their lease expires");
+  if (!mayLease) log("dry run: not leasing events or revocations; only the finalize step is simulated");
 
   // Finds this bridge's earlier attestation for an eventId under any known schema (crash recovery,
   // and SEC-04 migration). The eventId is the second word in every schema version.
@@ -147,7 +162,7 @@ async function tick(ctx) {
   };
 
   // ── 1. Attest leased review events ──────────────────────────
-  const leased = await call("/outbox/lease", { limit });
+  const leased = mayLease ? await call("/outbox/lease", { limit }) : { status: 200, json: { events: [] } };
   if (leased.status !== 200) throw new Error(`lease failed: HTTP ${leased.status}`);
   for (const ev of leased.json?.events ?? []) {
     const base = { type: "event", id: ev.id };
@@ -220,7 +235,7 @@ async function tick(ctx) {
   }
 
   // ── 2. Revoke attestations whose source was deleted ─────────
-  const revs = await call("/outbox/revocations/lease", { limit });
+  const revs = mayLease ? await call("/outbox/revocations/lease", { limit }) : { status: 200, json: { revocations: [] } };
   if (revs.status !== 200) throw new Error(`revocations lease failed: HTTP ${revs.status}`);
   for (const r of revs.json?.revocations ?? []) {
     const base = { type: "revocation", id: r.id, uid: r.attestationUid };
@@ -246,36 +261,47 @@ async function tick(ctx) {
         if (!found) { actions.push({ ...base, outcome: "retry_later", reason: "revoked_elsewhere" }); continue; }
         txHash = found.transactionHash;
       }
-      actions.push({ ...base, outcome: "revoked", reported: !dryRun });
+      let reported = false;
       if (!dryRun) {
-        try { await call(`/outbox/${r.id}/revocation-result`, { revoked: true, txHash }); }
-        catch (err) { log(`revocation ${r.id} not reported (${err.message})`); }
+        try {
+          const res = await call(`/outbox/${r.id}/revocation-result`, { revoked: true, txHash });
+          if (res.status >= 400) log(`revocation ${r.id} -> HTTP ${res.status}; not reported`);
+          else reported = true;
+        } catch (err) { log(`revocation ${r.id} not reported (${err.message})`); }
       }
+      actions.push({ ...base, outcome: "revoked", reported });
     } catch (err) {
       log(`revocation ${r.id}: ${err.message}`);
       actions.push({ ...base, outcome: "retry_later" });
     }
   }
   // ── 3. Finalize this bridge's grants after the challenge period ──
-  // finalize() is permissionless; without it, attested XP would stay PENDING forever.
+  // finalize() is permissionless; without it, attested XP would stay PENDING forever. The current
+  // resolver first, then every legacy one, each from its own deployBlock (INDEP-REVIEW-01 IR-05).
   const provider = eas.runner.provider ?? eas.runner;
   const now = BigInt((await provider.getBlock("latest")).timestamp);
-  const pending = await resolver.queryFilter(resolver.filters.GrantPending(null, null, bridgeAddress), deployBlock, "latest");
-  for (const ev of pending) {
-    const uid = ev.args.uid;
-    const base = { type: "finalize", uid };
-    try {
-      const g = await resolver.grants(uid);
-      if (BigInt(g.status) !== 1n || now < BigInt(g.finalizesAt)) continue; // not PENDING, or too early
-      await resolver.finalize.staticCall(uid);
-      if (dryRun) { actions.push({ ...base, outcome: "would_finalize" }); continue; }
-      const tx = await resolver.connect(eas.runner).finalize(uid);
-      await tx.wait();
-      actions.push({ ...base, outcome: "finalized", tx: tx.hash });
-      log(`finalized ${uid}`);
-    } catch (err) {
-      log(`finalize ${uid}: ${err.message}`);
-      actions.push({ ...base, outcome: "retry_later" });
+  const seen = new Set();
+  for (const d of [{ resolver, deployBlock }, ...legacy]) {
+    const at = (await d.resolver.getAddress()).toLowerCase();
+    if (seen.has(at)) continue;
+    seen.add(at);
+    const pending = await d.resolver.queryFilter(d.resolver.filters.GrantPending(null, null, bridgeAddress), Number(d.deployBlock), "latest");
+    for (const ev of pending) {
+      const uid = ev.args.uid;
+      const base = { type: "finalize", uid };
+      try {
+        const g = await d.resolver.grants(uid);
+        if (BigInt(g.status) !== 1n || now < BigInt(g.finalizesAt)) continue; // not PENDING, or too early
+        await d.resolver.finalize.staticCall(uid);
+        if (dryRun) { actions.push({ ...base, outcome: "would_finalize" }); continue; }
+        const tx = await d.resolver.connect(eas.runner).finalize(uid);
+        await tx.wait();
+        actions.push({ ...base, outcome: "finalized", tx: tx.hash });
+        log(`finalized ${uid}`);
+      } catch (err) {
+        log(`finalize ${uid}: ${err.message}`);
+        actions.push({ ...base, outcome: "retry_later" });
+      }
     }
   }
   return actions;

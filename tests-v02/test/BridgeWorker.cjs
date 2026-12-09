@@ -23,7 +23,7 @@ const addr = (c) => c.getAddress();
 // ── Mock OctoPush bridge API ────────────────────────────────
 function startOctoPush({ issuer }) {
   const rows = new Map();
-  const state = { failNextResult: false, reports: [] };
+  const state = { failNextResult: false, reports: [], leaseCalls: 0 };
   const server = http.createServer(async (req, res) => {
     let body = "";
     for await (const chunk of req) body += chunk;
@@ -32,6 +32,7 @@ function startOctoPush({ issuer }) {
     const json = body ? JSON.parse(body) : {};
     let m;
     if (req.url === "/outbox/lease") {
+      state.leaseCalls++;
       const events = [];
       for (const r of rows.values()) {
         if (events.length >= json.limit) break;
@@ -56,6 +57,7 @@ function startOctoPush({ issuer }) {
       return send(200, { result: "ok" });
     }
     if (req.url === "/outbox/revocations/lease") {
+      state.leaseCalls++;
       const revocations = [...rows.values()].filter((r) => r.status === "attested" && r.sourceDeleted && !r.revocationTx)
         .slice(0, json.limit).map((r) => ({ id: r.id, attestationUid: r.result.attestationUid }));
       return send(200, { revocations });
@@ -239,13 +241,51 @@ describe("DESIGN-005 — GFLO bridge worker (OctoPush review events → EAS)", f
     expect(api.rows.get(row.id).status).to.equal("attested");
   });
 
-  it("dry run changes nothing on chain and reports nothing", async function () {
+  it("dry run with leasing (dryRunLease) previews the event, changes nothing on chain and reports nothing", async function () {
     const { author, reviewer, resolver, ctx } = await setup();
     const row = await api.add({ author: author.address, reviewer: reviewer.address });
-    const acts = await bridge.tick({ ...ctx, dryRun: true });
+    // IR-05: a plain dry run no longer leases; this preview asks for it explicitly.
+    const acts = await bridge.tick({ ...ctx, dryRun: true, dryRunLease: true });
     expect(acts.map((a) => a.outcome)).to.deep.equal(["would_attest"]);
     expect(api.state.reports).to.deep.equal([]);
     expect(await resolver.usedEvents(ethers.keccak256(ethers.toUtf8Bytes(row.reviewId)))).to.equal(false);
+  });
+
+  // INDEP-REVIEW-01 IR-05 (#63). Expectations written before the first run; each failed on the
+  // earlier bridge: a dry run leased (2 lease calls), a lost report was marked reported, and a grant
+  // pending on a legacy resolver was never finalized.
+  it("IR-05: a dry run never leases (no event or revocation lease) and reports nothing", async function () {
+    const { author, reviewer, ctx } = await setup();
+    const row = await api.add({ author: author.address, reviewer: reviewer.address });
+    const acts = await bridge.tick({ ...ctx, dryRun: true });
+    expect(api.state.leaseCalls).to.equal(0);
+    expect(acts.filter((a) => a.type !== "finalize")).to.deep.equal([]);
+    expect(api.state.reports).to.deep.equal([]);
+    expect(api.rows.get(row.id).status).to.equal("ready");   // still available to the live bridge
+  });
+
+  it("IR-05: an action is marked reported only when OctoPush accepted the report", async function () {
+    const { author, reviewer, ctx } = await setup();
+    const row = await api.add({ author: author.address, reviewer: reviewer.address });
+    api.state.failNextResult = true;                          // attest succeeds, the report gets 503
+    const lost = await bridge.tick(ctx);
+    expect(lost[0]).to.include({ outcome: "attested", reported: false });
+    api.rows.get(row.id).leaseExpired = true;
+    const recovered = await bridge.tick(ctx);
+    expect(recovered[0]).to.include({ outcome: "attested", recovered: true, reported: true });
+  });
+
+  it("IR-05: grants this bridge left pending on a legacy resolver are finalized too", async function () {
+    const { author, reviewer, ctx, deployLegacy } = await setup();
+    const legacy = await deployLegacy();
+    await api.add({ author: author.address, reviewer: reviewer.address });
+    await bridge.tick({ ...ctx, ...legacy });                // attested on the earlier resolver
+    const uid = api.state.reports[0].attestationUid;
+    expect((await legacy.resolver.grants(uid)).status).to.equal(1n); // PENDING
+    await advance(3 * DAY);
+    const acts = await bridge.tick({ ...ctx, legacy: [legacy] }); // the new resolver is now the main one
+    expect(acts.filter((a) => a.type === "finalize").map((a) => [a.uid, a.outcome])).to.deep.equal([[uid, "finalized"]]);
+    expect((await legacy.resolver.grants(uid)).status).to.equal(2n); // VALID
   });
 
   it("SEC-04: the attestation carries the bridge's current epochs; after a remove and re-add it attests under epoch 1", async function () {
@@ -286,7 +326,7 @@ describe("DESIGN-005 — GFLO bridge worker (OctoPush review events → EAS)", f
     expect(await legacy.resolver.usedEvents(eventId)).to.equal(true);
     // Without the earlier deployment configured, the new resolver would credit the same review again:
     api.rows.get(row.id).leaseExpired = true;
-    expect((await bridge.tick({ ...ctx, dryRun: true })).map((a) => a.outcome)).to.deep.equal(["would_attest"]);
+    expect((await bridge.tick({ ...ctx, dryRun: true, dryRunLease: true })).map((a) => a.outcome)).to.deep.equal(["would_attest"]);
     // With it configured, the bridge reports the existing attestation and attests nothing new.
     api.rows.get(row.id).leaseExpired = true;
     const before = (await eas.queryFilter(eas.filters.Attested())).length;
