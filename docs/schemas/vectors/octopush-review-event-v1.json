@@ -1,0 +1,430 @@
+{
+  "vector": "octopush-review-event-v1",
+  "status": "TEST ONLY. Synthetic keys and data. Proves encoding and signature compatibility only: not review truth, authority, eligibility or XP.",
+  "boundary": {
+    "producer": "octopush-huaios src/lib/gflo-issuer.ts (viem), signing gflo_unsigned_review_outbox rows",
+    "wire": "octopush-huaios gflo_lease_outbox jsonb, served by POST /api/public/gflo/outbox/lease",
+    "consumer": "gflo-pie bridge/octopush-bridge.cjs (ethers 6), reviewMessage and issuerSignatureValid"
+  },
+  "expectedOutcomes": {
+    "accept": "the signature recovers exactly the expected issuer address",
+    "reject_signature": "the input is well-formed, but the signature does not verify for the expected issuer",
+    "reject_format": "the input breaks a v1 input rule and is refused before any signature check"
+  },
+  "keys": {
+    "derivation": "secp256k1 private key = keccak256(UTF-8(label)); TEST ONLY",
+    "issuer": {
+      "label": "gflo-pie golden vector v1: octopush review-event issuer (TEST ONLY)",
+      "address": "0xBbEFB938c0E3d421452d704b1aCB6DC7d41dF30a"
+    },
+    "other": {
+      "label": "gflo-pie golden vector v1: unrelated signer (TEST ONLY)",
+      "address": "0x59e2dc212b1E4cC46D7EBF655F6664D641E0d71B"
+    }
+  },
+  "domain": {
+    "name": "OctoPush GFLO Issuer",
+    "version": "1",
+    "chainId": 84532
+  },
+  "primaryType": "OctoPushReviewEvent",
+  "types": {
+    "OctoPushReviewEvent": [
+      {
+        "name": "reviewId",
+        "type": "bytes32"
+      },
+      {
+        "name": "roomMessageId",
+        "type": "bytes32"
+      },
+      {
+        "name": "contentFingerprint",
+        "type": "bytes32"
+      },
+      {
+        "name": "version",
+        "type": "string"
+      },
+      {
+        "name": "author",
+        "type": "address"
+      },
+      {
+        "name": "reviewer",
+        "type": "address"
+      },
+      {
+        "name": "reviewedAt",
+        "type": "uint64"
+      }
+    ]
+  },
+  "signingRow": {
+    "id": "e5f6a7b8-c9d0-4e1f-a2b3-4c5d6e7f8a9b",
+    "review_id": "6f0c1b52-3a7e-4d29-9b64-1c2d3e4f5a6b",
+    "room_message_id": "a3b4c5d6-e7f8-4a1b-8c2d-3e4f5a6b7c8d",
+    "content_fingerprint": "92dc32ea120f269c0c835352856a12487bd64f063dd367d71169099a3d7e9a3b",
+    "version": "v1 · ősz \"golden\"",
+    "reviewer_id": "d4e5f6a7-b8c9-4d0e-8f1a-2b3c4d5e6f7a",
+    "author_wallet": "0x4b764b5234727036abbb7af157aa4de614342f13",
+    "reviewer_wallet": "0x7cf897de6c060cd329186a9c2b7b6bc3cf2c35c9",
+    "reviewed_at": 1797325200
+  },
+  "leaseEvent": {
+    "id": "e5f6a7b8-c9d0-4e1f-a2b3-4c5d6e7f8a9b",
+    "reviewId": "6f0c1b52-3a7e-4d29-9b64-1c2d3e4f5a6b",
+    "roomMessageId": "a3b4c5d6-e7f8-4a1b-8c2d-3e4f5a6b7c8d",
+    "contentFingerprint": "92dc32ea120f269c0c835352856a12487bd64f063dd367d71169099a3d7e9a3b",
+    "version": "v1 · ősz \"golden\"",
+    "reviewerId": "d4e5f6a7-b8c9-4d0e-8f1a-2b3c4d5e6f7a",
+    "authorWallet": "0x4b764b5234727036abbb7af157aa4de614342f13",
+    "reviewerWallet": "0x7cf897de6c060cd329186a9c2b7b6bc3cf2c35c9",
+    "reviewedAt": 1797325200,
+    "issuerSignature": "0x53c9f56e782f2be115f743a4117915533b1d43cc6c8cdfb44b8b061321565743382a430529cc43fb1c58370294ebadc7a9002f4fc662a8b472378cc8ee531b7e1b",
+    "attempts": 1,
+    "leaseUntil": "2026-12-15T09:05:00.000Z",
+    "leaseToken": "f6a7b8c9-d0e1-4f2a-b3c4-5d6e7f8a9b0c"
+  },
+  "message": {
+    "reviewId": "0xf96817aabe01b7da9599f9cfdb1f4dffee13711ded85ae2f0ee52d5ec78871c7",
+    "roomMessageId": "0x453f20ed490d73c9d3ee4468e7c963d56abe386d8751ea8593b402806d091d8e",
+    "contentFingerprint": "0x92dc32ea120f269c0c835352856a12487bd64f063dd367d71169099a3d7e9a3b",
+    "version": "v1 · ősz \"golden\"",
+    "author": "0x4b764B5234727036Abbb7Af157Aa4dE614342f13",
+    "reviewer": "0x7Cf897De6C060CD329186a9c2b7b6bC3CF2c35C9",
+    "reviewedAt": "1797325200"
+  },
+  "hashes": {
+    "domainSeparator": "0x493b4d1f87f8bafe4837602292583637a78f9c6722d1b026568428d14f09104a",
+    "structHash": "0xd491600398d747a28dc829e5f73dda3deb04c2acbdfb7a5621daecde11a85f81",
+    "digest": "0x3ed6d25f0122b2b4dcf7410cd6c86c9d1afe154e2ecdd7424d9b0861ece93214"
+  },
+  "signature": "0x53c9f56e782f2be115f743a4117915533b1d43cc6c8cdfb44b8b061321565743382a430529cc43fb1c58370294ebadc7a9002f4fc662a8b472378cc8ee531b7e1b",
+  "expected": "accept",
+  "negative": [
+    {
+      "id": "N01",
+      "name": "verified against another issuer address",
+      "expected": "reject_signature",
+      "issuer": "0x59e2dc212b1E4cC46D7EBF655F6664D641E0d71B",
+      "signingRow": {
+        "id": "e5f6a7b8-c9d0-4e1f-a2b3-4c5d6e7f8a9b",
+        "review_id": "6f0c1b52-3a7e-4d29-9b64-1c2d3e4f5a6b",
+        "room_message_id": "a3b4c5d6-e7f8-4a1b-8c2d-3e4f5a6b7c8d",
+        "content_fingerprint": "92dc32ea120f269c0c835352856a12487bd64f063dd367d71169099a3d7e9a3b",
+        "version": "v1 · ősz \"golden\"",
+        "reviewer_id": "d4e5f6a7-b8c9-4d0e-8f1a-2b3c4d5e6f7a",
+        "author_wallet": "0x4b764b5234727036abbb7af157aa4de614342f13",
+        "reviewer_wallet": "0x7cf897de6c060cd329186a9c2b7b6bc3cf2c35c9",
+        "reviewed_at": 1797325200
+      },
+      "leaseEvent": {
+        "id": "e5f6a7b8-c9d0-4e1f-a2b3-4c5d6e7f8a9b",
+        "reviewId": "6f0c1b52-3a7e-4d29-9b64-1c2d3e4f5a6b",
+        "roomMessageId": "a3b4c5d6-e7f8-4a1b-8c2d-3e4f5a6b7c8d",
+        "contentFingerprint": "92dc32ea120f269c0c835352856a12487bd64f063dd367d71169099a3d7e9a3b",
+        "version": "v1 · ősz \"golden\"",
+        "reviewerId": "d4e5f6a7-b8c9-4d0e-8f1a-2b3c4d5e6f7a",
+        "authorWallet": "0x4b764b5234727036abbb7af157aa4de614342f13",
+        "reviewerWallet": "0x7cf897de6c060cd329186a9c2b7b6bc3cf2c35c9",
+        "reviewedAt": 1797325200,
+        "issuerSignature": "0x53c9f56e782f2be115f743a4117915533b1d43cc6c8cdfb44b8b061321565743382a430529cc43fb1c58370294ebadc7a9002f4fc662a8b472378cc8ee531b7e1b",
+        "attempts": 1,
+        "leaseUntil": "2026-12-15T09:05:00.000Z",
+        "leaseToken": "f6a7b8c9-d0e1-4f2a-b3c4-5d6e7f8a9b0c"
+      }
+    },
+    {
+      "id": "N02",
+      "name": "signed by another key",
+      "expected": "reject_signature",
+      "issuer": "0xBbEFB938c0E3d421452d704b1aCB6DC7d41dF30a",
+      "signingRow": {
+        "id": "e5f6a7b8-c9d0-4e1f-a2b3-4c5d6e7f8a9b",
+        "review_id": "6f0c1b52-3a7e-4d29-9b64-1c2d3e4f5a6b",
+        "room_message_id": "a3b4c5d6-e7f8-4a1b-8c2d-3e4f5a6b7c8d",
+        "content_fingerprint": "92dc32ea120f269c0c835352856a12487bd64f063dd367d71169099a3d7e9a3b",
+        "version": "v1 · ősz \"golden\"",
+        "reviewer_id": "d4e5f6a7-b8c9-4d0e-8f1a-2b3c4d5e6f7a",
+        "author_wallet": "0x4b764b5234727036abbb7af157aa4de614342f13",
+        "reviewer_wallet": "0x7cf897de6c060cd329186a9c2b7b6bc3cf2c35c9",
+        "reviewed_at": 1797325200
+      },
+      "leaseEvent": {
+        "id": "e5f6a7b8-c9d0-4e1f-a2b3-4c5d6e7f8a9b",
+        "reviewId": "6f0c1b52-3a7e-4d29-9b64-1c2d3e4f5a6b",
+        "roomMessageId": "a3b4c5d6-e7f8-4a1b-8c2d-3e4f5a6b7c8d",
+        "contentFingerprint": "92dc32ea120f269c0c835352856a12487bd64f063dd367d71169099a3d7e9a3b",
+        "version": "v1 · ősz \"golden\"",
+        "reviewerId": "d4e5f6a7-b8c9-4d0e-8f1a-2b3c4d5e6f7a",
+        "authorWallet": "0x4b764b5234727036abbb7af157aa4de614342f13",
+        "reviewerWallet": "0x7cf897de6c060cd329186a9c2b7b6bc3cf2c35c9",
+        "reviewedAt": 1797325200,
+        "issuerSignature": "0xe82afb18a13f61b904ef575a4f21511645c18ab5a5af02dc79b3925d7635f2de6d56ab0511b8d8645b2458ce57c5fb8b3acd9db47952e3e3a4954e31ebf8f2df1c",
+        "attempts": 1,
+        "leaseUntil": "2026-12-15T09:05:00.000Z",
+        "leaseToken": "f6a7b8c9-d0e1-4f2a-b3c4-5d6e7f8a9b0c"
+      }
+    },
+    {
+      "id": "N03",
+      "name": "version changed after signing",
+      "expected": "reject_signature",
+      "issuer": "0xBbEFB938c0E3d421452d704b1aCB6DC7d41dF30a",
+      "signingRow": {
+        "id": "e5f6a7b8-c9d0-4e1f-a2b3-4c5d6e7f8a9b",
+        "review_id": "6f0c1b52-3a7e-4d29-9b64-1c2d3e4f5a6b",
+        "room_message_id": "a3b4c5d6-e7f8-4a1b-8c2d-3e4f5a6b7c8d",
+        "content_fingerprint": "92dc32ea120f269c0c835352856a12487bd64f063dd367d71169099a3d7e9a3b",
+        "version": "v1 · ősz \"golden\" ",
+        "reviewer_id": "d4e5f6a7-b8c9-4d0e-8f1a-2b3c4d5e6f7a",
+        "author_wallet": "0x4b764b5234727036abbb7af157aa4de614342f13",
+        "reviewer_wallet": "0x7cf897de6c060cd329186a9c2b7b6bc3cf2c35c9",
+        "reviewed_at": 1797325200
+      },
+      "leaseEvent": {
+        "id": "e5f6a7b8-c9d0-4e1f-a2b3-4c5d6e7f8a9b",
+        "reviewId": "6f0c1b52-3a7e-4d29-9b64-1c2d3e4f5a6b",
+        "roomMessageId": "a3b4c5d6-e7f8-4a1b-8c2d-3e4f5a6b7c8d",
+        "contentFingerprint": "92dc32ea120f269c0c835352856a12487bd64f063dd367d71169099a3d7e9a3b",
+        "version": "v1 · ősz \"golden\" ",
+        "reviewerId": "d4e5f6a7-b8c9-4d0e-8f1a-2b3c4d5e6f7a",
+        "authorWallet": "0x4b764b5234727036abbb7af157aa4de614342f13",
+        "reviewerWallet": "0x7cf897de6c060cd329186a9c2b7b6bc3cf2c35c9",
+        "reviewedAt": 1797325200,
+        "issuerSignature": "0x53c9f56e782f2be115f743a4117915533b1d43cc6c8cdfb44b8b061321565743382a430529cc43fb1c58370294ebadc7a9002f4fc662a8b472378cc8ee531b7e1b",
+        "attempts": 1,
+        "leaseUntil": "2026-12-15T09:05:00.000Z",
+        "leaseToken": "f6a7b8c9-d0e1-4f2a-b3c4-5d6e7f8a9b0c"
+      }
+    },
+    {
+      "id": "N04",
+      "name": "reviewedAt changed after signing",
+      "expected": "reject_signature",
+      "issuer": "0xBbEFB938c0E3d421452d704b1aCB6DC7d41dF30a",
+      "signingRow": {
+        "id": "e5f6a7b8-c9d0-4e1f-a2b3-4c5d6e7f8a9b",
+        "review_id": "6f0c1b52-3a7e-4d29-9b64-1c2d3e4f5a6b",
+        "room_message_id": "a3b4c5d6-e7f8-4a1b-8c2d-3e4f5a6b7c8d",
+        "content_fingerprint": "92dc32ea120f269c0c835352856a12487bd64f063dd367d71169099a3d7e9a3b",
+        "version": "v1 · ősz \"golden\"",
+        "reviewer_id": "d4e5f6a7-b8c9-4d0e-8f1a-2b3c4d5e6f7a",
+        "author_wallet": "0x4b764b5234727036abbb7af157aa4de614342f13",
+        "reviewer_wallet": "0x7cf897de6c060cd329186a9c2b7b6bc3cf2c35c9",
+        "reviewed_at": 1797325201
+      },
+      "leaseEvent": {
+        "id": "e5f6a7b8-c9d0-4e1f-a2b3-4c5d6e7f8a9b",
+        "reviewId": "6f0c1b52-3a7e-4d29-9b64-1c2d3e4f5a6b",
+        "roomMessageId": "a3b4c5d6-e7f8-4a1b-8c2d-3e4f5a6b7c8d",
+        "contentFingerprint": "92dc32ea120f269c0c835352856a12487bd64f063dd367d71169099a3d7e9a3b",
+        "version": "v1 · ősz \"golden\"",
+        "reviewerId": "d4e5f6a7-b8c9-4d0e-8f1a-2b3c4d5e6f7a",
+        "authorWallet": "0x4b764b5234727036abbb7af157aa4de614342f13",
+        "reviewerWallet": "0x7cf897de6c060cd329186a9c2b7b6bc3cf2c35c9",
+        "reviewedAt": 1797325201,
+        "issuerSignature": "0x53c9f56e782f2be115f743a4117915533b1d43cc6c8cdfb44b8b061321565743382a430529cc43fb1c58370294ebadc7a9002f4fc662a8b472378cc8ee531b7e1b",
+        "attempts": 1,
+        "leaseUntil": "2026-12-15T09:05:00.000Z",
+        "leaseToken": "f6a7b8c9-d0e1-4f2a-b3c4-5d6e7f8a9b0c"
+      }
+    },
+    {
+      "id": "N05",
+      "name": "contentFingerprint changed after signing",
+      "expected": "reject_signature",
+      "issuer": "0xBbEFB938c0E3d421452d704b1aCB6DC7d41dF30a",
+      "signingRow": {
+        "id": "e5f6a7b8-c9d0-4e1f-a2b3-4c5d6e7f8a9b",
+        "review_id": "6f0c1b52-3a7e-4d29-9b64-1c2d3e4f5a6b",
+        "room_message_id": "a3b4c5d6-e7f8-4a1b-8c2d-3e4f5a6b7c8d",
+        "content_fingerprint": "92dc32ea120f269c0c835352856a12487bd64f063dd367d71169099a3d7e9a30",
+        "version": "v1 · ősz \"golden\"",
+        "reviewer_id": "d4e5f6a7-b8c9-4d0e-8f1a-2b3c4d5e6f7a",
+        "author_wallet": "0x4b764b5234727036abbb7af157aa4de614342f13",
+        "reviewer_wallet": "0x7cf897de6c060cd329186a9c2b7b6bc3cf2c35c9",
+        "reviewed_at": 1797325200
+      },
+      "leaseEvent": {
+        "id": "e5f6a7b8-c9d0-4e1f-a2b3-4c5d6e7f8a9b",
+        "reviewId": "6f0c1b52-3a7e-4d29-9b64-1c2d3e4f5a6b",
+        "roomMessageId": "a3b4c5d6-e7f8-4a1b-8c2d-3e4f5a6b7c8d",
+        "contentFingerprint": "92dc32ea120f269c0c835352856a12487bd64f063dd367d71169099a3d7e9a30",
+        "version": "v1 · ősz \"golden\"",
+        "reviewerId": "d4e5f6a7-b8c9-4d0e-8f1a-2b3c4d5e6f7a",
+        "authorWallet": "0x4b764b5234727036abbb7af157aa4de614342f13",
+        "reviewerWallet": "0x7cf897de6c060cd329186a9c2b7b6bc3cf2c35c9",
+        "reviewedAt": 1797325200,
+        "issuerSignature": "0x53c9f56e782f2be115f743a4117915533b1d43cc6c8cdfb44b8b061321565743382a430529cc43fb1c58370294ebadc7a9002f4fc662a8b472378cc8ee531b7e1b",
+        "attempts": 1,
+        "leaseUntil": "2026-12-15T09:05:00.000Z",
+        "leaseToken": "f6a7b8c9-d0e1-4f2a-b3c4-5d6e7f8a9b0c"
+      }
+    },
+    {
+      "id": "N06",
+      "name": "author and reviewer swapped after signing",
+      "expected": "reject_signature",
+      "issuer": "0xBbEFB938c0E3d421452d704b1aCB6DC7d41dF30a",
+      "signingRow": {
+        "id": "e5f6a7b8-c9d0-4e1f-a2b3-4c5d6e7f8a9b",
+        "review_id": "6f0c1b52-3a7e-4d29-9b64-1c2d3e4f5a6b",
+        "room_message_id": "a3b4c5d6-e7f8-4a1b-8c2d-3e4f5a6b7c8d",
+        "content_fingerprint": "92dc32ea120f269c0c835352856a12487bd64f063dd367d71169099a3d7e9a3b",
+        "version": "v1 · ősz \"golden\"",
+        "reviewer_id": "d4e5f6a7-b8c9-4d0e-8f1a-2b3c4d5e6f7a",
+        "author_wallet": "0x7cf897de6c060cd329186a9c2b7b6bc3cf2c35c9",
+        "reviewer_wallet": "0x4b764b5234727036abbb7af157aa4de614342f13",
+        "reviewed_at": 1797325200
+      },
+      "leaseEvent": {
+        "id": "e5f6a7b8-c9d0-4e1f-a2b3-4c5d6e7f8a9b",
+        "reviewId": "6f0c1b52-3a7e-4d29-9b64-1c2d3e4f5a6b",
+        "roomMessageId": "a3b4c5d6-e7f8-4a1b-8c2d-3e4f5a6b7c8d",
+        "contentFingerprint": "92dc32ea120f269c0c835352856a12487bd64f063dd367d71169099a3d7e9a3b",
+        "version": "v1 · ősz \"golden\"",
+        "reviewerId": "d4e5f6a7-b8c9-4d0e-8f1a-2b3c4d5e6f7a",
+        "authorWallet": "0x7cf897de6c060cd329186a9c2b7b6bc3cf2c35c9",
+        "reviewerWallet": "0x4b764b5234727036abbb7af157aa4de614342f13",
+        "reviewedAt": 1797325200,
+        "issuerSignature": "0x53c9f56e782f2be115f743a4117915533b1d43cc6c8cdfb44b8b061321565743382a430529cc43fb1c58370294ebadc7a9002f4fc662a8b472378cc8ee531b7e1b",
+        "attempts": 1,
+        "leaseUntil": "2026-12-15T09:05:00.000Z",
+        "leaseToken": "f6a7b8c9-d0e1-4f2a-b3c4-5d6e7f8a9b0c"
+      }
+    },
+    {
+      "id": "N07",
+      "name": "roomMessageId changed after signing",
+      "expected": "reject_signature",
+      "issuer": "0xBbEFB938c0E3d421452d704b1aCB6DC7d41dF30a",
+      "signingRow": {
+        "id": "e5f6a7b8-c9d0-4e1f-a2b3-4c5d6e7f8a9b",
+        "review_id": "6f0c1b52-3a7e-4d29-9b64-1c2d3e4f5a6b",
+        "room_message_id": "a3b4c5d6-e7f8-4a1b-8c2d-3e4f5a6b7c80",
+        "content_fingerprint": "92dc32ea120f269c0c835352856a12487bd64f063dd367d71169099a3d7e9a3b",
+        "version": "v1 · ősz \"golden\"",
+        "reviewer_id": "d4e5f6a7-b8c9-4d0e-8f1a-2b3c4d5e6f7a",
+        "author_wallet": "0x4b764b5234727036abbb7af157aa4de614342f13",
+        "reviewer_wallet": "0x7cf897de6c060cd329186a9c2b7b6bc3cf2c35c9",
+        "reviewed_at": 1797325200
+      },
+      "leaseEvent": {
+        "id": "e5f6a7b8-c9d0-4e1f-a2b3-4c5d6e7f8a9b",
+        "reviewId": "6f0c1b52-3a7e-4d29-9b64-1c2d3e4f5a6b",
+        "roomMessageId": "a3b4c5d6-e7f8-4a1b-8c2d-3e4f5a6b7c80",
+        "contentFingerprint": "92dc32ea120f269c0c835352856a12487bd64f063dd367d71169099a3d7e9a3b",
+        "version": "v1 · ősz \"golden\"",
+        "reviewerId": "d4e5f6a7-b8c9-4d0e-8f1a-2b3c4d5e6f7a",
+        "authorWallet": "0x4b764b5234727036abbb7af157aa4de614342f13",
+        "reviewerWallet": "0x7cf897de6c060cd329186a9c2b7b6bc3cf2c35c9",
+        "reviewedAt": 1797325200,
+        "issuerSignature": "0x53c9f56e782f2be115f743a4117915533b1d43cc6c8cdfb44b8b061321565743382a430529cc43fb1c58370294ebadc7a9002f4fc662a8b472378cc8ee531b7e1b",
+        "attempts": 1,
+        "leaseUntil": "2026-12-15T09:05:00.000Z",
+        "leaseToken": "f6a7b8c9-d0e1-4f2a-b3c4-5d6e7f8a9b0c"
+      }
+    },
+    {
+      "id": "N08",
+      "name": "malleated signature: s replaced by n - s, v flipped (EIP-2 high-s)",
+      "expected": "reject_signature",
+      "issuer": "0xBbEFB938c0E3d421452d704b1aCB6DC7d41dF30a",
+      "signingRow": {
+        "id": "e5f6a7b8-c9d0-4e1f-a2b3-4c5d6e7f8a9b",
+        "review_id": "6f0c1b52-3a7e-4d29-9b64-1c2d3e4f5a6b",
+        "room_message_id": "a3b4c5d6-e7f8-4a1b-8c2d-3e4f5a6b7c8d",
+        "content_fingerprint": "92dc32ea120f269c0c835352856a12487bd64f063dd367d71169099a3d7e9a3b",
+        "version": "v1 · ősz \"golden\"",
+        "reviewer_id": "d4e5f6a7-b8c9-4d0e-8f1a-2b3c4d5e6f7a",
+        "author_wallet": "0x4b764b5234727036abbb7af157aa4de614342f13",
+        "reviewer_wallet": "0x7cf897de6c060cd329186a9c2b7b6bc3cf2c35c9",
+        "reviewed_at": 1797325200
+      },
+      "leaseEvent": {
+        "id": "e5f6a7b8-c9d0-4e1f-a2b3-4c5d6e7f8a9b",
+        "reviewId": "6f0c1b52-3a7e-4d29-9b64-1c2d3e4f5a6b",
+        "roomMessageId": "a3b4c5d6-e7f8-4a1b-8c2d-3e4f5a6b7c8d",
+        "contentFingerprint": "92dc32ea120f269c0c835352856a12487bd64f063dd367d71169099a3d7e9a3b",
+        "version": "v1 · ősz \"golden\"",
+        "reviewerId": "d4e5f6a7-b8c9-4d0e-8f1a-2b3c4d5e6f7a",
+        "authorWallet": "0x4b764b5234727036abbb7af157aa4de614342f13",
+        "reviewerWallet": "0x7cf897de6c060cd329186a9c2b7b6bc3cf2c35c9",
+        "reviewedAt": 1797325200,
+        "issuerSignature": "0x53c9f56e782f2be115f743a4117915533b1d43cc6c8cdfb44b8b061321565743c7d5bcfad633bc04e3a7c8fd6b14523711aead96e8e5f7874d9ad1c3e1e325c31c",
+        "attempts": 1,
+        "leaseUntil": "2026-12-15T09:05:00.000Z",
+        "leaseToken": "f6a7b8c9-d0e1-4f2a-b3c4-5d6e7f8a9b0c"
+      },
+      "note": "The same signer and message recover from it. EIP-2: accept only low-s. ethers v6 rejects it; viem verifyTypedData accepts it unless the consumer checks s."
+    },
+    {
+      "id": "N09",
+      "name": "contentFingerprint in uppercase hex",
+      "expected": "reject_format",
+      "issuer": "0xBbEFB938c0E3d421452d704b1aCB6DC7d41dF30a",
+      "signingRow": {
+        "id": "e5f6a7b8-c9d0-4e1f-a2b3-4c5d6e7f8a9b",
+        "review_id": "6f0c1b52-3a7e-4d29-9b64-1c2d3e4f5a6b",
+        "room_message_id": "a3b4c5d6-e7f8-4a1b-8c2d-3e4f5a6b7c8d",
+        "content_fingerprint": "92DC32EA120F269C0C835352856A12487BD64F063DD367D71169099A3D7E9A3B",
+        "version": "v1 · ősz \"golden\"",
+        "reviewer_id": "d4e5f6a7-b8c9-4d0e-8f1a-2b3c4d5e6f7a",
+        "author_wallet": "0x4b764b5234727036abbb7af157aa4de614342f13",
+        "reviewer_wallet": "0x7cf897de6c060cd329186a9c2b7b6bc3cf2c35c9",
+        "reviewed_at": 1797325200
+      },
+      "leaseEvent": {
+        "id": "e5f6a7b8-c9d0-4e1f-a2b3-4c5d6e7f8a9b",
+        "reviewId": "6f0c1b52-3a7e-4d29-9b64-1c2d3e4f5a6b",
+        "roomMessageId": "a3b4c5d6-e7f8-4a1b-8c2d-3e4f5a6b7c8d",
+        "contentFingerprint": "92DC32EA120F269C0C835352856A12487BD64F063DD367D71169099A3D7E9A3B",
+        "version": "v1 · ősz \"golden\"",
+        "reviewerId": "d4e5f6a7-b8c9-4d0e-8f1a-2b3c4d5e6f7a",
+        "authorWallet": "0x4b764b5234727036abbb7af157aa4de614342f13",
+        "reviewerWallet": "0x7cf897de6c060cd329186a9c2b7b6bc3cf2c35c9",
+        "reviewedAt": 1797325200,
+        "issuerSignature": "0x53c9f56e782f2be115f743a4117915533b1d43cc6c8cdfb44b8b061321565743382a430529cc43fb1c58370294ebadc7a9002f4fc662a8b472378cc8ee531b7e1b",
+        "attempts": 1,
+        "leaseUntil": "2026-12-15T09:05:00.000Z",
+        "leaseToken": "f6a7b8c9-d0e1-4f2a-b3c4-5d6e7f8a9b0c"
+      },
+      "note": "v1 rule: lowercase hex, 64 characters (the outbox CHECK constraint)."
+    },
+    {
+      "id": "N10",
+      "name": "reviewId in uppercase",
+      "expected": "reject_format",
+      "issuer": "0xBbEFB938c0E3d421452d704b1aCB6DC7d41dF30a",
+      "signingRow": {
+        "id": "e5f6a7b8-c9d0-4e1f-a2b3-4c5d6e7f8a9b",
+        "review_id": "6F0C1B52-3A7E-4D29-9B64-1C2D3E4F5A6B",
+        "room_message_id": "a3b4c5d6-e7f8-4a1b-8c2d-3e4f5a6b7c8d",
+        "content_fingerprint": "92dc32ea120f269c0c835352856a12487bd64f063dd367d71169099a3d7e9a3b",
+        "version": "v1 · ősz \"golden\"",
+        "reviewer_id": "d4e5f6a7-b8c9-4d0e-8f1a-2b3c4d5e6f7a",
+        "author_wallet": "0x4b764b5234727036abbb7af157aa4de614342f13",
+        "reviewer_wallet": "0x7cf897de6c060cd329186a9c2b7b6bc3cf2c35c9",
+        "reviewed_at": 1797325200
+      },
+      "leaseEvent": {
+        "id": "e5f6a7b8-c9d0-4e1f-a2b3-4c5d6e7f8a9b",
+        "reviewId": "6F0C1B52-3A7E-4D29-9B64-1C2D3E4F5A6B",
+        "roomMessageId": "a3b4c5d6-e7f8-4a1b-8c2d-3e4f5a6b7c8d",
+        "contentFingerprint": "92dc32ea120f269c0c835352856a12487bd64f063dd367d71169099a3d7e9a3b",
+        "version": "v1 · ősz \"golden\"",
+        "reviewerId": "d4e5f6a7-b8c9-4d0e-8f1a-2b3c4d5e6f7a",
+        "authorWallet": "0x4b764b5234727036abbb7af157aa4de614342f13",
+        "reviewerWallet": "0x7cf897de6c060cd329186a9c2b7b6bc3cf2c35c9",
+        "reviewedAt": 1797325200,
+        "issuerSignature": "0x53c9f56e782f2be115f743a4117915533b1d43cc6c8cdfb44b8b061321565743382a430529cc43fb1c58370294ebadc7a9002f4fc662a8b472378cc8ee531b7e1b",
+        "attempts": 1,
+        "leaseUntil": "2026-12-15T09:05:00.000Z",
+        "leaseToken": "f6a7b8c9-d0e1-4f2a-b3c4-5d6e7f8a9b0c"
+      },
+      "note": "v1 rule: lowercase UUID text, so that every side hashes the same bytes."
+    }
+  ]
+}
