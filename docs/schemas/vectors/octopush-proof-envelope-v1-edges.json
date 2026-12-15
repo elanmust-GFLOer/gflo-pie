@@ -1,0 +1,626 @@
+{
+  "vector": "octopush-proof-envelope-v1-edges",
+  "status": "TEST ONLY. Same synthetic key as octopush-proof-envelope-v1. Fixes the v1 field rules at their boundaries; the v1 wire format and the v1 file are unchanged.",
+  "rules": {
+    "uuid": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+    "uuidNote": "The UUID check of octopush-huaios (zod 4 string().uuid(), RFC 9562): version 1-8, variant 8/9/a/b, either letter case; plus the nil and max UUIDs, lowercase only (the regex literal). Applies to reviewId, roomId, roomMessageId, authorId and reviewerId.",
+    "timestamp": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{3})?Z$",
+    "timestampNote": "Applies to reviewedAt and issuedAt. The value must also be a real UTC calendar time: new Date(Date.parse(s)).toISOString() equals s, with .000 inserted when s has no milliseconds. So no February 30, no 24:00, no leap second 23:59:60, no month 13; a February 29 only in a leap year.",
+    "outcome": "A value outside a rule is \"schema\", whatever the signature. \"accept\" cases must pass every v1 check."
+  },
+  "key": {
+    "derivation": "Ed25519 seed = SHA-256(UTF-8(secretLabel)); kid = \"octopush:receipt:\" + first 16 hex of SHA-256(UTF-8(publicKeyB64url)); TEST ONLY",
+    "secretLabel": "gflo-pie golden vector v1: octopush proof-receipt secret (TEST ONLY)",
+    "pinned": {
+      "kid": "octopush:receipt:3e3eac82c51baf2b",
+      "keyVersion": 1,
+      "issuer": "octopush:review-issuer",
+      "alg": "Ed25519",
+      "publicKeyB64url": "glyvGW4qIu9Z9AgeEv3pQp_girg9COwg5k7tIAAVfno",
+      "notBefore": "2026-12-01T00:00:00.000Z",
+      "notAfter": "2028-12-31T23:59:59.000Z"
+    }
+  },
+  "cases": [
+    {
+      "id": "X01",
+      "name": "UUID version nibble 0",
+      "rule": "uuid",
+      "expectedReason": "schema",
+      "envelope": {
+        "v": 1,
+        "typ": "octopush.proof.envelope",
+        "domain": "octopush:proof:v1",
+        "alg": "Ed25519",
+        "kid": "octopush:receipt:3e3eac82c51baf2b",
+        "keyVersion": 1,
+        "issuer": "octopush:review-issuer",
+        "aud": "octopass",
+        "eventType": "room.review.accepted",
+        "reviewId": "6f0c1b52-3a7e-4d29-9b64-1c2d3e4f5a6b",
+        "roomId": "c1d2e3f4-a5b6-0c7d-9e8f-0a1b2c3d4e5f",
+        "roomMessageId": "a3b4c5d6-e7f8-4a1b-8c2d-3e4f5a6b7c8d",
+        "authorId": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e",
+        "reviewerId": "d4e5f6a7-b8c9-4d0e-8f1a-2b3c4d5e6f7a",
+        "version": "v1 · ősz \"golden\"",
+        "contentSha256": "92dc32ea120f269c0c835352856a12487bd64f063dd367d71169099a3d7e9a3b",
+        "reviewedAt": "2026-12-15T09:00:00.000Z",
+        "issuedAt": "2026-12-15T09:00:05.000Z"
+      },
+      "signature": "N_8JKW7f8NzcSbNXzL8OvtRZWmDzpWFBbMdcD9pJsY8Hpa1tYCOdKP9VOfw2hakabuNkVsVRqhHz3jdrMyWLCg",
+      "pinnedKeys": [
+        {
+          "kid": "octopush:receipt:3e3eac82c51baf2b",
+          "keyVersion": 1,
+          "issuer": "octopush:review-issuer",
+          "alg": "Ed25519",
+          "publicKeyB64url": "glyvGW4qIu9Z9AgeEv3pQp_girg9COwg5k7tIAAVfno",
+          "notBefore": "2026-12-01T00:00:00.000Z",
+          "notAfter": "2028-12-31T23:59:59.000Z"
+        }
+      ],
+      "revokedKids": [],
+      "verifyAt": "2026-12-15T10:00:00.000Z"
+    },
+    {
+      "id": "X02",
+      "name": "UUID variant nibble 0",
+      "rule": "uuid",
+      "expectedReason": "schema",
+      "envelope": {
+        "v": 1,
+        "typ": "octopush.proof.envelope",
+        "domain": "octopush:proof:v1",
+        "alg": "Ed25519",
+        "kid": "octopush:receipt:3e3eac82c51baf2b",
+        "keyVersion": 1,
+        "issuer": "octopush:review-issuer",
+        "aud": "octopass",
+        "eventType": "room.review.accepted",
+        "reviewId": "6f0c1b52-3a7e-4d29-9b64-1c2d3e4f5a6b",
+        "roomId": "c1d2e3f4-a5b6-4c7d-0e8f-0a1b2c3d4e5f",
+        "roomMessageId": "a3b4c5d6-e7f8-4a1b-8c2d-3e4f5a6b7c8d",
+        "authorId": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e",
+        "reviewerId": "d4e5f6a7-b8c9-4d0e-8f1a-2b3c4d5e6f7a",
+        "version": "v1 · ősz \"golden\"",
+        "contentSha256": "92dc32ea120f269c0c835352856a12487bd64f063dd367d71169099a3d7e9a3b",
+        "reviewedAt": "2026-12-15T09:00:00.000Z",
+        "issuedAt": "2026-12-15T09:00:05.000Z"
+      },
+      "signature": "1LhtA-YNJUesHpc8q8qYwjumKqep0HJoLfWyEMp-tjpVPfJg-4KzUPNI5ENkKks_GxUMOt1rrm3M1mrOOhp5Bg",
+      "pinnedKeys": [
+        {
+          "kid": "octopush:receipt:3e3eac82c51baf2b",
+          "keyVersion": 1,
+          "issuer": "octopush:review-issuer",
+          "alg": "Ed25519",
+          "publicKeyB64url": "glyvGW4qIu9Z9AgeEv3pQp_girg9COwg5k7tIAAVfno",
+          "notBefore": "2026-12-01T00:00:00.000Z",
+          "notAfter": "2028-12-31T23:59:59.000Z"
+        }
+      ],
+      "revokedKids": [],
+      "verifyAt": "2026-12-15T10:00:00.000Z"
+    },
+    {
+      "id": "X03",
+      "name": "UUID version nibble 9",
+      "rule": "uuid",
+      "expectedReason": "schema",
+      "envelope": {
+        "v": 1,
+        "typ": "octopush.proof.envelope",
+        "domain": "octopush:proof:v1",
+        "alg": "Ed25519",
+        "kid": "octopush:receipt:3e3eac82c51baf2b",
+        "keyVersion": 1,
+        "issuer": "octopush:review-issuer",
+        "aud": "octopass",
+        "eventType": "room.review.accepted",
+        "reviewId": "6f0c1b52-3a7e-4d29-9b64-1c2d3e4f5a6b",
+        "roomId": "c1d2e3f4-a5b6-9c7d-9e8f-0a1b2c3d4e5f",
+        "roomMessageId": "a3b4c5d6-e7f8-4a1b-8c2d-3e4f5a6b7c8d",
+        "authorId": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e",
+        "reviewerId": "d4e5f6a7-b8c9-4d0e-8f1a-2b3c4d5e6f7a",
+        "version": "v1 · ősz \"golden\"",
+        "contentSha256": "92dc32ea120f269c0c835352856a12487bd64f063dd367d71169099a3d7e9a3b",
+        "reviewedAt": "2026-12-15T09:00:00.000Z",
+        "issuedAt": "2026-12-15T09:00:05.000Z"
+      },
+      "signature": "YCr_-Ok-AQ4d40CGz2Qsnrhf3nXbc6PkNC-psxTc2PXxKlJJDYOQP-2GSt8nBkY5Vx38zQn5Em2GRzcfgpOvBA",
+      "pinnedKeys": [
+        {
+          "kid": "octopush:receipt:3e3eac82c51baf2b",
+          "keyVersion": 1,
+          "issuer": "octopush:review-issuer",
+          "alg": "Ed25519",
+          "publicKeyB64url": "glyvGW4qIu9Z9AgeEv3pQp_girg9COwg5k7tIAAVfno",
+          "notBefore": "2026-12-01T00:00:00.000Z",
+          "notAfter": "2028-12-31T23:59:59.000Z"
+        }
+      ],
+      "revokedKids": [],
+      "verifyAt": "2026-12-15T10:00:00.000Z"
+    },
+    {
+      "id": "X04",
+      "name": "nil UUID",
+      "rule": "uuid",
+      "expectedReason": "accept",
+      "envelope": {
+        "v": 1,
+        "typ": "octopush.proof.envelope",
+        "domain": "octopush:proof:v1",
+        "alg": "Ed25519",
+        "kid": "octopush:receipt:3e3eac82c51baf2b",
+        "keyVersion": 1,
+        "issuer": "octopush:review-issuer",
+        "aud": "octopass",
+        "eventType": "room.review.accepted",
+        "reviewId": "6f0c1b52-3a7e-4d29-9b64-1c2d3e4f5a6b",
+        "roomId": "00000000-0000-0000-0000-000000000000",
+        "roomMessageId": "a3b4c5d6-e7f8-4a1b-8c2d-3e4f5a6b7c8d",
+        "authorId": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e",
+        "reviewerId": "d4e5f6a7-b8c9-4d0e-8f1a-2b3c4d5e6f7a",
+        "version": "v1 · ősz \"golden\"",
+        "contentSha256": "92dc32ea120f269c0c835352856a12487bd64f063dd367d71169099a3d7e9a3b",
+        "reviewedAt": "2026-12-15T09:00:00.000Z",
+        "issuedAt": "2026-12-15T09:00:05.000Z"
+      },
+      "signature": "QSnyP59fKoVU7omsYGjfP8QUzPLwQGJQWX3KXznbLnGr6YSIE9H0P2-li4BANbhy1Wx48uRhaWU4x2cd2BWBCQ",
+      "pinnedKeys": [
+        {
+          "kid": "octopush:receipt:3e3eac82c51baf2b",
+          "keyVersion": 1,
+          "issuer": "octopush:review-issuer",
+          "alg": "Ed25519",
+          "publicKeyB64url": "glyvGW4qIu9Z9AgeEv3pQp_girg9COwg5k7tIAAVfno",
+          "notBefore": "2026-12-01T00:00:00.000Z",
+          "notAfter": "2028-12-31T23:59:59.000Z"
+        }
+      ],
+      "revokedKids": [],
+      "verifyAt": "2026-12-15T10:00:00.000Z"
+    },
+    {
+      "id": "X05",
+      "name": "max UUID, lowercase",
+      "rule": "uuid",
+      "expectedReason": "accept",
+      "envelope": {
+        "v": 1,
+        "typ": "octopush.proof.envelope",
+        "domain": "octopush:proof:v1",
+        "alg": "Ed25519",
+        "kid": "octopush:receipt:3e3eac82c51baf2b",
+        "keyVersion": 1,
+        "issuer": "octopush:review-issuer",
+        "aud": "octopass",
+        "eventType": "room.review.accepted",
+        "reviewId": "6f0c1b52-3a7e-4d29-9b64-1c2d3e4f5a6b",
+        "roomId": "ffffffff-ffff-ffff-ffff-ffffffffffff",
+        "roomMessageId": "a3b4c5d6-e7f8-4a1b-8c2d-3e4f5a6b7c8d",
+        "authorId": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e",
+        "reviewerId": "d4e5f6a7-b8c9-4d0e-8f1a-2b3c4d5e6f7a",
+        "version": "v1 · ősz \"golden\"",
+        "contentSha256": "92dc32ea120f269c0c835352856a12487bd64f063dd367d71169099a3d7e9a3b",
+        "reviewedAt": "2026-12-15T09:00:00.000Z",
+        "issuedAt": "2026-12-15T09:00:05.000Z"
+      },
+      "signature": "O8ZHA3MhGKugpjXQY5L3Q2U7Ye2zs10M8612vFLcu_EUWs6jvynfa-1sNq9tnlp25Vi1IRetNu983dxqT52HDw",
+      "pinnedKeys": [
+        {
+          "kid": "octopush:receipt:3e3eac82c51baf2b",
+          "keyVersion": 1,
+          "issuer": "octopush:review-issuer",
+          "alg": "Ed25519",
+          "publicKeyB64url": "glyvGW4qIu9Z9AgeEv3pQp_girg9COwg5k7tIAAVfno",
+          "notBefore": "2026-12-01T00:00:00.000Z",
+          "notAfter": "2028-12-31T23:59:59.000Z"
+        }
+      ],
+      "revokedKids": [],
+      "verifyAt": "2026-12-15T10:00:00.000Z"
+    },
+    {
+      "id": "X06",
+      "name": "max UUID, uppercase (not in the rule's literal)",
+      "rule": "uuid",
+      "expectedReason": "schema",
+      "envelope": {
+        "v": 1,
+        "typ": "octopush.proof.envelope",
+        "domain": "octopush:proof:v1",
+        "alg": "Ed25519",
+        "kid": "octopush:receipt:3e3eac82c51baf2b",
+        "keyVersion": 1,
+        "issuer": "octopush:review-issuer",
+        "aud": "octopass",
+        "eventType": "room.review.accepted",
+        "reviewId": "6f0c1b52-3a7e-4d29-9b64-1c2d3e4f5a6b",
+        "roomId": "FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFFF",
+        "roomMessageId": "a3b4c5d6-e7f8-4a1b-8c2d-3e4f5a6b7c8d",
+        "authorId": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e",
+        "reviewerId": "d4e5f6a7-b8c9-4d0e-8f1a-2b3c4d5e6f7a",
+        "version": "v1 · ősz \"golden\"",
+        "contentSha256": "92dc32ea120f269c0c835352856a12487bd64f063dd367d71169099a3d7e9a3b",
+        "reviewedAt": "2026-12-15T09:00:00.000Z",
+        "issuedAt": "2026-12-15T09:00:05.000Z"
+      },
+      "signature": "C2f1Dz5hB6PebR4vfTcekZbiVQTBk5qgj6SyAUu6BhWPUwyorYr1rHlG_ONb65gE7AhGYF5rgbWRxU7V5JhsCQ",
+      "pinnedKeys": [
+        {
+          "kid": "octopush:receipt:3e3eac82c51baf2b",
+          "keyVersion": 1,
+          "issuer": "octopush:review-issuer",
+          "alg": "Ed25519",
+          "publicKeyB64url": "glyvGW4qIu9Z9AgeEv3pQp_girg9COwg5k7tIAAVfno",
+          "notBefore": "2026-12-01T00:00:00.000Z",
+          "notAfter": "2028-12-31T23:59:59.000Z"
+        }
+      ],
+      "revokedKids": [],
+      "verifyAt": "2026-12-15T10:00:00.000Z"
+    },
+    {
+      "id": "X07",
+      "name": "version-4 UUID in uppercase",
+      "rule": "uuid",
+      "expectedReason": "accept",
+      "envelope": {
+        "v": 1,
+        "typ": "octopush.proof.envelope",
+        "domain": "octopush:proof:v1",
+        "alg": "Ed25519",
+        "kid": "octopush:receipt:3e3eac82c51baf2b",
+        "keyVersion": 1,
+        "issuer": "octopush:review-issuer",
+        "aud": "octopass",
+        "eventType": "room.review.accepted",
+        "reviewId": "6F0C1B52-3A7E-4D29-9B64-1C2D3E4F5A6B",
+        "roomId": "c1d2e3f4-a5b6-4c7d-9e8f-0a1b2c3d4e5f",
+        "roomMessageId": "a3b4c5d6-e7f8-4a1b-8c2d-3e4f5a6b7c8d",
+        "authorId": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e",
+        "reviewerId": "d4e5f6a7-b8c9-4d0e-8f1a-2b3c4d5e6f7a",
+        "version": "v1 · ősz \"golden\"",
+        "contentSha256": "92dc32ea120f269c0c835352856a12487bd64f063dd367d71169099a3d7e9a3b",
+        "reviewedAt": "2026-12-15T09:00:00.000Z",
+        "issuedAt": "2026-12-15T09:00:05.000Z"
+      },
+      "signature": "4k4u4F_zkUzKtr-Beo5bPepd6vXBK7Wvyfzv_PWS1Cq_Acli29vaMWh0wJC8OzSuf5EmJBIRo3E0FrQz7gDsDg",
+      "pinnedKeys": [
+        {
+          "kid": "octopush:receipt:3e3eac82c51baf2b",
+          "keyVersion": 1,
+          "issuer": "octopush:review-issuer",
+          "alg": "Ed25519",
+          "publicKeyB64url": "glyvGW4qIu9Z9AgeEv3pQp_girg9COwg5k7tIAAVfno",
+          "notBefore": "2026-12-01T00:00:00.000Z",
+          "notAfter": "2028-12-31T23:59:59.000Z"
+        }
+      ],
+      "revokedKids": [],
+      "verifyAt": "2026-12-15T10:00:00.000Z"
+    },
+    {
+      "id": "X08",
+      "name": "reviewedAt on February 30",
+      "rule": "timestamp",
+      "expectedReason": "schema",
+      "envelope": {
+        "v": 1,
+        "typ": "octopush.proof.envelope",
+        "domain": "octopush:proof:v1",
+        "alg": "Ed25519",
+        "kid": "octopush:receipt:3e3eac82c51baf2b",
+        "keyVersion": 1,
+        "issuer": "octopush:review-issuer",
+        "aud": "octopass",
+        "eventType": "room.review.accepted",
+        "reviewId": "6f0c1b52-3a7e-4d29-9b64-1c2d3e4f5a6b",
+        "roomId": "c1d2e3f4-a5b6-4c7d-9e8f-0a1b2c3d4e5f",
+        "roomMessageId": "a3b4c5d6-e7f8-4a1b-8c2d-3e4f5a6b7c8d",
+        "authorId": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e",
+        "reviewerId": "d4e5f6a7-b8c9-4d0e-8f1a-2b3c4d5e6f7a",
+        "version": "v1 · ősz \"golden\"",
+        "contentSha256": "92dc32ea120f269c0c835352856a12487bd64f063dd367d71169099a3d7e9a3b",
+        "reviewedAt": "2026-02-30T09:00:00.000Z",
+        "issuedAt": "2026-12-15T09:00:05.000Z"
+      },
+      "signature": "rqvh5fFqGNMVhJE9arMdj9aLSbekZzbbsbR-T00DZq-dq7jKfOov_syNfs23QCXBKxAQdPx42O7_lf-umVMgDw",
+      "pinnedKeys": [
+        {
+          "kid": "octopush:receipt:3e3eac82c51baf2b",
+          "keyVersion": 1,
+          "issuer": "octopush:review-issuer",
+          "alg": "Ed25519",
+          "publicKeyB64url": "glyvGW4qIu9Z9AgeEv3pQp_girg9COwg5k7tIAAVfno",
+          "notBefore": "2026-12-01T00:00:00.000Z",
+          "notAfter": "2028-12-31T23:59:59.000Z"
+        }
+      ],
+      "revokedKids": [],
+      "verifyAt": "2026-12-15T10:00:00.000Z"
+    },
+    {
+      "id": "X09",
+      "name": "reviewedAt at 24:00",
+      "rule": "timestamp",
+      "expectedReason": "schema",
+      "envelope": {
+        "v": 1,
+        "typ": "octopush.proof.envelope",
+        "domain": "octopush:proof:v1",
+        "alg": "Ed25519",
+        "kid": "octopush:receipt:3e3eac82c51baf2b",
+        "keyVersion": 1,
+        "issuer": "octopush:review-issuer",
+        "aud": "octopass",
+        "eventType": "room.review.accepted",
+        "reviewId": "6f0c1b52-3a7e-4d29-9b64-1c2d3e4f5a6b",
+        "roomId": "c1d2e3f4-a5b6-4c7d-9e8f-0a1b2c3d4e5f",
+        "roomMessageId": "a3b4c5d6-e7f8-4a1b-8c2d-3e4f5a6b7c8d",
+        "authorId": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e",
+        "reviewerId": "d4e5f6a7-b8c9-4d0e-8f1a-2b3c4d5e6f7a",
+        "version": "v1 · ősz \"golden\"",
+        "contentSha256": "92dc32ea120f269c0c835352856a12487bd64f063dd367d71169099a3d7e9a3b",
+        "reviewedAt": "2026-12-15T24:00:00.000Z",
+        "issuedAt": "2026-12-15T09:00:05.000Z"
+      },
+      "signature": "kbqoH2nr4oiAQyxWgZnEJ9JCrrkQVwsM9EJnzDgxZQ_9WhvBcQikfHA3famyMkWwhtD-XqaqC3VrCsksdbwcCQ",
+      "pinnedKeys": [
+        {
+          "kid": "octopush:receipt:3e3eac82c51baf2b",
+          "keyVersion": 1,
+          "issuer": "octopush:review-issuer",
+          "alg": "Ed25519",
+          "publicKeyB64url": "glyvGW4qIu9Z9AgeEv3pQp_girg9COwg5k7tIAAVfno",
+          "notBefore": "2026-12-01T00:00:00.000Z",
+          "notAfter": "2028-12-31T23:59:59.000Z"
+        }
+      ],
+      "revokedKids": [],
+      "verifyAt": "2026-12-15T10:00:00.000Z"
+    },
+    {
+      "id": "X10",
+      "name": "reviewedAt at a leap second 23:59:60",
+      "rule": "timestamp",
+      "expectedReason": "schema",
+      "envelope": {
+        "v": 1,
+        "typ": "octopush.proof.envelope",
+        "domain": "octopush:proof:v1",
+        "alg": "Ed25519",
+        "kid": "octopush:receipt:3e3eac82c51baf2b",
+        "keyVersion": 1,
+        "issuer": "octopush:review-issuer",
+        "aud": "octopass",
+        "eventType": "room.review.accepted",
+        "reviewId": "6f0c1b52-3a7e-4d29-9b64-1c2d3e4f5a6b",
+        "roomId": "c1d2e3f4-a5b6-4c7d-9e8f-0a1b2c3d4e5f",
+        "roomMessageId": "a3b4c5d6-e7f8-4a1b-8c2d-3e4f5a6b7c8d",
+        "authorId": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e",
+        "reviewerId": "d4e5f6a7-b8c9-4d0e-8f1a-2b3c4d5e6f7a",
+        "version": "v1 · ősz \"golden\"",
+        "contentSha256": "92dc32ea120f269c0c835352856a12487bd64f063dd367d71169099a3d7e9a3b",
+        "reviewedAt": "2026-12-14T23:59:60.000Z",
+        "issuedAt": "2026-12-15T09:00:05.000Z"
+      },
+      "signature": "AJibec-0_cywj2xUl8WI-OSZm1dbjZP9BBTerBjPZUvGvCJo06h2F06u7BwJfH49bVKwQMGMGMnQLg_JPy3hAA",
+      "pinnedKeys": [
+        {
+          "kid": "octopush:receipt:3e3eac82c51baf2b",
+          "keyVersion": 1,
+          "issuer": "octopush:review-issuer",
+          "alg": "Ed25519",
+          "publicKeyB64url": "glyvGW4qIu9Z9AgeEv3pQp_girg9COwg5k7tIAAVfno",
+          "notBefore": "2026-12-01T00:00:00.000Z",
+          "notAfter": "2028-12-31T23:59:59.000Z"
+        }
+      ],
+      "revokedKids": [],
+      "verifyAt": "2026-12-15T10:00:00.000Z"
+    },
+    {
+      "id": "X11",
+      "name": "reviewedAt in month 13",
+      "rule": "timestamp",
+      "expectedReason": "schema",
+      "envelope": {
+        "v": 1,
+        "typ": "octopush.proof.envelope",
+        "domain": "octopush:proof:v1",
+        "alg": "Ed25519",
+        "kid": "octopush:receipt:3e3eac82c51baf2b",
+        "keyVersion": 1,
+        "issuer": "octopush:review-issuer",
+        "aud": "octopass",
+        "eventType": "room.review.accepted",
+        "reviewId": "6f0c1b52-3a7e-4d29-9b64-1c2d3e4f5a6b",
+        "roomId": "c1d2e3f4-a5b6-4c7d-9e8f-0a1b2c3d4e5f",
+        "roomMessageId": "a3b4c5d6-e7f8-4a1b-8c2d-3e4f5a6b7c8d",
+        "authorId": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e",
+        "reviewerId": "d4e5f6a7-b8c9-4d0e-8f1a-2b3c4d5e6f7a",
+        "version": "v1 · ősz \"golden\"",
+        "contentSha256": "92dc32ea120f269c0c835352856a12487bd64f063dd367d71169099a3d7e9a3b",
+        "reviewedAt": "2026-13-01T00:00:00.000Z",
+        "issuedAt": "2026-12-15T09:00:05.000Z"
+      },
+      "signature": "yVmQV08F3jRIKBsTfG6oCWy9M0F0D0janG_FTNAa3gQ4ANEr7MK5yfx02V-7Wl0Ajq-wZx-qLAimsSXKFbwrBw",
+      "pinnedKeys": [
+        {
+          "kid": "octopush:receipt:3e3eac82c51baf2b",
+          "keyVersion": 1,
+          "issuer": "octopush:review-issuer",
+          "alg": "Ed25519",
+          "publicKeyB64url": "glyvGW4qIu9Z9AgeEv3pQp_girg9COwg5k7tIAAVfno",
+          "notBefore": "2026-12-01T00:00:00.000Z",
+          "notAfter": "2028-12-31T23:59:59.000Z"
+        }
+      ],
+      "revokedKids": [],
+      "verifyAt": "2026-12-15T10:00:00.000Z"
+    },
+    {
+      "id": "X12",
+      "name": "reviewedAt on February 29 of a common year",
+      "rule": "timestamp",
+      "expectedReason": "schema",
+      "envelope": {
+        "v": 1,
+        "typ": "octopush.proof.envelope",
+        "domain": "octopush:proof:v1",
+        "alg": "Ed25519",
+        "kid": "octopush:receipt:3e3eac82c51baf2b",
+        "keyVersion": 1,
+        "issuer": "octopush:review-issuer",
+        "aud": "octopass",
+        "eventType": "room.review.accepted",
+        "reviewId": "6f0c1b52-3a7e-4d29-9b64-1c2d3e4f5a6b",
+        "roomId": "c1d2e3f4-a5b6-4c7d-9e8f-0a1b2c3d4e5f",
+        "roomMessageId": "a3b4c5d6-e7f8-4a1b-8c2d-3e4f5a6b7c8d",
+        "authorId": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e",
+        "reviewerId": "d4e5f6a7-b8c9-4d0e-8f1a-2b3c4d5e6f7a",
+        "version": "v1 · ősz \"golden\"",
+        "contentSha256": "92dc32ea120f269c0c835352856a12487bd64f063dd367d71169099a3d7e9a3b",
+        "reviewedAt": "2027-02-29T00:00:00.000Z",
+        "issuedAt": "2026-12-15T09:00:05.000Z"
+      },
+      "signature": "NApkg4zm8W5kNLmt2v5cGzanu5I1ru8Nf6-yitYUL08w-H3S9uxFsH3alztR9FJQuGEDEB6PBP5WPJ13l21cBw",
+      "pinnedKeys": [
+        {
+          "kid": "octopush:receipt:3e3eac82c51baf2b",
+          "keyVersion": 1,
+          "issuer": "octopush:review-issuer",
+          "alg": "Ed25519",
+          "publicKeyB64url": "glyvGW4qIu9Z9AgeEv3pQp_girg9COwg5k7tIAAVfno",
+          "notBefore": "2026-12-01T00:00:00.000Z",
+          "notAfter": "2028-12-31T23:59:59.000Z"
+        }
+      ],
+      "revokedKids": [],
+      "verifyAt": "2026-12-15T10:00:00.000Z"
+    },
+    {
+      "id": "X13",
+      "name": "issued on February 29 of a leap year",
+      "rule": "timestamp",
+      "expectedReason": "accept",
+      "envelope": {
+        "v": 1,
+        "typ": "octopush.proof.envelope",
+        "domain": "octopush:proof:v1",
+        "alg": "Ed25519",
+        "kid": "octopush:receipt:3e3eac82c51baf2b",
+        "keyVersion": 1,
+        "issuer": "octopush:review-issuer",
+        "aud": "octopass",
+        "eventType": "room.review.accepted",
+        "reviewId": "6f0c1b52-3a7e-4d29-9b64-1c2d3e4f5a6b",
+        "roomId": "c1d2e3f4-a5b6-4c7d-9e8f-0a1b2c3d4e5f",
+        "roomMessageId": "a3b4c5d6-e7f8-4a1b-8c2d-3e4f5a6b7c8d",
+        "authorId": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e",
+        "reviewerId": "d4e5f6a7-b8c9-4d0e-8f1a-2b3c4d5e6f7a",
+        "version": "v1 · ősz \"golden\"",
+        "contentSha256": "92dc32ea120f269c0c835352856a12487bd64f063dd367d71169099a3d7e9a3b",
+        "reviewedAt": "2028-02-29T09:59:00.000Z",
+        "issuedAt": "2028-02-29T10:00:00.000Z"
+      },
+      "signature": "Cl1tBWZR3ETxz9HS_m9y5oU7h9S4gUknvXs2q2A3bz7Izsag1sqdyZGI7wS6y8sZYAKJzWexQIagcY2hab7HBA",
+      "pinnedKeys": [
+        {
+          "kid": "octopush:receipt:3e3eac82c51baf2b",
+          "keyVersion": 1,
+          "issuer": "octopush:review-issuer",
+          "alg": "Ed25519",
+          "publicKeyB64url": "glyvGW4qIu9Z9AgeEv3pQp_girg9COwg5k7tIAAVfno",
+          "notBefore": "2026-12-01T00:00:00.000Z",
+          "notAfter": "2028-12-31T23:59:59.000Z"
+        }
+      ],
+      "revokedKids": [],
+      "verifyAt": "2028-02-29T10:00:00.000Z"
+    },
+    {
+      "id": "X14",
+      "name": "issuedAt without milliseconds",
+      "rule": "timestamp",
+      "expectedReason": "accept",
+      "envelope": {
+        "v": 1,
+        "typ": "octopush.proof.envelope",
+        "domain": "octopush:proof:v1",
+        "alg": "Ed25519",
+        "kid": "octopush:receipt:3e3eac82c51baf2b",
+        "keyVersion": 1,
+        "issuer": "octopush:review-issuer",
+        "aud": "octopass",
+        "eventType": "room.review.accepted",
+        "reviewId": "6f0c1b52-3a7e-4d29-9b64-1c2d3e4f5a6b",
+        "roomId": "c1d2e3f4-a5b6-4c7d-9e8f-0a1b2c3d4e5f",
+        "roomMessageId": "a3b4c5d6-e7f8-4a1b-8c2d-3e4f5a6b7c8d",
+        "authorId": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e",
+        "reviewerId": "d4e5f6a7-b8c9-4d0e-8f1a-2b3c4d5e6f7a",
+        "version": "v1 · ősz \"golden\"",
+        "contentSha256": "92dc32ea120f269c0c835352856a12487bd64f063dd367d71169099a3d7e9a3b",
+        "reviewedAt": "2026-12-15T09:00:00.000Z",
+        "issuedAt": "2026-12-15T09:00:05Z"
+      },
+      "signature": "LHoAmUExxqyar8tPoO4Wxzmd_Dtw4wFOx4ppFAsoK1zkuam6a3SaceMivl0bCDHVecDcbkZABwEAaVEyXVFTAQ",
+      "pinnedKeys": [
+        {
+          "kid": "octopush:receipt:3e3eac82c51baf2b",
+          "keyVersion": 1,
+          "issuer": "octopush:review-issuer",
+          "alg": "Ed25519",
+          "publicKeyB64url": "glyvGW4qIu9Z9AgeEv3pQp_girg9COwg5k7tIAAVfno",
+          "notBefore": "2026-12-01T00:00:00.000Z",
+          "notAfter": "2028-12-31T23:59:59.000Z"
+        }
+      ],
+      "revokedKids": [],
+      "verifyAt": "2026-12-15T10:00:00.000Z"
+    },
+    {
+      "id": "X15",
+      "name": "issuedAt on February 30",
+      "rule": "timestamp",
+      "expectedReason": "schema",
+      "envelope": {
+        "v": 1,
+        "typ": "octopush.proof.envelope",
+        "domain": "octopush:proof:v1",
+        "alg": "Ed25519",
+        "kid": "octopush:receipt:3e3eac82c51baf2b",
+        "keyVersion": 1,
+        "issuer": "octopush:review-issuer",
+        "aud": "octopass",
+        "eventType": "room.review.accepted",
+        "reviewId": "6f0c1b52-3a7e-4d29-9b64-1c2d3e4f5a6b",
+        "roomId": "c1d2e3f4-a5b6-4c7d-9e8f-0a1b2c3d4e5f",
+        "roomMessageId": "a3b4c5d6-e7f8-4a1b-8c2d-3e4f5a6b7c8d",
+        "authorId": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e",
+        "reviewerId": "d4e5f6a7-b8c9-4d0e-8f1a-2b3c4d5e6f7a",
+        "version": "v1 · ősz \"golden\"",
+        "contentSha256": "92dc32ea120f269c0c835352856a12487bd64f063dd367d71169099a3d7e9a3b",
+        "reviewedAt": "2026-12-15T09:00:00.000Z",
+        "issuedAt": "2026-02-30T09:00:05.000Z"
+      },
+      "signature": "4aN7b_AOQ6LYhmHZ0HAUwqHlNV6yLY4Bv_IeqNrO6bjkp1Te32-VGjZ7MH1XuigFG3w5rZ2osRi5o9S9RrzdAA",
+      "pinnedKeys": [
+        {
+          "kid": "octopush:receipt:3e3eac82c51baf2b",
+          "keyVersion": 1,
+          "issuer": "octopush:review-issuer",
+          "alg": "Ed25519",
+          "publicKeyB64url": "glyvGW4qIu9Z9AgeEv3pQp_girg9COwg5k7tIAAVfno",
+          "notBefore": "2026-12-01T00:00:00.000Z",
+          "notAfter": "2028-12-31T23:59:59.000Z"
+        }
+      ],
+      "revokedKids": [],
+      "verifyAt": "2026-12-15T10:00:00.000Z"
+    }
+  ]
+}
