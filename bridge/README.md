@@ -2,7 +2,9 @@
 
 Turns accepted OctoPush Rooms reviews into EAS attestations for the Reformer rule
 (`docs/DESIGN-005-octopush-bridge.md` §6). Tested in `tests-v02/test/BridgeWorker.cjs` against the
-real contracts and a mock of the OctoPush L3 API.
+real contracts and a mock of the OctoPush L3 API. The signed review event and the lease wire shape are
+pinned by the golden vector `docs/schemas/vectors/octopush-review-event-v1.json`, tested against this
+worker in `tests-v02/test/GoldenVectors.octopush.cjs`.
 
 Per tick:
 1. lease signed events from OctoPush;
