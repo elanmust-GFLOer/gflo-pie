@@ -221,7 +221,7 @@ running several workers.
 |---|---|---|
 | OctoPush | `gflo_report_outbox_result` requires `_lease_token` and settles a leased row only for its current lease. The lease that was in flight when the source was deleted can still record its attestation (status `attested`, `source_deleted_at` kept), so it is revoked. | DB 21, 3 new; unit 8, 1 new |
 | Bridge | Every result carries `leaseToken`. An event leased without one is not processed. | P2-F1 to P2-F4 in `tests-v02/test/BridgeWorker.cjs`, against a mock with the same fencing |
-| Bridge, review fix | A `Replay` in the simulation re-checks `usedEvents`. If another worker's attestation of the same event landed after the first check, the bridge settles it as recovery with its own lease token. A `Replay` for anything else, such as reused evidence, stays a rejection. | P2-F5, P2-F6 |
+| Bridge, review fixes | Every rejection decided after the first `usedEvents` check re-checks `usedEvents` before it is reported: `author_no_identity`, `reviewer_tier` and `resolver:*` (a `Replay` included). If another worker's attestation of the same event landed meanwhile, the bridge settles it as recovery with its own lease token. A rejection for anything else, such as reused evidence, stays a rejection. | P2-F5 (`Replay`), P2-F7 (tier), P2-F6 (reused evidence) |
 
 **Reproduced on the earlier code:**
 - R1: a superseded lease's `rejected` was accepted, and the new holder's attested report then got `CONFLICT`.

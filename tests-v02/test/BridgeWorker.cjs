@@ -297,6 +297,29 @@ describe("DESIGN-005 — GFLO bridge worker (OctoPush review events → EAS)", f
     expect((await ctx.eas.queryFilter(ctx.eas.filters.Attested(author.address))).length).to.equal(1);
   });
 
+  // Copilot review on #68 (second pass): the same race, but the rejection comes from the bridge's own
+  // policy (reviewer tier) before any simulation. Written before the fix; failed on the earlier bridge.
+  it("P2-F7: another worker's attestation landing before a tier rejection is settled as recovery, not rejected", async function () {
+    const { author, newbie, resolver, ctx } = await setup();      // newbie: effective tier 0, below minReviewerTier
+    const row = await api.add({ author: author.address, reviewer: newbie.address });
+    const eventId = ethers.keccak256(ethers.toUtf8Bytes(row.reviewId));
+    let landed = false;
+    const racingResolver = new Proxy(resolver, { get: (target, prop) => prop !== "usedEvents" ? target[prop] : async (id) => {
+      const used = await target.usedEvents(id);
+      if (!landed) {                                              // the superseded worker's tx confirms right after this read
+        landed = true;
+        const [ruleEpoch, levelEpoch] = await attesterEpochs(resolver, REF_RULE, await ctx.eas.runner.getAddress());
+        const data = ethers.AbiCoder.defaultAbiCoder().encode(["bytes32", "bytes32", "bytes32", "uint256", "uint256"],
+          [REF_RULE, eventId, "0x" + row.contentFingerprint, ruleEpoch, levelEpoch]);
+        await (await ctx.eas.attest({ schema: ctx.schemaUID, data: { recipient: author.address, expirationTime: 0, revocable: true, refUID: ethers.ZeroHash, data, value: 0 } })).wait();
+      }
+      return used;
+    } });
+    const [act] = await bridge.tick({ ...ctx, resolver: racingResolver });
+    expect(act).to.include({ outcome: "attested", recovered: true, reported: true });
+    expect(api.state.reports.map((r) => [r.status, r.attestationUid])).to.deep.equal([["attested", act.uid]]);
+  });
+
   it("P2-F6: a Replay that is not this event (reused evidence) is still rejected, never retried forever", async function () {
     const { author, reviewer, ctx } = await setup();
     const first = await api.add({ author: author.address, reviewer: reviewer.address });

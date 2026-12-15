@@ -210,9 +210,17 @@ async function tick(ctx) {
         return true;
       };
       if (await settleIfUsed()) continue;
+      // A rejection is final. With two workers, another worker's attestation of this event may land
+      // after the check above (BRIDGE-001 P2, review on #68), so every rejection decided from here on
+      // first re-checks the event and settles it as recovery, with this lease's token, if it is used.
+      // A rejection for anything else (e.g. reused evidence) stays a rejection, never retried forever.
+      const reject = async (reason) => {
+        if (await settleIfUsed(true)) return;
+        await report(ev, { status: "rejected", reason }, { ...base, outcome: "rejected", reason });
+      };
       const identity = await core.getIdentity(author);
       if (!identity.exists) {
-        await report(ev, { status: "rejected", reason: "author_no_identity" }, { ...base, outcome: "rejected", reason: "author_no_identity" });
+        await reject("author_no_identity");
         continue;
       }
       let reviewerTier;
@@ -223,7 +231,7 @@ async function tick(ctx) {
         else throw new TransientError(`tier read: ${err.message}`);
       }
       if (BigInt(reviewerTier) < BigInt(minReviewerTier)) {
-        await report(ev, { status: "rejected", reason: "reviewer_tier" }, { ...base, outcome: "rejected", reason: "reviewer_tier" });
+        await reject("reviewer_tier");
         continue;
       }
 
@@ -238,11 +246,7 @@ async function tick(ctx) {
         const name = revertName(err, [resolver.interface, eas.interface]);
         if (!name) throw new TransientError(`attest simulation: ${err.message}`);
         if (name === "StaleAttesterEpoch") throw new TransientError("attester epoch changed since it was read");
-        // Replay can mean that another worker's attestation of this event landed after the check above
-        // (two workers, BRIDGE-001 P2). Then settle it as recovery with this lease's token; a Replay
-        // for anything else (reused evidence) stays a rejection, so it is never retried forever.
-        if (name === "Replay" && await settleIfUsed(true)) continue;
-        await report(ev, { status: "rejected", reason: `resolver:${name}` }, { ...base, outcome: "rejected", reason: `resolver:${name}` });
+        await reject(`resolver:${name}`); // a Replay from another worker's attestation is settled here
         continue;
       }
       if (dryRun) { actions.push({ ...base, outcome: "would_attest", reported: false }); continue; }
