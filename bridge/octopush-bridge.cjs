@@ -19,6 +19,10 @@
 //     previews leased events, with a warning (IR-05).
 //   - An action is `reported: true` only when OctoPush accepted the report (HTTP < 400); a lost report
 //     is `reported: false`, and the lease expiry plus recovery re-report it (IR-05).
+//   - Lease fencing (BRIDGE-001 P2): every result carries the token of the lease it settles, and an
+//     event leased without a valid token is not processed at all. OctoPush refuses a report from a
+//     superseded lease (409), so two workers never overwrite each other; the row's current holder
+//     settles it, through the recovery path if the other worker already attested.
 //   - SEC-04: every attestation carries the bridge's current attester epochs for the rule (the
 //     resolver rejects any other with StaleAttesterEpoch). An epoch that changes between the read
 //     and the send is transient: the event is retried, never rejected for it.
@@ -131,15 +135,18 @@ async function tick(ctx) {
   const deployments = [{ resolver, schemaUID }, ...legacy];
   const knownSchemas = new Set(deployments.map((d) => d.schemaUID));
 
-  const report = async (id, body, record) => {
+  // BRIDGE-001 P2: every result carries the token of the lease it settles. OctoPush refuses a
+  // superseded lease's report (409); the row's current holder settles it, by recovery if needed.
+  const report = async (ev, body, record) => {
     let reported = false;
     if (!dryRun) {
       try {
-        const r = await call(`/outbox/${id}/result`, body);
-        if (r.status >= 400) log(`result ${id} -> HTTP ${r.status}; not reported`);
+        const r = await call(`/outbox/${ev.id}/result`, { ...body, leaseToken: ev.leaseToken });
+        if (r.status === 409) log(`result ${ev.id} -> HTTP 409 (lease superseded or a different result recorded); not reported`);
+        else if (r.status >= 400) log(`result ${ev.id} -> HTTP ${r.status}; not reported`);
         else reported = true;
       } catch (err) {
-        log(`result ${id} not reported (${err.message}); the lease will expire and recovery will re-report`);
+        log(`result ${ev.id} not reported (${err.message}); the lease will expire and recovery will re-report`);
       }
     }
     actions.push({ ...record, reported });
@@ -166,9 +173,16 @@ async function tick(ctx) {
   if (leased.status !== 200) throw new Error(`lease failed: HTTP ${leased.status}`);
   for (const ev of leased.json?.events ?? []) {
     const base = { type: "event", id: ev.id };
+    // BRIDGE-001 P2: without this lease's token nothing done now could be reported, so nothing is done:
+    // no chain write and no report; the lease expires and OctoPush hands the event out again.
+    if (typeof ev.leaseToken !== "string" || !UUID.test(ev.leaseToken)) {
+      log(`event ${ev.id}: no valid lease token; not processed`);
+      actions.push({ ...base, outcome: "retry_later", reason: "lease_token_missing" });
+      continue;
+    }
     try {
       if (!issuerSignatureValid(ethers, ev, issuerAddress)) {
-        await report(ev.id, { status: "rejected", reason: "issuer_signature_invalid" }, { ...base, outcome: "rejected", reason: "issuer_signature_invalid" });
+        await report(ev, { status: "rejected", reason: "issuer_signature_invalid" }, { ...base, outcome: "rejected", reason: "issuer_signature_invalid" });
         continue;
       }
       const msg = reviewMessage(ethers, ev);
@@ -181,16 +195,16 @@ async function tick(ctx) {
       if (used) {
         const existing = await findOwnAttestation(author, eventId);
         if (existing) {
-          await report(ev.id, { status: "attested", attestationUid: existing.uid, txHash: existing.txHash },
+          await report(ev, { status: "attested", attestationUid: existing.uid, txHash: existing.txHash },
             { ...base, outcome: "attested", uid: existing.uid, recovered: true });
         } else {
-          await report(ev.id, { status: "rejected", reason: "event_already_used" }, { ...base, outcome: "rejected", reason: "event_already_used" });
+          await report(ev, { status: "rejected", reason: "event_already_used" }, { ...base, outcome: "rejected", reason: "event_already_used" });
         }
         continue;
       }
       const identity = await core.getIdentity(author);
       if (!identity.exists) {
-        await report(ev.id, { status: "rejected", reason: "author_no_identity" }, { ...base, outcome: "rejected", reason: "author_no_identity" });
+        await report(ev, { status: "rejected", reason: "author_no_identity" }, { ...base, outcome: "rejected", reason: "author_no_identity" });
         continue;
       }
       let reviewerTier;
@@ -201,7 +215,7 @@ async function tick(ctx) {
         else throw new TransientError(`tier read: ${err.message}`);
       }
       if (BigInt(reviewerTier) < BigInt(minReviewerTier)) {
-        await report(ev.id, { status: "rejected", reason: "reviewer_tier" }, { ...base, outcome: "rejected", reason: "reviewer_tier" });
+        await report(ev, { status: "rejected", reason: "reviewer_tier" }, { ...base, outcome: "rejected", reason: "reviewer_tier" });
         continue;
       }
 
@@ -216,7 +230,7 @@ async function tick(ctx) {
         const name = revertName(err, [resolver.interface, eas.interface]);
         if (!name) throw new TransientError(`attest simulation: ${err.message}`);
         if (name === "StaleAttesterEpoch") throw new TransientError("attester epoch changed since it was read");
-        await report(ev.id, { status: "rejected", reason: `resolver:${name}` }, { ...base, outcome: "rejected", reason: `resolver:${name}` });
+        await report(ev, { status: "rejected", reason: `resolver:${name}` }, { ...base, outcome: "rejected", reason: `resolver:${name}` });
         continue;
       }
       if (dryRun) { actions.push({ ...base, outcome: "would_attest", reported: false }); continue; }
@@ -224,7 +238,7 @@ async function tick(ctx) {
       const rc = await tx.wait();
       const attested = rc.logs.map((l) => { try { return eas.interface.parseLog(l); } catch { return null; } })
         .find((l) => l && l.name === "Attested");
-      await report(ev.id, { status: "attested", attestationUid: attested.args.uid, txHash: tx.hash },
+      await report(ev, { status: "attested", attestationUid: attested.args.uid, txHash: tx.hash },
         { ...base, outcome: "attested", uid: attested.args.uid });
       log(`attested ${ev.id} -> ${attested.args.uid}`);
     } catch (err) {
