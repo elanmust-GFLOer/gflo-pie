@@ -35,7 +35,22 @@ function bridgeOutcome(leaseEvent, issuer) {
 }
 
 // An independent reading of the octopush:proof:v1 rules (the vector's `rules`), in OctoPush's check
-// order. It shares no code with OctoPush or with the generator's signing path.
+// order. It shares no code with OctoPush or with the generator: not its canonicalizer, not its keys.
+
+// RFC 8785 for this flat profile, serialized independently of the generator's string builder: copy the
+// values into a new object in UTF-16 code-unit key order and let JSON.stringify write it. Only strings
+// and safe integers are allowed, and no envelope key is an array index, so insertion order is output order.
+function independentCanonical(obj) {
+  const sorted = {};
+  for (const k of Object.keys(obj).sort()) {
+    if (/^(0|[1-9]\d*)$/.test(k)) throw new Error("canon: index-like key " + k);
+    const v = obj[k];
+    if (!(typeof v === "string" || (typeof v === "number" && Number.isSafeInteger(v)))) throw new Error("canon: unsupported value at " + k);
+    sorted[k] = v;
+  }
+  return JSON.stringify(sorted);
+}
+
 const ENVELOPE_KEYS = ["v", "typ", "domain", "alg", "kid", "keyVersion", "issuer", "aud", "eventType", "reviewId",
   "roomId", "roomMessageId", "authorId", "reviewerId", "version", "contentSha256", "reviewedAt", "issuedAt"];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -72,7 +87,7 @@ function referenceVerify({ envelope, signature, pinnedKeys, revokedKids, expecte
   const sig = Buffer.from(signature, "base64url"), pub = Buffer.from(key.publicKeyB64url, "base64url");
   if (sig.length !== 64 || pub.length !== 32) return "bad_key_or_sig_length";
   const publicKey = crypto.createPublicKey({ key: Buffer.concat([SPKI_ED25519_PREFIX, pub]), format: "der", type: "spki" });
-  const pre = Buffer.from(envelope.domain + "\n" + gen.canonicalize(envelope), "utf8");
+  const pre = Buffer.from(envelope.domain + "\n" + independentCanonical(envelope), "utf8");
   return crypto.verify(null, pre, publicKey, sig) ? "accept" : "bad_signature";
 }
 
@@ -140,7 +155,8 @@ describe("BRIDGE-001 P1 — golden vectors at the OctoPush ⇄ GFLO bridge bound
   });
 
   describe("octopush-proof-envelope-v1 (Ed25519; consumers: OctoPush verifyEnvelope, gflo-ea)", function () {
-    it("E00 canonical bytes and envelopeSha256 follow the stated rules", function () {
+    it("E00 canonical bytes and envelopeSha256 follow the stated rules, by two independent serializers", function () {
+      expect(independentCanonical(ENVELOPE.envelope)).to.equal(ENVELOPE.canonical);
       expect(gen.canonicalize(ENVELOPE.envelope)).to.equal(ENVELOPE.canonical);
       const keys = Object.keys(JSON.parse(ENVELOPE.canonical));
       expect(keys).to.deep.equal([...keys].sort());
