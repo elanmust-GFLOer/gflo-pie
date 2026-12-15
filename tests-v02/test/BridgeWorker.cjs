@@ -83,9 +83,9 @@ function startOctoPush({ issuer }) {
     }
     return send(404, { error: "NOT_FOUND" });
   });
-  const add = async ({ author, reviewer, signer = issuer, version = "agent-v1" }) => {
+  const add = async ({ author, reviewer, signer = issuer, version = "agent-v1", contentFingerprint = randomBytes(32).toString("hex") }) => {
     const row = { id: randomUUID(), reviewId: randomUUID(), roomMessageId: randomUUID(),
-      contentFingerprint: randomBytes(32).toString("hex"), version, authorWallet: author.toLowerCase(),
+      contentFingerprint, version, authorWallet: author.toLowerCase(),
       reviewerWallet: reviewer.toLowerCase(), reviewedAt: Math.floor(Date.now() / 1000), status: "ready" };
     row.issuerSignature = await signer.signTypedData(bridge.ISSUER_DOMAIN, bridge.REVIEW_EVENT_TYPES, bridge.reviewMessage(ethers, row));
     rows.set(row.id, row);
@@ -271,6 +271,38 @@ describe("DESIGN-005 — GFLO bridge worker (OctoPush review events → EAS)", f
     expect(await bridge.tick(ctx)).to.deep.equal([{ type: "event", id: row.id, outcome: "retry_later", reason: "lease_token_missing" }]);
     expect(await resolver.usedEvents(ethers.keccak256(ethers.toUtf8Bytes(row.reviewId)))).to.equal(false);
     expect(api.state.reportTokens).to.deep.equal([]);
+  });
+
+  // Copilot review on #68: a superseded worker's attestation that lands after this worker's usedEvents
+  // check makes the simulation revert with Replay. Written before the fix; failed on the earlier bridge.
+  it("P2-F5: another worker's attestation landing between the usedEvents check and the simulation is settled as recovery", async function () {
+    const { author, reviewer, resolver, ctx } = await setup();
+    const row = await api.add({ author: author.address, reviewer: reviewer.address });
+    const eventId = ethers.keccak256(ethers.toUtf8Bytes(row.reviewId));
+    let landed = false;
+    const racingResolver = new Proxy(resolver, { get: (target, prop) => prop !== "usedEvents" ? target[prop] : async (id) => {
+      const used = await target.usedEvents(id);
+      if (!landed) {                                              // the superseded worker's tx confirms right after this read
+        landed = true;
+        const [ruleEpoch, levelEpoch] = await attesterEpochs(resolver, REF_RULE, await ctx.eas.runner.getAddress());
+        const data = ethers.AbiCoder.defaultAbiCoder().encode(["bytes32", "bytes32", "bytes32", "uint256", "uint256"],
+          [REF_RULE, eventId, "0x" + row.contentFingerprint, ruleEpoch, levelEpoch]);
+        await (await ctx.eas.attest({ schema: ctx.schemaUID, data: { recipient: author.address, expirationTime: 0, revocable: true, refUID: ethers.ZeroHash, data, value: 0 } })).wait();
+      }
+      return used;
+    } });
+    const [act] = await bridge.tick({ ...ctx, resolver: racingResolver });
+    expect(act).to.include({ outcome: "attested", recovered: true, reported: true });
+    expect(api.state.reports.map((r) => [r.status, r.attestationUid])).to.deep.equal([["attested", act.uid]]);
+    expect((await ctx.eas.queryFilter(ctx.eas.filters.Attested(author.address))).length).to.equal(1);
+  });
+
+  it("P2-F6: a Replay that is not this event (reused evidence) is still rejected, never retried forever", async function () {
+    const { author, reviewer, ctx } = await setup();
+    const first = await api.add({ author: author.address, reviewer: reviewer.address });
+    await bridge.tick(ctx);
+    const copy = await api.add({ author: author.address, reviewer: reviewer.address, contentFingerprint: first.contentFingerprint });
+    expect(await bridge.tick(ctx)).to.deep.equal([{ type: "event", id: copy.id, outcome: "rejected", reason: "resolver:Replay", reported: true }]);
   });
 
   it("review fix: finalizes its own grants after the challenge period, so XP actually lands", async function () {

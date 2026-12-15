@@ -190,18 +190,26 @@ async function tick(ctx) {
       // Recovery first: an attestation that already exists must be reported, whatever the
       // eligibility of a NEW attestation would be now (e.g. the reviewer's tier dropped since).
       const eventId = msg.reviewId;
-      let used = false;
-      for (const d of deployments) if (await d.resolver.usedEvents(eventId)) { used = true; break; }
-      if (used) {
+      // Settles an event that is already used on chain: reports this bridge's attestation (recovery),
+      // or rejects it as used elsewhere. Returns false while the event is unused. `racing`: the event
+      // became used after it was checked (another worker); if this bridge's attestation is not
+      // visible yet, leave the event to the next tick's recovery instead of rejecting it.
+      const settleIfUsed = async (racing = false) => {
+        let used = false;
+        for (const d of deployments) if (await d.resolver.usedEvents(eventId)) { used = true; break; }
+        if (!used) return false;
         const existing = await findOwnAttestation(author, eventId);
         if (existing) {
           await report(ev, { status: "attested", attestationUid: existing.uid, txHash: existing.txHash },
             { ...base, outcome: "attested", uid: existing.uid, recovered: true });
+        } else if (racing) {
+          throw new TransientError("event used meanwhile, attestation not visible yet; recovery will settle it");
         } else {
           await report(ev, { status: "rejected", reason: "event_already_used" }, { ...base, outcome: "rejected", reason: "event_already_used" });
         }
-        continue;
-      }
+        return true;
+      };
+      if (await settleIfUsed()) continue;
       const identity = await core.getIdentity(author);
       if (!identity.exists) {
         await report(ev, { status: "rejected", reason: "author_no_identity" }, { ...base, outcome: "rejected", reason: "author_no_identity" });
@@ -230,6 +238,10 @@ async function tick(ctx) {
         const name = revertName(err, [resolver.interface, eas.interface]);
         if (!name) throw new TransientError(`attest simulation: ${err.message}`);
         if (name === "StaleAttesterEpoch") throw new TransientError("attester epoch changed since it was read");
+        // Replay can mean that another worker's attestation of this event landed after the check above
+        // (two workers, BRIDGE-001 P2). Then settle it as recovery with this lease's token; a Replay
+        // for anything else (reused evidence) stays a rejection, so it is never retried forever.
+        if (name === "Replay" && await settleIfUsed(true)) continue;
         await report(ev, { status: "rejected", reason: `resolver:${name}` }, { ...base, outcome: "rejected", reason: `resolver:${name}` });
         continue;
       }
