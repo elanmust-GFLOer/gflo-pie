@@ -16,6 +16,7 @@ const read = (name) => fs.readFileSync(path.join(gen.VECTOR_DIR, name), "utf8");
 const sha256Hex = (data) => crypto.createHash("sha256").update(data).digest("hex");
 const EVENT = JSON.parse(read(gen.EVENT_FILE));
 const ENVELOPE = JSON.parse(read(gen.ENVELOPE_FILE));
+const EDGES = JSON.parse(read(gen.EDGES_FILE));
 
 // The signing row and the lease event must describe the same review (snake_case vs camelCase wire).
 const FIELD_MAP = {
@@ -53,8 +54,15 @@ function independentCanonical(obj) {
 
 const ENVELOPE_KEYS = ["v", "typ", "domain", "alg", "kid", "keyVersion", "issuer", "aud", "eventType", "reviewId",
   "roomId", "roomMessageId", "authorId", "reviewerId", "version", "contentSha256", "reviewedAt", "issuedAt"];
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?Z$/;
+// Field rules as fixed by octopush-proof-envelope-v1-edges: the UUID regex literal and a timestamp that
+// is a real UTC calendar time (it round-trips through toISOString).
+const UUID = new RegExp(EDGES.rules.uuid);
+const ISO = new RegExp(EDGES.rules.timestamp);
+const isTime = (s) => {
+  if (typeof s !== "string" || !ISO.test(s)) return false;
+  const ms = Date.parse(s);
+  return Number.isFinite(ms) && new Date(ms).toISOString() === (s.length === 20 ? s.slice(0, 19) + ".000Z" : s);
+};
 const SKEW_MS = ENVELOPE.rules.clockSkewSeconds * 1000;
 const SPKI_ED25519_PREFIX = Buffer.from("302a300506032b6570032100", "hex");
 
@@ -69,7 +77,7 @@ function schemaOk(e) {
     ["reviewId", "roomId", "roomMessageId", "authorId", "reviewerId"].every((k) => typeof e[k] === "string" && UUID.test(e[k])) &&
     typeof e.version === "string" && e.version.length >= 1 && e.version.length <= 120 &&
     typeof e.contentSha256 === "string" && /^[0-9a-f]{64}$/.test(e.contentSha256) &&
-    ISO.test(e.reviewedAt) && ISO.test(e.issuedAt);
+    isTime(e.reviewedAt) && isTime(e.issuedAt);
 }
 
 function referenceVerify({ envelope, signature, pinnedKeys, revokedKids, expectedAuthorId, verifyAt }) {
@@ -96,7 +104,7 @@ describe("BRIDGE-001 P1 — golden vectors at the OctoPush ⇄ GFLO bridge bound
     const fresh = gen.buildVectors();
     for (const [name, text] of Object.entries(fresh)) expect(read(name), name).to.equal(text);
     const sums = read(gen.SUMS_FILE).trim().split("\n").map((l) => l.split("  "));
-    expect(sums.map(([, f]) => f)).to.deep.equal([gen.EVENT_FILE, gen.ENVELOPE_FILE]);
+    expect(sums.map(([, f]) => f)).to.deep.equal([gen.EVENT_FILE, gen.ENVELOPE_FILE, gen.EDGES_FILE]);
     for (const [digest, file] of sums) expect(sha256Hex(Buffer.from(read(file), "utf8")), file).to.equal(digest);
   });
 
@@ -177,6 +185,18 @@ describe("BRIDGE-001 P1 — golden vectors at the OctoPush ⇄ GFLO bridge bound
         .to.deep.equal([r.review_id, r.room_message_id, r.reviewer_id, r.version, r.content_fingerprint]);
       expect(Date.parse(e.reviewedAt) / 1000).to.equal(r.reviewed_at);
     });
+
+    it("E00d the edges file pins the same key and its rules as literals", function () {
+      expect(EDGES.key.pinned).to.deep.equal(ENVELOPE.key.pinned);
+      expect([EDGES.rules.uuid, EDGES.rules.timestamp]).to.deep.equal([gen.UUID_RULE, gen.TIME_RULE]);
+      expect(EDGES.cases.map((c) => c.rule).sort()).to.include.members(["uuid", "timestamp"]);
+    });
+
+    for (const c of EDGES.cases) {
+      it(`${c.id} ${c.name} -> ${c.expectedReason} (edges)`, function () {
+        expect(referenceVerify(c)).to.equal(c.expectedReason);
+      });
+    }
 
     for (const n of ENVELOPE.negative) {
       it(`${n.id} ${n.name} → ${n.expectedReason}`, function () {

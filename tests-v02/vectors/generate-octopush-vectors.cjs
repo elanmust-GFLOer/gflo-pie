@@ -20,6 +20,7 @@ const { ethers } = require("ethers");
 const VECTOR_DIR = path.join(__dirname, "..", "..", "docs", "schemas", "vectors");
 const EVENT_FILE = "octopush-review-event-v1.json";
 const ENVELOPE_FILE = "octopush-proof-envelope-v1.json";
+const EDGES_FILE = "octopush-proof-envelope-v1-edges.json";
 const SUMS_FILE = "SHA256SUMS";
 
 const LABELS = {
@@ -288,16 +289,68 @@ function proofEnvelopeVector() {
   };
 }
 
+// ── octopush-proof-envelope-v1-edges (field rules at their boundaries) ──
+// The v1 rules say "UUID" and "ISO timestamp" without fixing the edges, and a differential run found
+// the two implementations disagreeing there (OctoPush accepted 2026-02-30 and UUID-like values that
+// gflo-ea rejected, and the reverse). This file fixes the v1 field rules without changing the v1 wire
+// format or the v1 file's bytes. Every case is re-signed by the vector key, so only the rule decides.
+const UUID_RULE = "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$";
+const TIME_RULE = "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{3})?Z$";
+
+function proofEnvelopeEdgesVector() {
+  const v1 = proofEnvelopeVector();
+  const key = receiptKey(LABELS.receipt);
+  const pinned = v1.key.pinned;
+  const signWith = (env) => crypto.sign(null, preimage(env), key.privateKey).toString("base64url");
+  const kase = (id, name, rule, patch, expectedReason, verifyAt = v1.verifyAt) => {
+    const envelope = { ...v1.envelope, ...patch };
+    return { id, name, rule, expectedReason, envelope, signature: signWith(envelope), pinnedKeys: [pinned], revokedKids: [], verifyAt };
+  };
+  const ROOM = v1.envelope.roomId; // c1d2e3f4-a5b6-4c7d-9e8f-0a1b2c3d4e5f
+  const cases = [
+    kase("X01", "UUID version nibble 0", "uuid", { roomId: ROOM.replace("-4c7d-", "-0c7d-") }, "schema"),
+    kase("X02", "UUID variant nibble 0", "uuid", { roomId: ROOM.replace("-9e8f-", "-0e8f-") }, "schema"),
+    kase("X03", "UUID version nibble 9", "uuid", { roomId: ROOM.replace("-4c7d-", "-9c7d-") }, "schema"),
+    kase("X04", "nil UUID", "uuid", { roomId: "00000000-0000-0000-0000-000000000000" }, "accept"),
+    kase("X05", "max UUID, lowercase", "uuid", { roomId: "ffffffff-ffff-ffff-ffff-ffffffffffff" }, "accept"),
+    kase("X06", "max UUID, uppercase (not in the rule's literal)", "uuid", { roomId: "FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFFF" }, "schema"),
+    kase("X07", "version-4 UUID in uppercase", "uuid", { reviewId: v1.envelope.reviewId.toUpperCase() }, "accept"),
+    kase("X08", "reviewedAt on February 30", "timestamp", { reviewedAt: "2026-02-30T09:00:00.000Z" }, "schema"),
+    kase("X09", "reviewedAt at 24:00", "timestamp", { reviewedAt: "2026-12-15T24:00:00.000Z" }, "schema"),
+    kase("X10", "reviewedAt at a leap second 23:59:60", "timestamp", { reviewedAt: "2026-12-14T23:59:60.000Z" }, "schema"),
+    kase("X11", "reviewedAt in month 13", "timestamp", { reviewedAt: "2026-13-01T00:00:00.000Z" }, "schema"),
+    kase("X12", "reviewedAt on February 29 of a common year", "timestamp", { reviewedAt: "2027-02-29T00:00:00.000Z" }, "schema"),
+    kase("X13", "issued on February 29 of a leap year", "timestamp",
+      { reviewedAt: "2028-02-29T09:59:00.000Z", issuedAt: "2028-02-29T10:00:00.000Z" }, "accept", "2028-02-29T10:00:00.000Z"),
+    kase("X14", "issuedAt without milliseconds", "timestamp", { issuedAt: "2026-12-15T09:00:05Z" }, "accept"),
+    kase("X15", "issuedAt on February 30", "timestamp", { issuedAt: "2026-02-30T09:00:05.000Z" }, "schema"),
+  ];
+  return {
+    vector: "octopush-proof-envelope-v1-edges",
+    status: "TEST ONLY. Same synthetic key as octopush-proof-envelope-v1. Fixes the v1 field rules at their boundaries; the v1 wire format and the v1 file are unchanged.",
+    rules: {
+      uuid: UUID_RULE,
+      uuidNote: "The UUID check of octopush-huaios (zod 4 string().uuid(), RFC 9562): version 1-8, variant 8/9/a/b, either letter case; plus the nil and max UUIDs, lowercase only (the regex literal). Applies to reviewId, roomId, roomMessageId, authorId and reviewerId.",
+      timestamp: TIME_RULE,
+      timestampNote: "Applies to reviewedAt and issuedAt. The value must also be a real UTC calendar time: new Date(Date.parse(s)).toISOString() equals s, with .000 inserted when s has no milliseconds. So no February 30, no 24:00, no leap second 23:59:60, no month 13; a February 29 only in a leap year.",
+      outcome: "A value outside a rule is \"schema\", whatever the signature. \"accept\" cases must pass every v1 check.",
+    },
+    key: { derivation: v1.key.derivation, secretLabel: v1.key.secretLabel, pinned },
+    cases,
+  };
+}
+
 function buildVectors() {
   const files = {
     [EVENT_FILE]: JSON.stringify(reviewEventVector(), null, 2) + "\n",
     [ENVELOPE_FILE]: JSON.stringify(proofEnvelopeVector(), null, 2) + "\n",
+    [EDGES_FILE]: JSON.stringify(proofEnvelopeEdgesVector(), null, 2) + "\n",
   };
-  files[SUMS_FILE] = [EVENT_FILE, ENVELOPE_FILE].map((f) => `${sha256Hex(Buffer.from(files[f], "utf8"))}  ${f}\n`).join("");
+  files[SUMS_FILE] = [EVENT_FILE, ENVELOPE_FILE, EDGES_FILE].map((f) => `${sha256Hex(Buffer.from(files[f], "utf8"))}  ${f}\n`).join("");
   return files;
 }
 
-module.exports = { buildVectors, canonicalize, VECTOR_DIR, EVENT_FILE, ENVELOPE_FILE, SUMS_FILE };
+module.exports = { buildVectors, canonicalize, VECTOR_DIR, EVENT_FILE, ENVELOPE_FILE, EDGES_FILE, SUMS_FILE, UUID_RULE, TIME_RULE };
 
 if (require.main === module) {
   const mode = process.argv[2];
