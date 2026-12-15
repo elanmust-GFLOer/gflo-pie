@@ -23,7 +23,9 @@ const addr = (c) => c.getAddress();
 // ── Mock OctoPush bridge API ────────────────────────────────
 function startOctoPush({ issuer }) {
   const rows = new Map();
-  const state = { failNextResult: false, reports: [], leaseCalls: 0 };
+  // onResult: a one-shot hook that runs when the next result arrives, to model what happened at
+  // OctoPush while the bridge was attesting (another worker re-leased the row, the source was deleted).
+  const state = { failNextResult: false, reports: [], reportTokens: [], leaseCalls: 0, omitLeaseToken: false, onResult: null };
   const server = http.createServer(async (req, res) => {
     let body = "";
     for await (const chunk of req) body += chunk;
@@ -37,10 +39,10 @@ function startOctoPush({ issuer }) {
       for (const r of rows.values()) {
         if (events.length >= json.limit) break;
         if (r.status === "ready" || (r.status === "leased" && r.leaseExpired)) {
-          r.status = "leased"; r.leaseExpired = false;
+          r.status = "leased"; r.leaseExpired = false; r.leaseToken = randomUUID(); // every lease gets a new token
           events.push({ id: r.id, reviewId: r.reviewId, roomMessageId: r.roomMessageId, contentFingerprint: r.contentFingerprint,
             version: r.version, authorWallet: r.authorWallet, reviewerWallet: r.reviewerWallet, reviewedAt: r.reviewedAt,
-            issuerSignature: r.issuerSignature });
+            issuerSignature: r.issuerSignature, ...(state.omitLeaseToken ? {} : { leaseToken: r.leaseToken }) });
         }
       }
       return send(200, { events });
@@ -49,12 +51,23 @@ function startOctoPush({ issuer }) {
       const r = rows.get(m[1]);
       if (!r) return send(404, { error: "NOT_FOUND" });
       if (state.failNextResult) { state.failNextResult = false; return send(503, { error: "BRIDGE_UNAVAILABLE" }); }
-      if (r.status !== "leased") {
-        const same = r.result && JSON.stringify(r.result) === JSON.stringify(json);
-        return same ? send(200, { result: "noop" }) : send(409, { error: "CONFLICT" });
+      if (state.onResult) { const hook = state.onResult; state.onResult = null; hook(r); }
+      // gflo_report_outbox_result with lease-token fencing (BRIDGE-001 P2, octopush-huaios).
+      const { leaseToken, ...result } = json;
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(leaseToken ?? "")) return send(400, { error: "INVALID_BODY" });
+      state.reportTokens.push({ id: r.id, leaseToken });
+      if (r.status === "leased") {
+        if (leaseToken !== r.leaseToken) return send(409, { error: "CONFLICT" }); // a superseded lease
+        r.status = result.status; r.result = result; state.reports.push({ id: r.id, ...result });
+        return send(200, { result: "ok" });
       }
-      r.status = json.status; r.result = json; state.reports.push({ id: r.id, ...json });
-      return send(200, { result: "ok" });
+      if (r.status === "source_deleted" && !r.result && leaseToken === r.leaseToken) { // in flight at deletion
+        if (result.status !== "attested") return send(200, { result: "noop" });
+        r.status = "attested"; r.result = result; state.reports.push({ id: r.id, ...result });
+        return send(200, { result: "ok" });
+      }
+      const same = r.result && JSON.stringify(r.result) === JSON.stringify(result);
+      return same ? send(200, { result: "noop" }) : send(409, { error: "CONFLICT" });
     }
     if (req.url === "/outbox/revocations/lease") {
       state.leaseCalls++;
@@ -70,9 +83,9 @@ function startOctoPush({ issuer }) {
     }
     return send(404, { error: "NOT_FOUND" });
   });
-  const add = async ({ author, reviewer, signer = issuer, version = "agent-v1" }) => {
+  const add = async ({ author, reviewer, signer = issuer, version = "agent-v1", contentFingerprint = randomBytes(32).toString("hex") }) => {
     const row = { id: randomUUID(), reviewId: randomUUID(), roomMessageId: randomUUID(),
-      contentFingerprint: randomBytes(32).toString("hex"), version, authorWallet: author.toLowerCase(),
+      contentFingerprint, version, authorWallet: author.toLowerCase(),
       reviewerWallet: reviewer.toLowerCase(), reviewedAt: Math.floor(Date.now() / 1000), status: "ready" };
     row.issuerSignature = await signer.signTypedData(bridge.ISSUER_DOMAIN, bridge.REVIEW_EVENT_TYPES, bridge.reviewMessage(ethers, row));
     rows.set(row.id, row);
@@ -210,6 +223,109 @@ describe("DESIGN-005 — GFLO bridge worker (OctoPush review events → EAS)", f
     expect((await resolver.grants(uid)).status).to.equal(3n); // REVOKED
     expect(api.rows.get(row.id).revocationTx).to.match(/^0x[0-9a-f]{64}$/);
     expect(await bridge.tick(ctx)).to.deep.equal([]);
+  });
+
+  // ── BRIDGE-001 P2: lease-token fencing ─────────────────────
+  // The expectations below were written before the bridge change; each case failed on the earlier bridge.
+  it("P2-F1: every result report carries the token of the lease it settles", async function () {
+    const { author, reviewer, ctx } = await setup();
+    const ok = await api.add({ author: author.address, reviewer: reviewer.address });
+    const forged = await api.add({ author: author.address, reviewer: reviewer.address, signer: ethers.Wallet.createRandom() });
+    await bridge.tick(ctx);
+    expect(api.state.reportTokens.map((t) => t.id).sort()).to.deep.equal([ok.id, forged.id].sort());
+    for (const t of api.state.reportTokens) expect(t.leaseToken).to.equal(api.rows.get(t.id).leaseToken);
+    expect(api.state.reports.map((r) => r.status).sort()).to.deep.equal(["attested", "rejected"]);
+  });
+
+  it("P2-F2: a report from a superseded lease is refused; the next holder's recovery settles the row with the one attestation", async function () {
+    const { author, reviewer, ctx } = await setup();
+    const row = await api.add({ author: author.address, reviewer: reviewer.address });
+    api.state.onResult = (r) => { r.leaseToken = randomUUID(); }; // meanwhile the lease expired and another worker took it
+    const [first] = await bridge.tick(ctx);
+    expect(first).to.include({ outcome: "attested", reported: false });
+    expect(api.state.reports).to.deep.equal([]);                  // the stale lease settled nothing
+    expect(api.rows.get(row.id).status).to.equal("leased");
+    api.rows.get(row.id).leaseExpired = true;                     // that lease expires too; the row is handed out again
+    const [second] = await bridge.tick(ctx);
+    expect(second).to.include({ outcome: "attested", recovered: true, uid: first.uid, reported: true });
+    expect(api.state.reports.map((r) => [r.status, r.attestationUid])).to.deep.equal([["attested", first.uid]]);
+    expect((await ctx.eas.queryFilter(ctx.eas.filters.Attested(author.address))).length).to.equal(1); // never attested twice
+  });
+
+  it("P2-F3: if the source is deleted while the event is in flight, the attestation is recorded and revoked in the same tick", async function () {
+    const { author, reviewer, resolver, ctx } = await setup();
+    const row = await api.add({ author: author.address, reviewer: reviewer.address });
+    api.state.onResult = (r) => { r.status = "source_deleted"; r.sourceDeleted = true; }; // the author deleted the task meanwhile
+    const acts = await bridge.tick(ctx);
+    const att = acts.find((a) => a.type === "event");
+    expect(att).to.include({ outcome: "attested", reported: true });
+    expect(acts.find((a) => a.type === "revocation")).to.include({ outcome: "revoked", uid: att.uid, reported: true });
+    expect((await resolver.grants(att.uid)).status).to.equal(3n); // REVOKED
+    expect(api.rows.get(row.id).revocationTx).to.match(/^0x[0-9a-f]{64}$/);
+  });
+
+  it("P2-F4: an event without a lease token is never attested and never reported", async function () {
+    const { author, reviewer, resolver, ctx } = await setup();
+    api.state.omitLeaseToken = true;
+    const row = await api.add({ author: author.address, reviewer: reviewer.address });
+    expect(await bridge.tick(ctx)).to.deep.equal([{ type: "event", id: row.id, outcome: "retry_later", reason: "lease_token_missing" }]);
+    expect(await resolver.usedEvents(ethers.keccak256(ethers.toUtf8Bytes(row.reviewId)))).to.equal(false);
+    expect(api.state.reportTokens).to.deep.equal([]);
+  });
+
+  // Copilot review on #68: a superseded worker's attestation that lands after this worker's usedEvents
+  // check makes the simulation revert with Replay. Written before the fix; failed on the earlier bridge.
+  it("P2-F5: another worker's attestation landing between the usedEvents check and the simulation is settled as recovery", async function () {
+    const { author, reviewer, resolver, ctx } = await setup();
+    const row = await api.add({ author: author.address, reviewer: reviewer.address });
+    const eventId = ethers.keccak256(ethers.toUtf8Bytes(row.reviewId));
+    let landed = false;
+    const racingResolver = new Proxy(resolver, { get: (target, prop) => prop !== "usedEvents" ? target[prop] : async (id) => {
+      const used = await target.usedEvents(id);
+      if (!landed) {                                              // the superseded worker's tx confirms right after this read
+        landed = true;
+        const [ruleEpoch, levelEpoch] = await attesterEpochs(resolver, REF_RULE, await ctx.eas.runner.getAddress());
+        const data = ethers.AbiCoder.defaultAbiCoder().encode(["bytes32", "bytes32", "bytes32", "uint256", "uint256"],
+          [REF_RULE, eventId, "0x" + row.contentFingerprint, ruleEpoch, levelEpoch]);
+        await (await ctx.eas.attest({ schema: ctx.schemaUID, data: { recipient: author.address, expirationTime: 0, revocable: true, refUID: ethers.ZeroHash, data, value: 0 } })).wait();
+      }
+      return used;
+    } });
+    const [act] = await bridge.tick({ ...ctx, resolver: racingResolver });
+    expect(act).to.include({ outcome: "attested", recovered: true, reported: true });
+    expect(api.state.reports.map((r) => [r.status, r.attestationUid])).to.deep.equal([["attested", act.uid]]);
+    expect((await ctx.eas.queryFilter(ctx.eas.filters.Attested(author.address))).length).to.equal(1);
+  });
+
+  // Copilot review on #68 (second pass): the same race, but the rejection comes from the bridge's own
+  // policy (reviewer tier) before any simulation. Written before the fix; failed on the earlier bridge.
+  it("P2-F7: another worker's attestation landing before a tier rejection is settled as recovery, not rejected", async function () {
+    const { author, newbie, resolver, ctx } = await setup();      // newbie: effective tier 0, below minReviewerTier
+    const row = await api.add({ author: author.address, reviewer: newbie.address });
+    const eventId = ethers.keccak256(ethers.toUtf8Bytes(row.reviewId));
+    let landed = false;
+    const racingResolver = new Proxy(resolver, { get: (target, prop) => prop !== "usedEvents" ? target[prop] : async (id) => {
+      const used = await target.usedEvents(id);
+      if (!landed) {                                              // the superseded worker's tx confirms right after this read
+        landed = true;
+        const [ruleEpoch, levelEpoch] = await attesterEpochs(resolver, REF_RULE, await ctx.eas.runner.getAddress());
+        const data = ethers.AbiCoder.defaultAbiCoder().encode(["bytes32", "bytes32", "bytes32", "uint256", "uint256"],
+          [REF_RULE, eventId, "0x" + row.contentFingerprint, ruleEpoch, levelEpoch]);
+        await (await ctx.eas.attest({ schema: ctx.schemaUID, data: { recipient: author.address, expirationTime: 0, revocable: true, refUID: ethers.ZeroHash, data, value: 0 } })).wait();
+      }
+      return used;
+    } });
+    const [act] = await bridge.tick({ ...ctx, resolver: racingResolver });
+    expect(act).to.include({ outcome: "attested", recovered: true, reported: true });
+    expect(api.state.reports.map((r) => [r.status, r.attestationUid])).to.deep.equal([["attested", act.uid]]);
+  });
+
+  it("P2-F6: a Replay that is not this event (reused evidence) is still rejected, never retried forever", async function () {
+    const { author, reviewer, ctx } = await setup();
+    const first = await api.add({ author: author.address, reviewer: reviewer.address });
+    await bridge.tick(ctx);
+    const copy = await api.add({ author: author.address, reviewer: reviewer.address, contentFingerprint: first.contentFingerprint });
+    expect(await bridge.tick(ctx)).to.deep.equal([{ type: "event", id: copy.id, outcome: "rejected", reason: "resolver:Replay", reported: true }]);
   });
 
   it("review fix: finalizes its own grants after the challenge period, so XP actually lands", async function () {

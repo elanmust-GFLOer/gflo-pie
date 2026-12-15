@@ -34,3 +34,13 @@ recovered by finding the bridge's own earlier attestation, so an event is never 
 ```sh
 cd bridge && npm install && npm start
 ```
+
+### Single writer (owner decision, 2026-12-15)
+
+Run **exactly one** live bridge worker.
+- **Railway:** one replica, with no overlapping deploys.
+- **`BRIDGE_ONCE`:** never run it, live, beside a running worker.
+
+**Why.** Lease fencing (BRIDGE-001 P2) stops a superseded lease from settling a row. But with two writers, a superseded worker's attestation can still confirm after the current holder's rejection, and its UID is then left unrecorded and unrevocable. Reads cannot close that race; it needs durable reconciliation ([#69](https://github.com/elanmust-GFLOer/gflo-pie/issues/69)).
+
+**When this rule may be lifted:** only after #69 is done.
