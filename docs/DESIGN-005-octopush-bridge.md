@@ -226,3 +226,8 @@ running several workers.
 **Reproduced on the earlier code:**
 - R1: a superseded lease's `rejected` was accepted, and the new holder's attested report then got `CONFLICT`.
 - R2: the in-flight attestation got `CONFLICT` and never reached the revocation lease.
+
+**Residual race and the operating rule:**
+- **The race.** With two live workers, a superseded worker's attestation can confirm after the current holder's rejection, and its report then gets `CONFLICT`. This is not introduced by P2: it is reproduced on the earlier code as R1, and P2-F5/F7 only narrow it.
+- **The rule (owner decision, 2026-12-15).** The bridge runs as a **single writer** (`bridge/README.md`).
+- **The fix.** Durable reconciliation is tracked in [#69](https://github.com/elanmust-GFLOer/gflo-pie/issues/69), and must be done before more than one worker is allowed.
