@@ -1,6 +1,6 @@
-# Dependency risk register v0.4: tests-v02 (PROPOSED — waiting for the owner)
+# Dependency risk register v0.4: tests-v02 (DECIDED)
 
-**Status: PROPOSED.** v0.4 closes **`semver` GHSA-rfgr-cjwv-66j6 by upgrade** instead of accepting it, and carries the ten v0.3 acceptances over unchanged (same `expiresAt` 2027-03-31, same `reopenWhen`). It becomes binding only when the owner decides it; until then the `pr14-dependency-audit` gate stays red, as designed. [v0.3](../dependency-risk-register-v0.3/) stays unchanged.
+**Status: DECIDED.** v0.4 closes **`semver` GHSA-rfgr-cjwv-66j6 by upgrade** instead of accepting it, and carries the ten v0.3 acceptances over unchanged (same `expiresAt` 2027-03-31, same `reopenWhen`). [v0.3](../dependency-risk-register-v0.3/) stays unchanged.
 
 ## Why v0.4
 
@@ -26,6 +26,8 @@
 
 **Observation:** this local measurement no longer lists glob `GHSA-c6wh-w8c3-cv3g`, while CI run 50811392816 still reported and accepted it the same day. The entry is kept unchanged; the CI audit stays authoritative. With the original lockfile, the same local audit does report semver (19 nodes), so the semver result is not an artefact of the advisory source.
 
-## The decision to make
+## The decision
 
-Close semver GHSA-rfgr-cjwv-66j6 by this upgrade and carry the ten v0.3 acceptances over unchanged until 2027-03-31? On a yes, `status` becomes `DECIDED` and `decision` records who, when and how; the owner's merge is the binding confirmation.
+- **The owner's decision:** close semver GHSA-rfgr-cjwv-66j6 by this upgrade and carry the ten v0.3 acceptances over unchanged until 2027-03-31 ("Igen", Claude session, 2026-12-21 21:07 Europe/Bratislava), after the changes and their security effect were stated.
+- The owner's merge of this register is the binding confirmation.
+- Recorded in [register.json](./register.json): `decision.status`, `by`, `at`, `what`, `how`.

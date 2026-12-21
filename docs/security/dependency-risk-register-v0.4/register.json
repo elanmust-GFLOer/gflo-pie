@@ -1,6 +1,6 @@
 {
   "registerVersion": "gflo-pie.dependency-risk-register.v0.4",
-  "status": "PROPOSED",
+  "status": "DECIDED",
   "supersedes": "docs/security/dependency-risk-register-v0.3 (DECIDED; kept unchanged)",
   "note": "v0.3 with semver GHSA-rfgr-cjwv-66j6 (published 2026-12-15, moderate, ReDoS-style quadratic range parsing) closed by upgrade instead of accepted: the three semver nodes in tests-v02/package-lock.json move within their major (5.7.2 -> 5.7.3 twice, under solc; 6.3.1 -> 6.3.2). Only the lockfile changed, so the register must be re-measured. The ten v0.3 acceptances are carried over unchanged, with the same expiresAt and reopenWhen conditions.",
   "scope": "tests-v02 (PIE v0.2 contract tests; Hardhat 2.29.2)",
@@ -581,7 +581,10 @@
     ]
   },
   "decision": {
-    "status": "PENDING_OWNER",
-    "question": "Close semver GHSA-rfgr-cjwv-66j6 by this upgrade and carry the ten v0.3 acceptances over unchanged (until 2027-03-31)?"
+    "status": "DECIDED",
+    "by": "owner (elanmust-GFLOer)",
+    "at": "2026-12-21",
+    "what": "Close semver GHSA-rfgr-cjwv-66j6 by the lockfile upgrade and carry the ten v0.3 acceptances over unchanged (until 2027-03-31, same reopenWhen).",
+    "how": "Owner approval (\"Igen\") in the Claude session on 2026-12-21 at 21:07 Europe/Bratislava, after the changes and their security effect were stated; the owner's merge of this register is the binding confirmation."
   }
 }
