@@ -1,5 +1,7 @@
 # GFLO PIE — Proof of Verified Activity
 
+GFLO PIE is the canonical protocol and smart-contract repository for GFLO Sovereign. It develops identity, revocable activity attestations, XP-based tiers, and ERC-8004 agent reputation contracts (tested, not deployed), alongside tests and design records. The project is experimental and unaudited; legacy Sepolia v3 contracts are deprecated and must not be integrated. See `docs/` for architecture, decisions, trust limits, and test guidance.
+
 **Activity → XP → Identity → Sovereignty.** The anti-plutocratic identity and XP core of GFLO Sovereign.
 
 > Status: development line. Nothing here is audited. No v0.2 contract is deployed to a public network yet.
@@ -53,7 +55,7 @@ npm run test:activity  # activity → XP → access → revoke pilot
 
 ## Trust limits
 
-A valid signature proves an attestor's assertion, not that real-world work happened. Issuer/attestor/governance collusion remains an open, documented risk. The `tests-v02` dependency audit gate (Hardhat 2 dev dependencies) is open by design.
+A valid signature proves an attestor's assertion, not that real-world work happened. Issuer/attestor/governance collusion remains an open, documented risk. The `tests-v02` dependency audit gate passes only while every reported advisory in its Hardhat 2 dev dependencies is fixed or explicitly accepted by the owner, with an expiry date. See `docs/security/dependency-risk-register-v0.5/`.
 
 ## Repository map
 
@@ -62,6 +64,6 @@ This is the **single canonical repository** of GFLO.
 - `contracts/`, `tests-v02/`, `tests-redteam5b/`: protocol and tests
 - `docs/`: decisions, audits and evidence
 - `integration/octo-pie/`: OctoPush × OctoPartnR integration design and RED TEAM 6 archive (imported from `GFLO.Octo_PIE-cookR`)
-- [`gflo-backend`](https://github.com/elanmust-GFLOer/gflo-backend): live HTTP API (separate until its Railway source is moved)
+- [`gflo-backend`](https://github.com/elanmust-GFLOer/gflo-backend): previous HTTP API, deprecated and not running
 - `bridge/`: GFLO ⇄ OctoPush bridge worker (DESIGN-005); `keeper/`: ERC-8004 keeper (DESIGN-003)
 - Archived: `GasFeeLoop-` (legacy v3), `gflo-clean` (early prototype), `GFLO.Octo_PIE-cookR`
