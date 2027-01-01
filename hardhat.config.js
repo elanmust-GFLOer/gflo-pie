@@ -10,9 +10,8 @@ export default {
   networks: {
     sepolia: {
       url: process.env.SEPOLIA_RPC_URL,
-      accounts: {
-        mnemonic: process.env.MNEMONIC
-      }
+      // Throwaway testnet key only, never a recovery phrase. See docs/WALLET-ROLES.md.
+      accounts: process.env.DEPLOYER_PRIVATE_KEY ? [process.env.DEPLOYER_PRIVATE_KEY] : []
     }
   },
   etherscan: {

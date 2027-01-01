@@ -2,7 +2,9 @@
 
 Turns accepted OctoPush Rooms reviews into EAS attestations for the Reformer rule
 (`docs/DESIGN-005-octopush-bridge.md` §6). Tested in `tests-v02/test/BridgeWorker.cjs` against the
-real contracts and a mock of the OctoPush L3 API.
+real contracts and a mock of the OctoPush L3 API. The signed review event and the lease wire shape are
+pinned by the golden vector `docs/schemas/vectors/octopush-review-event-v1.json`, tested against this
+worker in `tests-v02/test/GoldenVectors.octopush.cjs`.
 
 Per tick:
 1. lease signed events from OctoPush;
@@ -32,3 +34,13 @@ recovered by finding the bridge's own earlier attestation, so an event is never 
 ```sh
 cd bridge && npm install && npm start
 ```
+
+### Single writer (owner decision, 2026-12-15)
+
+Run **exactly one** live bridge worker.
+- **Railway:** one replica, with no overlapping deploys.
+- **`BRIDGE_ONCE`:** never run it, live, beside a running worker.
+
+**Why.** Lease fencing (BRIDGE-001 P2) stops a superseded lease from settling a row. But with two writers, a superseded worker's attestation can still confirm after the current holder's rejection, and its UID is then left unrecorded and unrevocable. Reads cannot close that race; it needs durable reconciliation ([#69](https://github.com/elanmust-GFLOer/gflo-pie/issues/69)).
+
+**When this rule may be lifted:** only after #69 is done.

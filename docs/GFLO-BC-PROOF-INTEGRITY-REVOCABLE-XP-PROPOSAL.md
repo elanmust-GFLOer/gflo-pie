@@ -65,7 +65,7 @@ State transition `UNSEEN -> PENDING -> VALID`; either `PENDING -> REVOKED` or `V
 - Verify attestation and source allowlist BEFORE creating a pending grant; do not add pending XP to canonical spendable/ignition XP.
 - A bounded challenge period (pilot candidate 72h; not final) permits disputes before `VALID`. Expiry after grant finalization is distinct from reversal policy; define whether the attestation must still be live at ignition and later entitlement checks.
 - Maintain O(1) aggregate `validEarnedXP[wallet]`. Finalization adds exactly the grant amount; revocation of `VALID` subtracts exactly once. `REVOKED` grants do not count. Do NOT loop over all grants in `totalXP`.
-- Global used event/evidence identifiers remain consumed after revocation, preventing easy recycling. Normal rolling day/week caps apply to issuance; revocation should not automatically restore quota in same epoch.
+- Global used event/evidence identifiers remain consumed after revocation, preventing easy recycling. The normal day/week caps apply to issuance. They use fixed UTC windows (`block.timestamp / 1 days` and `/ 7 days`), not rolling ones: across a boundary, one wallet can reserve up to 3000 XP within 24 hours and up to 6000 XP within 7 days; revocation should not automatically restore quota in same epoch.
 - Use event-specific reason code and evidence digest for revocation; publish procedure and allow appeal. Do not place personal source data or personally identifying information on-chain.
 - Each claim's `claimId`, attestation source and signer need typed/context-bound replay and signature checks; a verifier cannot substitute another account/rule.
 

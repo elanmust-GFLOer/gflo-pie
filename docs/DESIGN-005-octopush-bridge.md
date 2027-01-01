@@ -106,8 +106,10 @@ Both routes are authenticated with `Authorization: Bearer <GFLO_BRIDGE_TOKEN>` (
 compare) and rate-limited. They have no browser access and no generic signing.
 
 - `POST /api/gflo/outbox/lease { limit ≤ 20 }` → `ready` rows (or rows with an expired lease), moved to `leased`, returning the event plus `issuer_signature`.
-- `POST /api/gflo/outbox/{id}/result { status: attested|rejected|failed, attestationUid?, txHash?, reason? }`
+- `POST /api/gflo/outbox/{id}/result { leaseToken, status: attested|rejected|failed, attestationUid?, txHash?, reason? }`
   is idempotent: a second identical report is a no-op, a conflicting one returns 409.
+  - `leaseToken` is the token the lease returned (BRIDGE-001 P2). It fences the report: only the current lease settles a leased row, and a superseded lease gets 409.
+  - If the source was deleted while that lease was in flight, its attestation is still recorded, so the revocation lease revokes it.
 
 ## 6. GFLO bridge worker (gflo-backend; built by GFLO, not Lovable)
 
@@ -212,3 +214,20 @@ leave the event unreported, so the lease expires and it is retried.
 Observation on OctoPush L3: `gflo_report_outbox_result` does not check `lease_token`, so a late report
 from an expired lease is accepted. That is harmless with one worker; add the token check before
 running several workers.
+
+**Resolved (BRIDGE-001 P2, 2026-12-15).**
+
+| Side | Change | Tests |
+|---|---|---|
+| OctoPush | `gflo_report_outbox_result` requires `_lease_token` and settles a leased row only for its current lease. The lease that was in flight when the source was deleted can still record its attestation (status `attested`, `source_deleted_at` kept), so it is revoked. | DB 21, 3 new; unit 8, 1 new |
+| Bridge | Every result carries `leaseToken`. An event leased without one is not processed. | P2-F1 to P2-F4 in `tests-v02/test/BridgeWorker.cjs`, against a mock with the same fencing |
+| Bridge, review fixes | Every rejection decided after the first `usedEvents` check re-checks `usedEvents` before it is reported: `author_no_identity`, `reviewer_tier` and `resolver:*` (a `Replay` included). If another worker's attestation of the same event landed meanwhile, the bridge settles it as recovery with its own lease token. A rejection for anything else, such as reused evidence, stays a rejection. | P2-F5 (`Replay`), P2-F7 (tier), P2-F6 (reused evidence) |
+
+**Reproduced on the earlier code:**
+- R1: a superseded lease's `rejected` was accepted, and the new holder's attested report then got `CONFLICT`.
+- R2: the in-flight attestation got `CONFLICT` and never reached the revocation lease.
+
+**Residual race and the operating rule:**
+- **The race.** With two live workers, a superseded worker's attestation can confirm after the current holder's rejection, and its report then gets `CONFLICT`. This is not introduced by P2: it is reproduced on the earlier code as R1, and P2-F5/F7 only narrow it.
+- **The rule (owner decision, 2026-12-15).** The bridge runs as a **single writer** (`bridge/README.md`).
+- **The fix.** Durable reconciliation is tracked in [#69](https://github.com/elanmust-GFLOer/gflo-pie/issues/69), and must be done before more than one worker is allowed.

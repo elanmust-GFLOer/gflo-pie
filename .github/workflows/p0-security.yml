@@ -16,6 +16,8 @@ name: P0 security (SEC-01 regression, mutation gates, SEC-02 release gate)
 # (job migration-map, a pilot outside security-release-gate; the map's tests also run in the full suite).
 # Every suite and mutation gate also runs under the second toolchain, solc 0.8.34 (job solc-0834),
 # with the compiler locked by tests-redteam5b (docs/security/toolchain-solc-0.8.34/).
+# BRIDGE-001 P1: golden vectors at the OctoPush ⇄ bridge boundary (docs/schemas/vectors/): the bridge
+# must accept the positive review event and refuse every negative case (job sec04-delegation).
 # Local EVM only (Hardhat in-process network): no RPC, wallet, deployment or secret.
 on:
   pull_request:
@@ -35,6 +37,7 @@ on:
       - 'deploy-archive/**'
       - 'keeper/**'
       - 'bridge/**'
+      - 'docs/schemas/vectors/**'
       - 'tests-v02/**'
       - 'tests-redteam5b/package-lock.json'
       - 'docs/security/p0-sec01-sec02/**'
@@ -62,6 +65,7 @@ on:
       - 'deploy-archive/**'
       - 'keeper/**'
       - 'bridge/**'
+      - 'docs/schemas/vectors/**'
       - 'tests-v02/**'
       - 'tests-redteam5b/package-lock.json'
       - 'docs/security/p0-sec01-sec02/**'
@@ -159,6 +163,10 @@ jobs:
         run: npx hardhat test --no-compile test/EASResolvers.sec04-epoch.cjs
       - name: SEC-04 bridge migration cases (and the whole bridge suite)
         run: npx hardhat test --no-compile test/BridgeWorker.cjs
+      - name: BRIDGE-001 P1 golden vectors (OctoPush ⇄ bridge boundary)
+        run: |
+          node vectors/generate-octopush-vectors.cjs --check
+          npx hardhat test --no-compile test/GoldenVectors.octopush.cjs
       - name: SEC-04 mutation gates and baseline reproductions
         run: node mutation/sec04-mutations.cjs
   deploy-archive:

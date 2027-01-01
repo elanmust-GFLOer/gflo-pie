@@ -32,9 +32,10 @@ npm install --save-dev @nomicfoundation/hardhat-toolbox @nomicfoundation/hardhat
 # 8️⃣ Hardhat projekt inicializálása (interaktív prompt nélkül)
 npx hardhat init --force
 
-# 9️⃣ MNEMONIC és Sepolia setup (.env fájl)
+# 9️⃣ Teszt-deployer és Sepolia setup (.env fájl)
 cat <<EOT > .env
-MNEMONIC="tedd ide a saját 12 szavas mnemonic-od"
+# Csak eldobható TESZTNET-kulcs. Soha ne a 12 szavas helyreállító kifejezés. Lásd: docs/WALLET-ROLES.md
+DEPLOYER_PRIVATE_KEY=""
 SEPOLIA_RPC_URL="https://sepolia.infura.io/v3/YOUR_INFURA_PROJECT_ID"
 EOT
 
@@ -49,9 +50,7 @@ module.exports = {
   networks: {
     sepolia: {
       url: process.env.SEPOLIA_RPC_URL,
-      accounts: {
-        mnemonic: process.env.MNEMONIC
-      }
+      accounts: process.env.DEPLOYER_PRIVATE_KEY ? [process.env.DEPLOYER_PRIVATE_KEY] : []
     }
   }
 };
