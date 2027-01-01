@@ -1,8 +1,8 @@
 {
   "registerVersion": "gflo-pie.dependency-risk-register.v0.5",
-  "status": "PROPOSED",
+  "status": "DECIDED",
   "supersedes": "docs/security/dependency-risk-register-v0.4 (DECIDED; kept unchanged)",
-  "note": "ws and js-yaml advisories are closed by upgrade. Two new glob advisories (GHSA-ph72-6qx5-m2gq, GHSA-w4g8-mp59-hhc3) have no fix inside Mocha 11's glob ^10.4.5 range and are proposed for acceptance, bounded until 2027-03-31. The ten v0.4 acceptances are carried over unchanged.",
+  "note": "ws and js-yaml advisories are closed by upgrade. Two new glob advisories (GHSA-ph72-6qx5-m2gq, GHSA-w4g8-mp59-hhc3) have no fix inside Mocha 11's glob ^10.4.5 range and are accepted, bounded until 2027-03-31. The ten v0.4 acceptances are carried over unchanged.",
   "scope": "tests-v02 (PIE v0.2 contract tests; Hardhat 2.29.2)",
   "measurement": {
     "command": "npm audit --json --package-lock-only",
@@ -321,8 +321,11 @@
             "GHSA-ph72-6qx5-m2gq",
             "GHSA-w4g8-mp59-hhc3"
           ],
-          "status": "PROPOSED",
-          "expiresAt": "2027-03-31"
+          "status": "APPROVED",
+          "expiresAt": "2027-03-31",
+          "by": "github:elanmust-GFLOer",
+          "at": "2027-01-01",
+          "how": "Owner approval (\"Ja.\") in the Claude session on 2027-01-01 at 18:01 Europe/Bratislava, after the two advisories, the missing compatible fix, the measurement and the expiry were stated; the owner asked for the merge in the same answer."
         }
       }
     },
@@ -626,7 +629,10 @@
     ]
   },
   "decision": {
-    "status": "PROPOSED",
-    "what": "Accept the two new glob advisories until 2027-03-31; carry the ten v0.4 acceptances over unchanged."
+    "status": "DECIDED",
+    "by": "owner (elanmust-GFLOer)",
+    "at": "2027-01-01",
+    "what": "Accept the two new glob advisories until 2027-03-31; carry the ten v0.4 acceptances over unchanged.",
+    "how": "Owner approval (\"Ja.\") in the Claude session on 2027-01-01 at 18:01 Europe/Bratislava, after the two advisories, the missing compatible fix, the measurement and the expiry were stated; the owner asked for the merge in the same answer."
   }
 }
