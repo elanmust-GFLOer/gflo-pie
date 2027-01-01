@@ -20,7 +20,7 @@
   "overrides": {
     "tmp": "0.2.7",
     "ethers": {
-      "ws": "8.23.0"
+      "ws": "8.23.4"
     },
     "@ethereum-attestation-service/eas-contracts": {
       "hardhat": "$hardhat"
@@ -29,7 +29,7 @@
       "@openzeppelin/contracts": "$@openzeppelin/contracts"
     },
     "hardhat": {
-      "ws": "7.5.14"
+      "ws": "7.5.16"
     }
   }
 }

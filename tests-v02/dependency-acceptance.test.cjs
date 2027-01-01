@@ -8,19 +8,19 @@ const path = require("node:path");
 const { decide } = require("./dependency-acceptance.cjs");
 
 const SEC_DIR = path.join(__dirname, "..", "docs", "security");
-const REG_DIR = path.join(SEC_DIR, "dependency-risk-register-v0.4");
+const REG_DIR = path.join(SEC_DIR, "dependency-risk-register-v0.5");
 const register = JSON.parse(fs.readFileSync(path.join(REG_DIR, "register.json"), "utf8"));
 const audit = JSON.parse(fs.readFileSync(path.join(REG_DIR, "npm-audit-raw.json"), "utf8"));
 const lockBytes = fs.readFileSync(path.join(__dirname, "package-lock.json"));
-const base = { audit, exitCode: 1, register, lockBytes, today: "2026-12-21" };
+const base = { audit, exitCode: 1, register, lockBytes, today: "2027-01-01" };
 const clone = (x) => JSON.parse(JSON.stringify(x));
 
 test("the decided register accepts exactly the measured advisories, before expiry", () => {
   const r = decide(base);
   assert.equal(r.ok, true, r.out.join("\n"));
-  // The v0.4 measurement lists 9 of the 10 accepted advisories (glob GHSA-c6wh-w8c3-cv3g is no longer
-  // reported locally; see register.json measurement.observation). The tenth entry stays accepted.
-  assert.match(r.out[0], /^accepted \(9\):/);
+  // The v0.5 measurement lists 11 of the 12 accepted advisories (glob GHSA-c6wh-w8c3-cv3g is no longer
+  // reported locally; see register.json measurement.observation). The twelfth entry stays accepted.
+  assert.match(r.out[0], /^accepted \(11\):/);
   assert.equal(decide({ ...base, today: "2027-03-31" }).ok, true, "the expiry day itself is still accepted");
 });
 
@@ -37,17 +37,25 @@ test("register v0.2 does not accept the 2026-12-07 measurement: glob GHSA-c6wh-w
   assert.ok(r.out.some((l) => /not accepted or expired \(1\): glob GHSA-c6wh-w8c3-cv3g/.test(l)), r.out.join("\n"));
 });
 
-test("register v0.3 does not accept the v0.4 lockfile: a lockfile change needs a new register version", () => {
-  const v03 = JSON.parse(fs.readFileSync(path.join(SEC_DIR, "dependency-risk-register-v0.3", "register.json"), "utf8"));
-  const r = decide({ ...base, register: v03 });
+test("register v0.4 does not accept the v0.5 lockfile: a lockfile change needs a new register version", () => {
+  const v04 = JSON.parse(fs.readFileSync(path.join(SEC_DIR, "dependency-risk-register-v0.4", "register.json"), "utf8"));
+  const r = decide({ ...base, register: v04 });
   assert.equal(r.ok, false);
   assert.match(r.out[0], /is not the one the register measured/);
 });
 
-test("the v0.3 lockfile measurement reported semver GHSA-rfgr-cjwv-66j6 open; v0.4 closes it by upgrade", () => {
-  assert.equal(Object.hasOwn(audit.vulnerabilities, "semver"), false, "v0.4 audit no longer reports semver");
-  assert.ok(register.closedByUpgrade.some((c) => c.package === "semver" && c.advisory === "GHSA-rfgr-cjwv-66j6"));
-  assert.equal(register.acceptance.entries.some((e) => e.package === "semver"), false, "semver is fixed, not accepted");
+test("v0.5 accepts only the two new glob advisories; ws, js-yaml and semver are fixed, not accepted", () => {
+  const v04 = JSON.parse(fs.readFileSync(path.join(SEC_DIR, "dependency-risk-register-v0.4", "register.json"), "utf8"));
+  const keys = (reg) => reg.acceptance.entries.map((e) => `${e.package} ${e.advisory} ${e.expiresAt}`);
+  assert.deepEqual(keys(register).filter((k) => !keys(v04).includes(k)), [
+    "glob GHSA-ph72-6qx5-m2gq 2027-03-31",
+    "glob GHSA-w4g8-mp59-hhc3 2027-03-31",
+  ]);
+  assert.deepEqual(keys(v04).filter((k) => !keys(register).includes(k)), []);
+  for (const name of ["ws", "js-yaml", "semver"]) {
+    assert.equal(Object.hasOwn(audit.vulnerabilities, name), false, `${name} is no longer reported`);
+    assert.equal(register.acceptance.entries.some((e) => e.package === name), false, `${name} is fixed, not accepted`);
+  }
 });
 
 test("a clean audit passes without the register", () => {
